@@ -356,3 +356,9 @@ BEGIN
 END $$;
 CREATE TRIGGER worker_guard BEFORE INSERT OR UPDATE OR DELETE ON topic
   FOR EACH ROW EXECUTE FUNCTION worker.guard_topic();
+
+-- Recherche par mots de l'Accueil : sans majuscules ni accents, et l'apostrophe typographique
+-- vaut l'apostrophe droite, pour que « theo » trouve « Théo » et « l'atelier » « l’atelier ».
+-- Aucune table lue : ce qui est cherché reste filtré par les règles de la requête qui l'appelle.
+CREATE FUNCTION search_fold(t text) RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+  SELECT translate(lower(t), 'àâäáãçéèêëîïíôöóùûüúÿœæ’', 'aaaaaceeeeiiiooouuuuyoa''') $$;

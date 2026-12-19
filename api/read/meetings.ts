@@ -1,8 +1,10 @@
 // Lecture des réunions sous l'identité de la personne connectée. Les règles de PostgreSQL
 // décident de ce qui est visible : une réunion absente du résultat donne un 404 dans la route.
+import type { PendingQuery, Row } from 'postgres';
 import type { TransactionSql } from '../db.ts';
 import { loadPeople, type Person } from './common.ts';
 import { itemColumns, loadEvidence, loadNotes, personIds, toPageItem, type ItemRow } from './items.ts';
+import { meetingMatches } from './search.ts';
 
 export const PAGE_SIZE = 20;
 
@@ -19,12 +21,16 @@ type JobDetail = Job & {
   tokens_in: number | null; tokens_out: number | null; duration_ms: number | null;
 };
 
-/** Onglet « Réunions » : celles que je peux lire, la plus récente d'abord, 20 par page. */
-export async function listMeetings(tx: TransactionSql, page: number) {
-  const meetings = await tx<{
-    id: string; title: string; short_title: string | null; started_at: Date; duration_minutes: number;
-    my_level: Level; topics: string[]; decisions: number; actions: number; job: Job | null;
-  }[]>`
+type MeetingCard = {
+  id: string; title: string; short_title: string | null; started_at: Date; duration_minutes: number;
+  my_level: Level; topics: string[]; decisions: number; actions: number; job: Job | null;
+  /** Le déroulé : [début, fin, reprise dans le compte rendu] pour chaque prise de parole. */
+  timeline: [number, number, boolean][];
+};
+
+/** Le résumé d'une réunion pour l'Accueil, sous les règles de la personne connectée. */
+function meetingCards(tx: TransactionSql, filter: PendingQuery<Row[]>, limit: PendingQuery<Row[]>) {
+  return tx<MeetingCard[]>`
     SELECT m.id, m.title, m.short_title, m.started_at, m.duration_minutes, a.level AS my_level,
       -- Les sujets qui portent au moins une ligne ; les autres sont « Aussi abordé »
       coalesce((
@@ -35,13 +41,38 @@ export async function listMeetings(tx: TransactionSql, page: number) {
       (SELECT count(*)::int FROM item i WHERE i.meeting_id = m.id AND i.kind = 'decision' AND i.state <> 'rejected') AS decisions,
       (SELECT count(*)::int FROM item i WHERE i.meeting_id = m.id AND i.kind = 'action' AND i.state <> 'rejected') AS actions,
       (SELECT json_build_object('status', j.status, 'stage', j.stage, 'attempts', j.attempts, 'error_code', j.error_code)
-       FROM job j WHERE j.meeting_id = m.id ORDER BY j.id DESC LIMIT 1) AS job
+       FROM job j WHERE j.meeting_id = m.id ORDER BY j.id DESC LIMIT 1) AS job,
+      -- Une prise de parole est reprise si une ligne visible la cite, ou un sujet qui compte
+      coalesce((
+        SELECT json_agg(json_build_array(round(tu.start_s::numeric, 1), round(tu.end_s::numeric, 1),
+          EXISTS (
+            SELECT 1 FROM item_evidence e JOIN item i ON i.id = e.item_id
+            WHERE i.meeting_id = m.id AND i.state <> 'rejected' AND e.turn_idx = tu.idx)
+          OR EXISTS (
+            SELECT 1 FROM topic t
+            WHERE t.meeting_id = m.id AND tu.idx = ANY (t.evidence)
+              AND (t.context <> '' OR EXISTS (SELECT 1 FROM item i WHERE i.topic_id = t.id AND i.state <> 'rejected')))
+        ) ORDER BY tu.idx)
+        FROM turn tu WHERE tu.meeting_id = m.id
+      ), '[]') AS timeline
     FROM meeting m
     JOIN meeting_access a ON a.meeting_id = m.id AND a.user_id = authz.uid()
+    WHERE true ${filter}
     ORDER BY m.started_at DESC, m.id
-    LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`;
-  const [{ total }] = await tx<[{ total: number }]>`SELECT count(*)::int AS total FROM meeting`;
-  return { page, page_size: PAGE_SIZE, total, meetings };
+    ${limit}`;
+}
+
+/**
+ * Onglet « Réunions » : celles que je peux lire, la plus récente d'abord, 20 par page, filtrées
+ * par la recherche. À part, celles dont l'analyse n'est pas finie (« Vient d'arriver »), sans filtre.
+ */
+export async function listMeetings(tx: TransactionSql, page: number, words: string[] = []) {
+  const meetings = await meetingCards(tx, meetingMatches(tx, words), tx`LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`);
+  const [{ total }] = await tx<[{ total: number }]>`
+    SELECT count(*)::int AS total FROM meeting m WHERE true ${meetingMatches(tx, words)}`;
+  const arriving = await meetingCards(tx, tx`
+    AND (SELECT j.status FROM job j WHERE j.meeting_id = m.id ORDER BY j.id DESC LIMIT 1) IN ('pending', 'running', 'failed')`, tx``);
+  return { page, page_size: PAGE_SIZE, total, meetings, arriving };
 }
 
 /** En-tête de la page Réunion : la réunion, mon accès, les personnes, les voix, l'analyse. */

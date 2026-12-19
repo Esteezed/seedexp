@@ -219,4 +219,24 @@ describe('compte rendu', () => {
       job: { status: 'pending', stage: null, attempts: 0, error_code: null },
     });
   });
+
+  test('le déroulé de chaque carte : une barre par prise de parole, reprise si le compte rendu la cite', async () => {
+    const { json } = await get('u-102', '/api/meetings');
+    const m001 = json.meetings.find((m: { id: string }) => m.id === 'm-001');
+    const [{ turns }] = await db.superuser<[{ turns: number }]>`SELECT count(*)::int AS turns FROM turn WHERE meeting_id = 'm-001'`;
+    expect(m001.timeline).toHaveLength(turns);
+    const cited = m001.timeline.flatMap(([, , isCited]: [number, number, boolean], idx: number) => (isCited ? [idx] : []));
+    // Turn 5 : citée par les lignes ; 4 et 5 : le sujet de test ; 9 : « Parking », un fait « Aussi abordé »
+    expect(cited).toEqual([4, 5, 9]);
+    expect(m001.timeline[0]).toEqual([expect.any(Number), expect.any(Number), false]);
+  });
+
+  test('« Vient d’arriver » : les réunions dont l’analyse n’est pas finie, sans filtre de recherche', async () => {
+    await db.superuser`
+      UPDATE job SET status = 'done' WHERE meeting_id IN ('m-001', 'm-002', 'm-003')`;
+    const { json } = await get('u-102', `/api/meetings?q=${encodeURIComponent('semaine 1')}`);
+    expect(json.meetings.map((m: { id: string }) => m.id)).toEqual(['m-001']);
+    expect(json.arriving.map((m: { id: string }) => m.id)).toEqual(['m-004']);
+    await db.superuser`UPDATE job SET status = 'pending' WHERE meeting_id IN ('m-001', 'm-002', 'm-003')`;
+  });
 });
