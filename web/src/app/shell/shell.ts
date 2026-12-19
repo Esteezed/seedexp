@@ -1,7 +1,7 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { Component, computed, inject, type OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { Session } from '../session/session';
 import { UserPicker } from '../session/user-picker';
@@ -10,15 +10,25 @@ import { Button } from '../ui/button';
 
 /**
  * Cadre commun : barre latérale sombre et en-tête (maquette accueil.html).
- * Les liens de la barre arriveront avec leurs pages (étape 7).
+ * Le glossaire rejoindra la barre avec l’étape 9.
  */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, UserPicker, Button],
+  imports: [RouterLink, RouterOutlet, UserPicker, Button],
   template: `
     <div class="shell">
       <nav class="rail dark" aria-label="Navigation">
         <p class="logo"><span aria-hidden="true">R<span class="dot">.</span></span><span class="visually-hidden">Relevé</span></p>
+        @if (session.me()) {
+          <a class="link" routerLink="/" aria-label="Réunions" [class.current]="home()" [attr.aria-current]="home() ? 'page' : null">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+          </a>
+          <button type="button" class="link" aria-label="Rechercher" (click)="search()">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>
+          </button>
+        }
         <div class="spacer"></div>
         @if (session.me(); as me) {
           <button type="button" class="user" [attr.aria-label]="'Changer d’utilisateur, actuellement ' + me.name" (click)="openPicker()">
@@ -73,6 +83,26 @@ import { Button } from '../ui/button';
       letter-spacing: -1px;
     }
     .dot {
+      color: var(--accent-on-dark);
+    }
+    .link {
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: 14px;
+      background: none;
+      color: #a1a1aa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .link:hover {
+      background: var(--dark-surface-2);
+      color: var(--light);
+    }
+    .link.current {
+      background: var(--dark-surface-2);
       color: var(--accent-on-dark);
     }
     .spacer {
@@ -159,8 +189,9 @@ export class Shell implements OnInit {
     this.#router.events.pipe(filter((e) => e instanceof NavigationEnd), map((e) => e.urlAfterRedirects)),
     { initialValue: this.#router.url },
   );
-  /** La page Réunion a son propre en-tête sombre (maquette reunion.html) : pas de « Bonjour ». */
-  protected readonly ownHeader = computed(() => !!this.session.me() && this.#url().startsWith('/reunions/'));
+  protected readonly home = computed(() => this.#url().split(/[?#]/)[0] === '/');
+  /** L'Accueil et la page Réunion ont leur propre en-tête sombre (maquettes) : le cadre n'en met pas. */
+  protected readonly ownHeader = computed(() => !!this.session.me() && (this.home() || this.#url().startsWith('/reunions/')));
 
   protected readonly userInitials = computed(() => initials(this.session.me()?.name ?? ''));
   protected readonly greeting = computed(() => {
@@ -174,6 +205,12 @@ export class Shell implements OnInit {
 
   ngOnInit(): void {
     void this.session.load();
+  }
+
+  /** « Rechercher » : le champ de recherche de l'Accueil, où qu'on soit. */
+  protected async search(): Promise<void> {
+    if (!this.home()) await this.#router.navigateByUrl('/');
+    setTimeout(() => document.getElementById('recherche')?.focus());
   }
 
   protected async openPicker(): Promise<void> {
