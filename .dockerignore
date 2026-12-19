@@ -1,0 +1,9 @@
+node_modules
+dist
+.angular
+.git
+.claude
+docs
+eval/resultats
+.env
+.env.*
