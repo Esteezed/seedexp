@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { readEnv } from '../shared/env.ts';
 import { errorCode, log } from '../shared/log.ts';
-import { createApp } from './app.ts';
+import { createApp, DEFAULT_DEMO_TODAY } from './app.ts';
 import { connect, Db } from './db.ts';
 import { loadDataDirectory } from './ingest/load-data.ts';
 
@@ -11,6 +11,8 @@ const env = readEnv(
     DATABASE_URL: z.string().min(1),
     INGEST_KEY: z.string().min(16),
     SESSION_SECRET: z.string().min(32),
+    // Sans date fixe, toutes les actions d'octobre seraient en retard
+    DEMO_TODAY: z.iso.date().default(DEFAULT_DEMO_TODAY),
     PORT: z.coerce.number().int().positive().default(3000),
     // Charger data/ au démarrage, par le même code que la porte d'entrée. Sans effet si déjà chargé.
     LOAD_DATA_ON_START: z.enum(['true', 'false']).default('false'),
@@ -20,7 +22,9 @@ const env = readEnv(
 );
 
 const db = new Db(connect(env.DATABASE_URL, 'releve-api'));
-const app = await createApp({ db, ingestKey: env.INGEST_KEY, sessionSecret: env.SESSION_SECRET });
+const app = await createApp({
+  db, ingestKey: env.INGEST_KEY, sessionSecret: env.SESSION_SECRET, demoToday: env.DEMO_TODAY,
+});
 app.enableShutdownHooks();
 await app.listen({ port: env.PORT, host: '0.0.0.0' });
 log.info({ event: 'api_prete' });

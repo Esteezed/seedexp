@@ -9,14 +9,18 @@ import { ErrorFilter } from './errors.filter.ts';
 import { IngestController } from './ingest/ingest.controller.ts';
 import { ReadController } from './read/read.controller.ts';
 import { SessionController } from './session/session.controller.ts';
-import { DB, INGEST_KEY } from './tokens.ts';
+import { DB, DEMO_TODAY, INGEST_KEY } from './tokens.ts';
 
 export type AppDeps = {
   db: Db;
   ingestKey: string;
   /** Signe le cookie de session : sans lui, le navigateur pourrait choisir son identité. */
   sessionSecret: string;
+  /** Date de référence fixe de la démo, affichée dans l'en-tête (AAAA-MM-JJ). */
+  demoToday?: string;
 };
+
+export const DEFAULT_DEMO_TODAY = '2026-11-13';
 
 @Module({})
 class AppModule {
@@ -27,6 +31,7 @@ class AppModule {
       providers: [
         { provide: DB, useValue: deps.db },
         { provide: INGEST_KEY, useValue: deps.ingestKey },
+        { provide: DEMO_TODAY, useValue: deps.demoToday ?? DEFAULT_DEMO_TODAY },
       ],
     };
   }

@@ -17,7 +17,7 @@ import {
 import type { FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { USER_ID, type Db } from '../db.ts';
-import { DB } from '../tokens.ts';
+import { DB, DEMO_TODAY } from '../tokens.ts';
 import { clearSession, CurrentUser, setSession } from './session.ts';
 
 const chooseSchema = z.strictObject({ user_id: z.string().regex(USER_ID) });
@@ -37,7 +37,16 @@ function readMe(db: Db, userId: string): Promise<Me | undefined> {
 
 @Controller()
 export class SessionController {
-  constructor(@Inject(DB) private readonly db: Db) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    @Inject(DEMO_TODAY) private readonly demoToday: string,
+  ) {}
+
+  /** Ce que l'en-tête affiche avant toute personne choisie. Aucune donnée de la base. */
+  @Get('demo')
+  demo() {
+    return { today: this.demoToday };
+  }
 
   @Get('demo-users')
   async demoUsers() {

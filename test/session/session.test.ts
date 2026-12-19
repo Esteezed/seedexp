@@ -27,6 +27,12 @@ afterAll(async () => {
   await db?.close();
 });
 
+test('la date de démo de l’en-tête se lit sans utilisateur', async () => {
+  const result = await call(app, 'GET', '/api/demo');
+  expect(result.status).toBe(200);
+  expect(result.json).toEqual({ today: '2026-11-13' });
+});
+
 describe('liste du sélecteur', () => {
   test('se lit sans utilisateur : les 22 personnes, nom, fonction et organisation, sans e-mail', async () => {
     const result = await call(app, 'GET', '/api/demo-users');
