@@ -112,3 +112,31 @@ export function ofName(name: string): string {
 export function whenChanged(at: string | Date, now: Date = new Date()): string {
   return now.getTime() - new Date(at).getTime() < 120_000 ? 'à l’instant' : `le ${dayMonth(at)}`;
 }
+
+/** Carte d'une réunion : « Lundi 12 octobre, 3 min », « Jeudi 8 octobre, 2 h 05 ». */
+export function cardWhen(startedAt: string, minutes: number): string {
+  const day = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: MEETING_TIME_ZONE })
+    .format(new Date(startedAt));
+  const h = Math.floor(minutes / 60);
+  const duration = h > 0 ? `${h} h ${String(minutes % 60).padStart(2, '0')}` : `${minutes} min`;
+  return `${capitalize(day)}, ${duration}`;
+}
+
+/** « 20 oct. » : partagé le, ou date d'une réunion dans un lien. */
+export function shortDate(at: string | Date): string {
+  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: MEETING_TIME_ZONE }).format(new Date(at));
+}
+
+/** Lien vers la réunion d'une action : « Atelier client, 8 oct. », le titre avant son tiret. */
+export function meetingLink(title: string, startedAt: string): string {
+  const head = title.split(/\s[–-]\s/)[0]!.trim();
+  return `${head}, ${shortDate(startedAt)}`;
+}
+
+/** Pied d'une carte : « 1 décision, 6 actions », « Aucune décision ni action ». */
+export function countSummary(decisions: number, actions: number): string {
+  if (decisions === 0 && actions === 0) return 'Aucune décision ni action';
+  const part = (n: number, word: string) => (n === 0 ? `aucune ${word}` : `${n} ${word}${n > 1 ? 's' : ''}`);
+  const text = `${part(decisions, 'décision')}, ${part(actions, 'action')}`;
+  return capitalize(text);
+}

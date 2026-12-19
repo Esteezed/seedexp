@@ -1,8 +1,8 @@
 // Mise en forme de l'interface, sans navigateur.
 import { expect, test } from 'vitest';
 import {
-  attempts, clock, dayMonth, firstName, groupBy, initials, longDate, meetingWhen, ofName, sharedFirstName,
-  shortDay, voiceName, voiceQuestion, whenChanged,
+  attempts, cardWhen, clock, countSummary, dayMonth, firstName, groupBy, initials, longDate, meetingLink, meetingWhen,
+  ofName, sharedFirstName, shortDate, shortDay, voiceName, voiceQuestion, whenChanged,
 } from '../../web/src/app/shared/format.ts';
 
 test('initiales du bouton « Changer d’utilisateur »', () => {
@@ -75,4 +75,17 @@ test('« Version d’Inès », « Version de Théo », à l’instant ou le jour
   const now = new Date('2026-10-12T10:00:00Z');
   expect(whenChanged('2026-10-12T09:59:30Z', now)).toBe('à l’instant');
   expect(whenChanged('2026-10-10T09:00:00Z', now)).toBe('le 10 octobre');
+});
+
+test('cartes et lignes de l’Accueil', () => {
+  expect(cardWhen('2026-10-12T09:30:00+02:00', 3)).toBe('Lundi 12 octobre, 3 min');
+  expect(cardWhen('2026-10-08T14:00:00+02:00', 125)).toBe('Jeudi 8 octobre, 2 h 05');
+  expect(shortDate('2026-10-20T10:00:00Z')).toBe('20 oct.');
+  expect(meetingLink('Atelier client – revue des processus logistiques (Groupe Albane)', '2026-10-08T09:00:00+02:00'))
+    .toBe('Atelier client, 8 oct.');
+  expect(meetingLink('Point juridique', '2026-10-19T11:00:00+02:00')).toBe('Point juridique, 19 oct.');
+  expect(countSummary(1, 6)).toBe('1 décision, 6 actions');
+  expect(countSummary(15, 15)).toBe('15 décisions, 15 actions');
+  expect(countSummary(0, 1)).toBe('Aucune décision, 1 action');
+  expect(countSummary(0, 0)).toBe('Aucune décision ni action');
 });
