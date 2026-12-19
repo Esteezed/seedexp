@@ -1,0 +1,9 @@
+{
+  "name": "releve",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "empreintes": "node scripts/empreintes.mjs"
+  }
+}
