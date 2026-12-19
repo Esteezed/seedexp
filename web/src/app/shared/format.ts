@@ -62,6 +62,17 @@ export function dayMonth(at: string | Date): string {
     .format(new Date(at));
 }
 
+/**
+ * La case d'une action, lue à voix haute : « Marquer comme prise en compte », « Prise en compte par
+ * Hugo Lemaire le 12 octobre. Retirer la prise en compte ». Le responsable dit qu'il a noté l'action,
+ * rien sur son avancement : Relevé n'est pas un outil de suivi.
+ */
+export function ackLabel(done: { by: { name: string | null } | null; at: string | Date } | null, pressable: boolean): string {
+  if (done === null) return pressable ? 'Marquer comme prise en compte' : 'Pas encore prise en compte';
+  const who = done.by?.name ? ` par ${done.by.name}` : '';
+  return `Prise en compte${who} le ${dayMonth(done.at)}.${pressable ? ' Retirer la prise en compte' : ''}`;
+}
+
 /** En-tête de la réunion : « Lundi 19 octobre 2026, 9 h 30, 3 minutes ». */
 export function meetingWhen(startedAt: string, minutes: number): string {
   const date = new Date(startedAt);

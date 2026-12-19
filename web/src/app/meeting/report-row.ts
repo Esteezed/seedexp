@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { dayMonth, ofName, shortDay, whenChanged } from '../shared/format';
+import { Session } from '../session/session';
+import { ackLabel, dayMonth, ofName, shortDay, whenChanged } from '../shared/format';
 import { Button } from '../ui/button';
 import { Choice } from '../ui/choice';
 import type { MessageTone } from '../ui/state-card';
@@ -25,10 +26,10 @@ const WEB_LINK = /^https?:\/\/\S+$/i;
   template: `
     <div class="row" [id]="'item-' + item().id" [class.open]="open()">
       <div class="head">
-        <app-item-mark [kind]="item().kind" [done]="done()" [label]="doneLabel()" [pressable]="store.canEdit()"
+        <app-item-mark [kind]="item().kind" [done]="done()" [label]="doneLabel()" [pressable]="canAck()"
           (toggled)="toggleDone()" />
         <button type="button" class="line" [attr.aria-expanded]="open()" (click)="store.selectItem(item().id)">
-          <span class="title" [class.decision]="item().kind === 'decision'" [class.done]="done()">{{ item().title }}</span>
+          <span class="title" [class.decision]="item().kind === 'decision'">{{ item().title }}</span>
           <span class="meta">{{ meta() }}</span>
         </button>
       </div>
@@ -126,10 +127,6 @@ const WEB_LINK = /^https?:\/\/\S+$/i;
     .title.decision {
       font-weight: 600;
     }
-    .title.done {
-      text-decoration: line-through;
-      color: var(--text-2);
-    }
     .meta {
       font-size: 14px;
       line-height: 26px;
@@ -222,6 +219,7 @@ const WEB_LINK = /^https?:\/\/\S+$/i;
 })
 export class ReportRow {
   protected readonly store = inject(MeetingStore);
+  readonly #session = inject(Session);
   protected readonly uid = `row-${Math.random().toString(36).slice(2, 8)}`;
 
   readonly item = input.required<Item>();
@@ -237,12 +235,9 @@ export class ReportRow {
   protected readonly open = computed(() => this.store.selectedItemId() === this.item().id);
   protected readonly done = computed(() => this.item().done !== null);
 
-  protected readonly doneLabel = computed(() => {
-    const done = this.item().done;
-    if (done === null) return this.store.canEdit() ? 'Marquer comme fait' : 'Action à faire';
-    const who = done.by?.name ? ` par ${done.by.name}` : '';
-    return `Fait${who} le ${dayMonth(done.at)}.${this.store.canEdit() ? ' Marquer comme à faire' : ''}`;
-  });
+  /** Seul le responsable, présent à la réunion, marque son action « prise en compte » (le serveur le vérifie). */
+  protected readonly canAck = computed(() => this.store.canEdit() && this.item().owner?.id === this.#session.me()?.id);
+  protected readonly doneLabel = computed(() => ackLabel(this.item().done, this.canAck()));
 
   /** Qui, quand. Une décision dit qui l'a prise ; une action dit aussi pour quand. */
   protected readonly meta = computed(() => {
@@ -278,7 +273,7 @@ export class ReportRow {
     try {
       const saved = await this.store.setDone(this.item(), !this.done());
       this.store.showToast({
-        text: saved.done ? 'Action marquée comme faite.' : 'Action remise à faire.',
+        text: saved.done ? 'Action prise en compte.' : 'Prise en compte retirée.',
         undo: () => this.store.setDone(saved, saved.done === null).then(() => undefined),
       });
     } catch {

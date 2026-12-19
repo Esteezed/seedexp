@@ -1,5 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
-import { dayMonth } from '../shared/format';
+import { ackLabel } from '../shared/format';
 import { ItemMark } from '../ui/item-mark';
 import type { Line } from './home-api';
 
@@ -18,7 +18,7 @@ import type { Line } from './home-api';
       </div>
       <div class="body">
         <div class="main">
-          <p class="title" [class.decision]="line().kind === 'decision'" [class.done]="done()">{{ line().title }}</p>
+          <p class="title" [class.decision]="line().kind === 'decision'">{{ line().title }}</p>
           @if (line().topic?.context; as context) {
             <p class="context">{{ context }}</p>
           }
@@ -48,7 +48,7 @@ import type { Line } from './home-api';
       display: flex;
       margin-top: -10px;
     }
-    /* La case « Fait » partagée rentre de 10 px des deux côtés ; ici, seulement à gauche (maquette). */
+    /* La case partagée rentre de 10 px des deux côtés ; ici, seulement à gauche (maquette). */
     .row.pressable .mark {
       margin-right: 10px;
     }
@@ -73,10 +73,6 @@ import type { Line } from './home-api';
     .title.decision {
       font-weight: 600;
     }
-    .title.done {
-      text-decoration: line-through;
-      color: var(--text-2);
-    }
     .context {
       margin: 4px 0 0;
       max-width: 64ch;
@@ -93,17 +89,12 @@ import type { Line } from './home-api';
 })
 export class HomeLine {
   readonly line = input.required<Line>();
-  /** La case « Fait » se coche ici (« Mes actions ») ; ailleurs elle se lit seulement. */
+  /** La case « prise en compte » se coche ici (« Mes actions ») ; ailleurs elle se lit seulement. */
   readonly pressable = input(false);
   /** Largeur de la colonne de droite : 210 px pour « Mes actions », 260 pour « Partagé avec moi » (maquettes). */
   readonly sideWidth = input(210);
   readonly toggled = output();
 
   protected readonly done = computed(() => this.line().done !== null);
-  protected readonly doneLabel = computed(() => {
-    const done = this.line().done;
-    if (done === null) return this.pressable() ? 'Marquer comme fait' : 'Action à faire';
-    const who = done.by?.name ? ` par ${done.by.name}` : '';
-    return `Fait${who} le ${dayMonth(done.at)}.${this.pressable() ? ' Marquer comme à faire' : ''}`;
-  });
+  protected readonly doneLabel = computed(() => ackLabel(this.line().done, this.pressable()));
 }

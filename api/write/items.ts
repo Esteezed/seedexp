@@ -105,14 +105,20 @@ export async function undoCorrection(tx: TransactionSql, id: number, version: nu
   return reload(tx, id);
 }
 
-/** « Fait » : coché par une personne, jamais par le modèle (règle 5). Ce n'est pas une correction. */
+/**
+ * « Prise en compte » : le responsable de l'action dit qu'il l'a notée. Ce n'est ni un avancement
+ * (Relevé n'est pas un outil de suivi), ni une correction. Jamais le modèle (règle 5), et personne
+ * à la place du responsable : la comparaison se fait avec l'identité de la transaction.
+ */
 export async function setDone(tx: TransactionSql, id: number, done: boolean): Promise<PageItem> {
   const current = await lockWritable(tx, id);
-  if (current.kind !== 'action') throw badRequest('fait_reserve_aux_actions');
+  if (current.kind !== 'action') throw badRequest('reserve_aux_actions');
   // La base pose la personne et l'heure : seule la présence d'une date compte ici
-  await tx`
+  const updated = await tx`
     UPDATE item SET done_at = CASE WHEN ${done}::boolean THEN coalesce(done_at, now()) ELSE NULL END
-    WHERE id = ${id}`;
+    WHERE id = ${id} AND owner_id = authz.uid()
+    RETURNING id`;
+  if (updated.length === 0) throw badRequest('reserve_au_responsable');
   return reload(tx, id);
 }
 

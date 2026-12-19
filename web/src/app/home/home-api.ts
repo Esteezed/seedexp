@@ -29,6 +29,8 @@ export type Line = Pick<Item, 'id' | 'kind' | 'title' | 'state' | 'owner' | 'due
   topic: { id: number; title: string; context: string } | null;
   meeting?: { id: string; title: string; short_title: string | null; started_at: string } | null;
   shared?: { by: Person | null; at: string; include_quote: boolean };
+  /** « Mes actions » : je peux la marquer prise en compte (je peux écrire dans sa réunion). */
+  can_ack?: boolean;
 };
 
 export type { Signed };

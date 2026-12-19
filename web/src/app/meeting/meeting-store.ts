@@ -198,7 +198,7 @@ export class MeetingStore {
 
   /**
    * Corrige une ligne avec le numéro de version lu. Si quelqu'un est passé entre-temps sans
-   * toucher à ce qu'on corrige (une case « Fait » cochée), on renvoie avec le nouveau numéro.
+   * toucher à ce qu’on corrige (une case « prise en compte » cochée), on renvoie avec le nouveau numéro.
    * Sinon la correction n'est pas écrite : l'appelant montre les deux versions.
    */
   async correct(base: Item, changes: Omit<Correction, 'version'>): Promise<{ saved: Item } | { conflict: Item }> {

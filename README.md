@@ -26,7 +26,7 @@ docker compose down -v
 
 | Personne | Ce qu'elle montre |
 |---|---|
-| Hugo Lemaire, Cabinet Tilleul | Propriétaire des quatre réunions de la mission Albane. Accueil, « Mes actions », recherche. Sur une réunion : corriger, compléter, cocher « Fait », voir la citation dans la transcription |
+| Hugo Lemaire, Cabinet Tilleul | Propriétaire des quatre réunions de la mission Albane. Accueil, « Mes actions » où il marque ses actions « prises en compte », recherche. Sur une réunion : corriger une ligne, en ajouter une, voir la citation dans la transcription |
 | Inès Benali, Cabinet Tilleul | Participante des mêmes réunions. Ne voit pas « Point juridique » (m-010), une réunion de l'autre organisation qui la cite pourtant dans ses partages |
 | Bruno Lacroix, Trois Rivières | Propriétaire de m-010 : seul à voir que ce partage n'a pas été appliqué |
 | Camille Roussel, Cabinet Tilleul | Administratrice. Lit en lecture seule les réunions qu'on lui a partagées, et ne voit pas l'entretien RH (m-005) : le rôle admin n'ouvre aucun contenu |

@@ -1,7 +1,7 @@
 // Mise en forme de l'interface, sans navigateur.
 import { expect, test } from 'vitest';
 import {
-  attempts, cardWhen, clock, countSummary, dayMonth, firstName, groupBy, initials, longDate, meetingLink, meetingWhen,
+  ackLabel, attempts, cardWhen, clock, countSummary, dayMonth, firstName, groupBy, initials, longDate, meetingLink, meetingWhen,
   ofName, sharedFirstName, shortDate, shortDay, voiceName, voiceQuestion, whenChanged,
 } from '../../web/src/app/shared/format.ts';
 
@@ -88,4 +88,14 @@ test('cartes et lignes de l’Accueil', () => {
   expect(countSummary(15, 15)).toBe('15 décisions, 15 actions');
   expect(countSummary(0, 1)).toBe('Aucune décision, 1 action');
   expect(countSummary(0, 0)).toBe('Aucune décision ni action');
+});
+
+test('« Prise en compte » : ce que dit la case d’une action, à voix haute', () => {
+  const at = '2026-10-12T10:00:00Z';
+  expect(ackLabel(null, true)).toBe('Marquer comme prise en compte');
+  expect(ackLabel(null, false)).toBe('Pas encore prise en compte');
+  expect(ackLabel({ by: { name: 'Hugo Lemaire' }, at }, false)).toBe('Prise en compte par Hugo Lemaire le 12 octobre.');
+  expect(ackLabel({ by: { name: 'Hugo Lemaire' }, at }, true))
+    .toBe('Prise en compte par Hugo Lemaire le 12 octobre. Retirer la prise en compte');
+  expect(ackLabel({ by: null, at }, false)).toBe('Prise en compte le 12 octobre.');
 });

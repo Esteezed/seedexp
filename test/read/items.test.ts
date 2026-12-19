@@ -159,6 +159,13 @@ describe('Mes actions', () => {
     for (const result of [without, withQuote]) expect(result.body).not.toContain(M001_TITLE);
   });
 
+  test('la case « prise en compte » ne se coche que si la personne peut écrire dans la réunion', async () => {
+    expect((await get('u-103', '/api/me/actions')).json.items).toEqual([expect.objectContaining({ id: f.notShared, can_ack: true })]);
+    expect((await get('u-105', '/api/me/actions')).json.items).toEqual([
+      expect.objectContaining({ id: f.sharedWithoutQuote, can_ack: false }),
+    ]);
+  });
+
   test('ni les décisions, ni les lignes rejetées, ni les actions des autres', async () => {
     await db.superuser`UPDATE item SET kind = 'decision' WHERE id = ${f.sharedWithoutQuote}`;
     await db.superuser`UPDATE item SET state = 'rejected' WHERE id = ${f.sharedWithQuote}`;

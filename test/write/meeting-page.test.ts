@@ -1,7 +1,8 @@
 // Routes d'écriture de la page Réunion. Toutes passent par withUser : la base décide.
-// Une personne présente corrige, complète, coche « Fait », associe une voix, relance une
+// Une personne présente corrige, complète, associe une voix, relance une
 // analyse échouée. Une personne à qui la réunion est partagée lit seulement : pour elle,
 // comme pour une autre organisation ou une ligne qui n'existe pas, la réponse est un 404.
+// Le responsable d'une action, s'il est présent, la marque « prise en compte ».
 // Les données de test sont inventées ; les personnes et les réunions sont celles du jeu fourni.
 import { fileURLToPath } from 'node:url';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
@@ -51,14 +52,16 @@ const as = (user: string) => ({
   post: (url: string, body: unknown = {}) => call(app, 'POST', url, { cookie: cookies.get(user)!, body }),
 });
 
-type ItemSeed = { kind?: string; state?: string; ownerCandidates?: string[]; ownerLabel?: string | null; dueText?: string | null };
+type ItemSeed = {
+  kind?: string; state?: string; ownerId?: string | null; ownerCandidates?: string[]; ownerLabel?: string | null; dueText?: string | null;
+};
 
 /** Une ligne proposée par l'analyse, avec sa citation. */
 async function aiItem(seed: ItemSeed = {}, meetingId = MEETING, org = 'org-tilleul', topic = topicId): Promise<number> {
   const [row] = await db.worker<{ id: number }[]>`
-    INSERT INTO item (org_id, meeting_id, topic_id, kind, title, state, owner_candidates, owner_label, due_text, due_date, origin)
+    INSERT INTO item (org_id, meeting_id, topic_id, kind, title, state, owner_id, owner_candidates, owner_label, due_text, due_date, origin)
     VALUES (${org}, ${meetingId}, ${topic}, ${seed.kind ?? 'action'}, 'Texte de l’analyse', ${seed.state ?? 'proposed'},
-      ${seed.ownerCandidates ?? []}, ${seed.ownerLabel ?? null}, ${seed.dueText ?? 'jeudi'},
+      ${seed.ownerId ?? null}, ${seed.ownerCandidates ?? []}, ${seed.ownerLabel ?? null}, ${seed.dueText ?? 'jeudi'},
       ${seed.dueText === null ? null : '2026-10-15'}, 'ai')
     RETURNING id`;
   await db.worker`INSERT INTO item_evidence (item_id, turn_idx, quote) VALUES (${row!.id}, 2, 'Citation recopiée')`;
@@ -132,9 +135,10 @@ describe('corriger une ligne', () => {
     expect(result.json).toMatchObject({ due_date: '2026-10-21', due_text: null });
   });
 
-  test('une action cochée devenue décision n’est plus « Faite »', async () => {
-    await as(INES).put(`/api/items/${id}/done`, { done: true });
-    const result = await as(INES).patch(`/api/items/${id}`, { version: 2, kind: 'decision' });
+  test('une action prise en compte devenue décision ne l’est plus', async () => {
+    const own = await aiItem({ ownerId: INES });
+    await as(INES).put(`/api/items/${own}/done`, { done: true });
+    const result = await as(INES).patch(`/api/items/${own}`, { version: 2, kind: 'decision' });
     expect(result.json).toMatchObject({ kind: 'decision', done: null });
   });
 
@@ -197,23 +201,38 @@ describe('revenir en arrière', () => {
   });
 });
 
-describe('« Fait »', () => {
-  test('cocher n’est pas corriger, et c’est la personne connectée qui coche', async () => {
-    const id = await aiItem();
-    const done = await as(THEO).put(`/api/items/${id}/done`, { done: true });
-    expect(done.status).toBe(200);
-    expect(done.json).toMatchObject({ done: { by: { id: THEO } }, corrected: null });
+describe('« Prise en compte »', () => {
+  test('le responsable la marque, ce n’est pas une correction, et il peut revenir en arrière', async () => {
+    const id = await aiItem({ ownerId: THEO });
+    const taken = await as(THEO).put(`/api/items/${id}/done`, { done: true });
+    expect(taken.status).toBe(200);
+    expect(taken.json).toMatchObject({ done: { by: { id: THEO } }, corrected: null });
     expect((await as(THEO).put(`/api/items/${id}/done`, { done: false })).json).toMatchObject({ done: null });
   });
 
-  test('une décision ne se coche pas', async () => {
-    const id = await aiItem({ kind: 'decision' });
-    expect((await as(THEO).put(`/api/items/${id}/done`, { done: true })).json).toEqual({ error: 'fait_reserve_aux_actions' });
+  test('une autre personne présente ne la marque pas à la place du responsable', async () => {
+    const id = await aiItem({ ownerId: THEO });
+    for (const user of [INES, OWNER]) {
+      const result = await as(user).put(`/api/items/${id}/done`, { done: true });
+      expect(result.status, user).toBe(400);
+      expect(result.json, user).toEqual({ error: 'reserve_au_responsable' });
+    }
+    expect((await as(THEO).get(`/api/items/${id}`)).json).toMatchObject({ done: null });
   });
 
-  test('lecture seule ou autre organisation : 404', async () => {
+  test('sans responsable, personne ne la marque', async () => {
     const id = await aiItem();
+    expect((await as(THEO).put(`/api/items/${id}/done`, { done: true })).json).toEqual({ error: 'reserve_au_responsable' });
+  });
+
+  test('une décision ne se marque pas', async () => {
+    const id = await aiItem({ kind: 'decision', ownerId: THEO });
+    expect((await as(THEO).put(`/api/items/${id}/done`, { done: true })).json).toEqual({ error: 'reserve_aux_actions' });
+  });
+
+  test('lecture seule ou autre organisation : 404, même pour le responsable', async () => {
     for (const user of [SHARED, OTHER_ORG]) {
+      const id = await aiItem({ ownerId: user === SHARED ? SHARED : null });
       expect((await as(user).put(`/api/items/${id}/done`, { done: true })).json, user).toEqual(NOT_FOUND);
     }
   });

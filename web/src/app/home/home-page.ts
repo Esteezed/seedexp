@@ -92,7 +92,7 @@ const TOAST_MS = 10_000;
           @case ('actions') {
             <div class="lines">
               @for (line of actions(); track line.id) {
-                <app-home-line [line]="line" [pressable]="true" (toggled)="toggleDone(line)">
+                <app-home-line [line]="line" [pressable]="line.can_ack === true" (toggled)="toggleDone(line)">
                   <span class="due" [class.late]="late(line)">{{ dueLabel(line) }}</span>
                   @if (line.topic) {
                     <br />{{ line.topic.title }}
@@ -396,7 +396,7 @@ export class HomePage {
     try {
       const saved = await this.#setDone(line, line.done === null);
       this.showToast({
-        text: saved.done ? 'Action marquée comme faite.' : 'Action remise à faire.',
+        text: saved.done ? 'Action prise en compte.' : 'Prise en compte retirée.',
         undo: () => this.#setDone(saved, saved.done === null).then(() => undefined),
       });
     } catch {

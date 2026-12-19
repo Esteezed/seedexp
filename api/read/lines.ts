@@ -46,9 +46,9 @@ export async function readItem(tx: TransactionSql, id: number) {
 /** « Mes actions » : toutes réunions confondues, chacune avec son sujet et son contexte. */
 export async function listMyActions(tx: TransactionSql, words: string[] = []) {
   const rows = await tx<(Joined & {
-    m_id: string | null; m_title: string | null; m_short_title: string | null; m_started_at: Date | null;
+    m_id: string | null; m_title: string | null; m_short_title: string | null; m_started_at: Date | null; can_ack: boolean;
   })[]>`
-    SELECT ${itemColumns(tx)},
+    SELECT ${itemColumns(tx)}, authz.can_write_meeting(i.meeting_id) AS can_ack,
       t.id AS t_id, t.title AS t_title, t.context AS t_context,
       m.id AS m_id, m.title AS m_title, m.short_title AS m_short_title, m.started_at AS m_started_at
     FROM item i
@@ -61,6 +61,8 @@ export async function listMyActions(tx: TransactionSql, words: string[] = []) {
     items: rows.map((row) => ({
       ...toItemView(row, people),
       topic: topicOf(row),
+      // Je suis responsable de toutes ces actions, mais je ne les marque que là où je peux écrire
+      can_ack: row.can_ack,
       meeting: row.m_id === null
         ? null
         : { id: row.m_id, title: row.m_title!, short_title: row.m_short_title, started_at: row.m_started_at! },

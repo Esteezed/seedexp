@@ -3,7 +3,7 @@ import { Component, input, output } from '@angular/core';
 
 /**
  * Le repère d'une ligne : un losange plein pour une décision, un rond à cocher pour une action
- * (cadrage, point 7 : jamais la couleur seule). Le rond est un bouton « Fait » quand la personne
+ * (cadrage, point 7 : jamais la couleur seule). Le rond est un bouton « prise en compte » quand la personne
  * peut cocher, une image sinon. Le même partout : page Réunion, Mes actions, Partagé avec moi.
  */
 @Component({
@@ -59,7 +59,7 @@ import { Component, input, output } from '@angular/core';
 export class ItemMark {
   readonly kind = input.required<'action' | 'decision'>();
   readonly done = input(false);
-  /** « Marquer comme fait », « Fait par Hugo Lemaire le 12 octobre. Marquer comme à faire »... */
+  /** « Marquer comme prise en compte », « Prise en compte par Hugo Lemaire le 12 octobre »... (ackLabel) */
   readonly label = input('');
   readonly pressable = input(false);
   readonly toggled = output();
