@@ -131,6 +131,24 @@ describe('page d’une réunion', () => {
     expect(json.started_at).toBe('2026-10-05T07:30:00.000Z');
   });
 
+  test('chaque voix : ses prises de parole, la première, et la suggestion de l’analyse tant qu’elle est à associer', async () => {
+    await db.worker`
+      INSERT INTO speaker_suggestion (org_id, meeting_id, label, user_id, evidence)
+      VALUES ('org-trois-rivieres', 'm-012', 'Speaker 2', 'u-203', '{2,5}')`;
+    const turns = await db.superuser<{ speaker: string; n: number; first: number }[]>`
+      SELECT speaker, count(*)::int AS n, min(idx) AS first FROM turn WHERE meeting_id = 'm-012'
+      GROUP BY speaker ORDER BY min(idx)`;
+    const { json } = await get('u-212', '/api/meetings/m-012');
+    expect(json.speakers).toEqual(turns.map((t) => ({
+      label: t.speaker, user_id: null, external_idx: null, status: 'to_associate', turns: t.n, first_turn: t.first,
+      suggestion: t.speaker === 'Speaker 2' ? { user_id: 'u-203', external_idx: null, evidence: [2, 5] } : null,
+    })));
+    // Une fois la voix associée par une personne, la suggestion ne sert plus
+    await db.superuser`UPDATE meeting_speaker SET status = 'matched', user_id = 'u-212' WHERE meeting_id = 'm-012' AND label = 'Speaker 2'`;
+    const after = await get('u-203', '/api/meetings/m-012');
+    expect(after.json.speakers.find((s: { label: string }) => s.label === 'Speaker 2').suggestion).toBeNull();
+  });
+
   test('partage bloqué : un compteur pour la propriétaire seulement, jamais la personne visée', async () => {
     expect((await get('u-207', '/api/meetings/m-010')).json.blocked_shares).toBe(1);
     for (const user of ['u-201', 'u-204', 'u-206', 'u-214']) {
@@ -169,6 +187,21 @@ describe('compte rendu', () => {
     });
     expect(topic.items[2].state).toBe('rejected');
     expect(alsoDiscussed).toMatchObject({ title: 'Parking', context: 'Travaux jusqu’en mars', items: [] });
+  });
+
+  test('les écartés pas encore gardés, dans l’ordre, avec leurs lignes', async () => {
+    const [a, b] = await db.worker<{ id: number }[]>`
+      INSERT INTO set_aside (org_id, meeting_id, position, title, reason, evidence) VALUES
+        ('org-tilleul', 'm-001', 0, 'Peut-être un atelier', 'vague', '{3,4}'),
+        ('org-tilleul', 'm-001', 1, 'Si le budget suit', 'conditional', '{7}'),
+        ('org-tilleul', 'm-001', 2, 'Déjà gardé', 'withdrawn', '{8}')
+      RETURNING id`;
+    await db.superuser`UPDATE set_aside SET kept_item_id = ${f.notShared} WHERE meeting_id = 'm-001' AND position = 2`;
+    const { json } = await get('u-104', '/api/meetings/m-001/report');
+    expect(json.set_aside).toEqual([
+      { id: a!.id, title: 'Peut-être un atelier', reason: 'vague', evidence: [3, 4] },
+      { id: b!.id, title: 'Si le budget suit', reason: 'conditional', evidence: [7] },
+    ]);
   });
 
   test('la personne à qui toute la réunion est partagée lit le même compte rendu', async () => {

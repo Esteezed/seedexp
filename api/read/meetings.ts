@@ -8,6 +8,11 @@ export const PAGE_SIZE = 20;
 
 type Level = 'owner' | 'participant' | 'shared';
 type Job = { status: string; stage: string | null; attempts: number; error_code: string | null };
+type Speaker = {
+  label: string; user_id: string | null; external_idx: number | null; status: 'matched' | 'to_associate' | 'external';
+  turns: number; first_turn: number | null;
+  suggestion: { user_id: string | null; external_idx: number | null; evidence: number[] } | null;
+};
 /** L'analyse vue de la page Réunion : étape réelle, et ce qu'elle a coûté (tokens visibles). */
 type JobDetail = Job & {
   response_source: 'mistral' | 'replay' | 'stored' | null; model: string | null; prompt_version: string | null;
@@ -58,8 +63,21 @@ export async function readMeeting(tx: TransactionSql, id: string) {
     FROM meeting_access a JOIN app_user u ON u.id = a.user_id
     WHERE a.meeting_id = ${id}
     ORDER BY CASE a.level WHEN 'owner' THEN 0 WHEN 'participant' THEN 1 ELSE 2 END, u.name, u.id`;
-  const speakers = await tx<{ label: string; user_id: string | null; external_idx: number | null; status: string }[]>`
-    SELECT label, user_id, external_idx, status FROM meeting_speaker WHERE meeting_id = ${id} ORDER BY label`;
+  // Chaque voix dans l'ordre où elle prend la parole. « La réponse s'applique à ses 6 prises de
+  // parole » : le nombre vient de la transcription. La suggestion de l'analyse n'est montrée que
+  // tant qu'une personne n'a pas répondu (ce n'est qu'une suggestion, règle 5).
+  const speakers = await tx<Speaker[]>`
+    SELECT s.label, s.user_id, s.external_idx, s.status, coalesce(t.turns, 0) AS turns, t.first_turn,
+      CASE WHEN s.status = 'to_associate' THEN (
+        SELECT json_build_object('user_id', g.user_id, 'external_idx', g.external_idx, 'evidence', g.evidence)
+        FROM speaker_suggestion g WHERE g.meeting_id = s.meeting_id AND g.label = s.label
+      ) END AS suggestion
+    FROM meeting_speaker s
+    LEFT JOIN LATERAL (
+      SELECT count(*)::int AS turns, min(idx) AS first_turn FROM turn WHERE meeting_id = s.meeting_id AND speaker = s.label
+    ) t ON true
+    WHERE s.meeting_id = ${id}
+    ORDER BY t.first_turn NULLS LAST, s.label`;
   const [job] = await tx<JobDetail[]>`
     SELECT status, stage, attempts, error_code, response_source, model, prompt_version, tokens_in, tokens_out, duration_ms
     FROM job WHERE meeting_id = ${id} ORDER BY id DESC LIMIT 1`;
@@ -108,6 +126,12 @@ export async function readReport(tx: TransactionSql, id: string) {
   const evidence = await loadEvidence(tx, ids);
   const notes = await loadNotes(tx, ids);
   const people = await loadPeople(tx, [...personIds(items), ...topics.map((t) => t.updated_by)]);
+  // « Écartés » : repliés en bas de la page, cinq au plus. Ceux qu'une personne a gardés sont
+  // devenus des lignes et n'y figurent plus.
+  const setAside = await tx<{ id: number; title: string; reason: string; evidence: number[] }[]>`
+    SELECT id, title, reason, evidence FROM set_aside
+    WHERE meeting_id = ${id} AND kept_item_id IS NULL
+    ORDER BY position, id`;
   return {
     topics: topics.map(({ updated_by, updated_at, ...topic }) => ({
       ...topic,
@@ -116,5 +140,6 @@ export async function readReport(tx: TransactionSql, id: string) {
         .filter((item) => item.topic_id === topic.id)
         .map((item) => toPageItem(item, people, evidence, notes)),
     })),
+    set_aside: setAside,
   };
 }
