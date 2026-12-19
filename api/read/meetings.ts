@@ -7,7 +7,12 @@ import { itemColumns, loadEvidence, loadNotes, personIds, toItemView, type ItemR
 export const PAGE_SIZE = 20;
 
 type Level = 'owner' | 'participant' | 'shared';
-type Job = { status: string; attempts: number; error_code: string | null };
+type Job = { status: string; stage: string | null; attempts: number; error_code: string | null };
+/** L'analyse vue de la page Réunion : étape réelle, et ce qu'elle a coûté (tokens visibles). */
+type JobDetail = Job & {
+  response_source: 'mistral' | 'replay' | 'stored' | null; model: string | null; prompt_version: string | null;
+  tokens_in: number | null; tokens_out: number | null; duration_ms: number | null;
+};
 
 /** Onglet « Réunions » : celles que je peux lire, la plus récente d'abord, 20 par page. */
 export async function listMeetings(tx: TransactionSql, page: number) {
@@ -24,7 +29,7 @@ export async function listMeetings(tx: TransactionSql, page: number) {
       ), '{}') AS topics,
       (SELECT count(*)::int FROM item i WHERE i.meeting_id = m.id AND i.kind = 'decision' AND i.state <> 'rejected') AS decisions,
       (SELECT count(*)::int FROM item i WHERE i.meeting_id = m.id AND i.kind = 'action' AND i.state <> 'rejected') AS actions,
-      (SELECT json_build_object('status', j.status, 'attempts', j.attempts, 'error_code', j.error_code)
+      (SELECT json_build_object('status', j.status, 'stage', j.stage, 'attempts', j.attempts, 'error_code', j.error_code)
        FROM job j WHERE j.meeting_id = m.id ORDER BY j.id DESC LIMIT 1) AS job
     FROM meeting m
     JOIN meeting_access a ON a.meeting_id = m.id AND a.user_id = authz.uid()
@@ -55,8 +60,9 @@ export async function readMeeting(tx: TransactionSql, id: string) {
     ORDER BY CASE a.level WHEN 'owner' THEN 0 WHEN 'participant' THEN 1 ELSE 2 END, u.name, u.id`;
   const speakers = await tx<{ label: string; user_id: string | null; external_idx: number | null; status: string }[]>`
     SELECT label, user_id, external_idx, status FROM meeting_speaker WHERE meeting_id = ${id} ORDER BY label`;
-  const [job] = await tx<Job[]>`
-    SELECT status, attempts, error_code FROM job WHERE meeting_id = ${id} ORDER BY id DESC LIMIT 1`;
+  const [job] = await tx<JobDetail[]>`
+    SELECT status, stage, attempts, error_code, response_source, model, prompt_version, tokens_in, tokens_out, duration_ms
+    FROM job WHERE meeting_id = ${id} ORDER BY id DESC LIMIT 1`;
   // La règle ne montre les partages bloqués qu'au propriétaire. La personne visée appartient à
   // une autre organisation : ni son nom ni son identifiant ne sortent d'ici, seulement le nombre.
   const [{ blocked }] = await tx<[{ blocked: number }]>`

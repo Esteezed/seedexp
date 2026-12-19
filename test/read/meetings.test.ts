@@ -124,7 +124,10 @@ describe('page d’une réunion', () => {
     );
     expect(json.people[0]).toEqual(expect.objectContaining({ name: expect.any(String), title: expect.any(String), email: expect.any(String) }));
     expect(json.speakers.length).toBeGreaterThan(0);
-    expect(json.job).toEqual({ status: 'pending', attempts: 0, error_code: null });
+    expect(json.job).toEqual({
+      status: 'pending', stage: null, attempts: 0, error_code: null, response_source: null, model: null,
+      prompt_version: null, tokens_in: null, tokens_out: null, duration_ms: null,
+    });
     expect(json.started_at).toBe('2026-10-05T07:30:00.000Z');
   });
 
@@ -180,7 +183,7 @@ describe('compte rendu', () => {
     expect(m001).toMatchObject({
       title: 'Point hebdo – mission Albane (semaine 1)', short_title: null, duration_minutes: expect.any(Number),
       my_level: 'owner', topics: ['Sujet de test'], decisions: 1, actions: 1,
-      job: { status: 'pending', attempts: 0, error_code: null },
+      job: { status: 'pending', stage: null, attempts: 0, error_code: null },
     });
   });
 });

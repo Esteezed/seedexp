@@ -47,6 +47,9 @@ services:
     command: ["node", "dist/server/worker/main.js"]
     environment:
       DATABASE_URL: postgres://app_worker:${APP_WORKER_PASSWORD:-demo-app-worker}@db:5432/releve
+      # Sans clé : réponses enregistrées de fixtures/mistral/, aucun appel payant
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
+      SIMULATE_FAILURE: ${SIMULATE_FAILURE:-}
     depends_on:
       db:
         condition: service_healthy
