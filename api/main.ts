@@ -1,0 +1,39 @@
+// Démarrage de l'API. Connexion en app_login seulement : jamais en superutilisateur.
+import { z } from 'zod';
+import { readEnv } from '../shared/env.ts';
+import { errorCode, log } from '../shared/log.ts';
+import { createApp } from './app.ts';
+import { connect } from './db.ts';
+import { loadDataDirectory } from './ingest/load-data.ts';
+
+const env = readEnv(
+  z.object({
+    DATABASE_URL: z.string().min(1),
+    INGEST_KEY: z.string().min(16),
+    PORT: z.coerce.number().int().positive().default(3000),
+    // Charger data/ au démarrage, par le même code que la porte d'entrée. Sans effet si déjà chargé.
+    LOAD_DATA_ON_START: z.enum(['true', 'false']).default('false'),
+    DATA_DIR: z.string().min(1).default('data'),
+  }),
+  process.env,
+);
+
+const sql = connect(env.DATABASE_URL, 'releve-api');
+const app = await createApp({ sql, ingestKey: env.INGEST_KEY });
+app.enableShutdownHooks();
+await app.listen({ port: env.PORT, host: '0.0.0.0' });
+log.info({ event: 'api_prete' });
+
+if (env.LOAD_DATA_ON_START === 'true') {
+  try {
+    const started = performance.now();
+    const result = await loadDataDirectory(sql, env.DATA_DIR);
+    log.info({
+      event: 'donnees_chargees', count: result.created + result.alreadyReceived,
+      duration_ms: Math.round(performance.now() - started),
+    });
+  } catch (error) {
+    log.error({ event: 'chargement_echoue', code: errorCode(error) });
+    process.exit(1);
+  }
+}
