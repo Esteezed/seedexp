@@ -1,0 +1,7 @@
+# Empreintes des fichiers protégés. Écrites par « npm run empreintes », jamais à la main.
+# protege: db/acces.sql
+# protege: eval/attendu/**
+2b620169bd1cae4f4b4c3d993f4fdcbef6dd636f314e2c6fbdce678e8e603498  db/acces.sql
+0ba1d571d72d72770e33404a746265fcc0f6a8a178061352798a324f64add0ae  eval/attendu/m-003.json
+dd0f32f561ecfac5d121625676ba200a10cc938f63f0752f3d1f8aa1c99052b0  eval/attendu/m-010.json
+4c9ebb4d7dc8e449e0b17873f5c953ccc9b66515d49b34068186cd412ef5e69b  eval/attendu/m-011.json
