@@ -90,11 +90,49 @@ BEGIN
   IF authz.uid() IS NOT NULL THEN
     NEW.created_by := authz.uid();
     NEW.origin := 'manual';
+    -- Une ligne ajoutée n'arrive ni corrigée ni cochée « Fait »
+    IF TG_TABLE_NAME = 'item' THEN
+      NEW.corrected_by := NULL;
+      NEW.corrected_at := NULL;
+      NEW.done_at := NULL;
+      NEW.done_by := NULL;
+    END IF;
   END IF;
   RETURN NEW;
 END $$;
+
+-- « Corrigé par Inès Benali, le 12 octobre » : la dernière personne qui a changé le contenu
+-- d'une ligne (texte, type, état, responsable, échéance). Cocher « Fait » n'est pas une
+-- correction. Posé par la base, comme l'auteur et la personne qui coche « Fait » : une
+-- signature envoyée dans la requête est ignorée.
+ALTER TABLE item
+  ADD COLUMN corrected_by text,
+  ADD COLUMN corrected_at timestamptz,
+  ADD CONSTRAINT item_corrected_by_fk FOREIGN KEY (org_id, corrected_by) REFERENCES app_user (org_id, id);
+
+CREATE FUNCTION authz.stamp_update() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF authz.uid() IS NULL THEN RETURN NEW; END IF;
+  NEW.created_by := OLD.created_by;
+  NEW.created_at := OLD.created_at;
+  NEW.origin := OLD.origin;
+  NEW.done_at := CASE WHEN NEW.done_at IS NULL THEN NULL WHEN OLD.done_at IS NULL THEN now() ELSE OLD.done_at END;
+  NEW.done_by := CASE WHEN NEW.done_at IS NULL THEN NULL WHEN OLD.done_at IS NULL THEN authz.uid() ELSE OLD.done_by END;
+  IF (NEW.title, NEW.kind, NEW.state, NEW.owner_id, NEW.owner_candidates, NEW.owner_label, NEW.due_text, NEW.due_date)
+     IS DISTINCT FROM
+     (OLD.title, OLD.kind, OLD.state, OLD.owner_id, OLD.owner_candidates, OLD.owner_label, OLD.due_text, OLD.due_date) THEN
+    NEW.corrected_by := authz.uid();
+    NEW.corrected_at := now();
+  ELSE
+    NEW.corrected_by := OLD.corrected_by;
+    NEW.corrected_at := OLD.corrected_at;
+  END IF;
+  RETURN NEW;
+END $$;
+
 CREATE TRIGGER stamp BEFORE INSERT ON item FOR EACH ROW EXECUTE FUNCTION authz.stamp_creator();
 CREATE TRIGGER stamp BEFORE INSERT ON topic FOR EACH ROW EXECUTE FUNCTION authz.stamp_creator();
+CREATE TRIGGER stamp_update BEFORE UPDATE ON item FOR EACH ROW EXECUTE FUNCTION authz.stamp_update();
 
 -- ---------------------------------------------------------------------------
 -- Voix : un nom de locuteur de la transcription, rattaché ou non à une personne.
@@ -275,7 +313,8 @@ BEGIN
     RAISE EXCEPTION 'ligne protegee' USING ERRCODE = '42501';
   END IF;
   -- Le modèle propose : il ne coche pas « Fait » et ne signe au nom de personne (règle 5)
-  IF TG_OP <> 'DELETE' AND (NEW.done_at IS NOT NULL OR NEW.done_by IS NOT NULL OR NEW.created_by IS NOT NULL) THEN
+  IF TG_OP <> 'DELETE' AND (NEW.done_at IS NOT NULL OR NEW.done_by IS NOT NULL OR NEW.created_by IS NOT NULL
+      OR NEW.corrected_by IS NOT NULL OR NEW.corrected_at IS NOT NULL) THEN
     RAISE EXCEPTION 'decision humaine' USING ERRCODE = '42501';
   END IF;
   RETURN coalesce(NEW, OLD);

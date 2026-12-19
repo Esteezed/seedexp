@@ -163,7 +163,7 @@ describe('compte rendu', () => {
     expect(action).toMatchObject({
       kind: 'action', state: 'proposed', title: 'Élément non partagé', origin: 'ai',
       owner: { id: 'u-103', name: expect.any(String), title: expect.any(String) },
-      due_text: 'jeudi', due_date: '2026-10-08', done: null, last_changed: null,
+      due_text: 'jeudi', due_date: '2026-10-08', done: null, corrected: null,
       evidence: [{ turn_idx: 5, quote: 'Citation de test', speaker: expect.any(String), start: expect.any(Number) }],
       note: { missing_ref: 'Grille', note: 'Note de test' },
     });

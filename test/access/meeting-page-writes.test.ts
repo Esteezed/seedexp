@@ -143,3 +143,57 @@ describe('relancer une analyse', () => {
     expect(update).toBe('42501');
   });
 });
+
+describe('signatures posées par la base, jamais par la requête', () => {
+  const asParticipant = <T>(fn: (tx: import('postgres').TransactionSql) => Promise<T>) =>
+    asRole(db.login, 'app_api', participant, fn);
+  type Signed = { corrected_by: string | null; corrected_at: Date | null; done_by: string | null; created_by: string | null; origin: string };
+  const signed = (tx: import('postgres').TransactionSql) =>
+    tx<Signed[]>`SELECT corrected_by, corrected_at, done_by, created_by, origin FROM item WHERE id = ${itemId}`;
+
+  test('corriger le texte signe la correction', async () => {
+    const [row] = await asParticipant(async (tx) => {
+      await tx`UPDATE item SET title = 'Texte corrigé' WHERE id = ${itemId}`;
+      return signed(tx);
+    });
+    expect(row).toMatchObject({ corrected_by: participant });
+    expect(row!.corrected_at).toBeInstanceOf(Date);
+  });
+
+  test('cocher « Fait » n’est pas une correction, et c’est la personne connectée qui coche', async () => {
+    const [row] = await asParticipant(async (tx) => {
+      await tx`UPDATE item SET done_at = now(), done_by = 'u-101' WHERE id = ${itemId}`;
+      return signed(tx);
+    });
+    expect(row).toMatchObject({ corrected_by: null, corrected_at: null, done_by: participant });
+  });
+
+  test('une signature envoyée seule ne change rien', async () => {
+    const [row] = await asParticipant(async (tx) => {
+      await tx`UPDATE item SET corrected_by = 'u-101', corrected_at = now(), created_by = 'u-101', origin = 'ai' WHERE id = ${itemId}`;
+      return signed(tx);
+    });
+    expect(row).toMatchObject({ corrected_by: null, corrected_at: null, created_by: null, origin: 'manual' });
+  });
+
+  test('une ligne ajoutée à la main ne peut pas arriver déjà signée comme corrigée', async () => {
+    const [row] = await asParticipant(async (tx) => {
+      const [topic] = await tx<{ id: number }[]>`SELECT topic_id AS id FROM item WHERE id = ${itemId}`;
+      return tx<Signed[]>`
+        INSERT INTO item (org_id, meeting_id, topic_id, title, corrected_by, corrected_at)
+        VALUES ('org-tilleul', ${MEETING}, ${topic!.id}, 'Ajout', 'u-101', now())
+        RETURNING corrected_by, corrected_at, done_by, created_by, origin`;
+    });
+    expect(row).toMatchObject({ corrected_by: null, corrected_at: null, created_by: participant, origin: 'manual' });
+  });
+
+  test('le worker ne signe aucune correction', async () => {
+    const code = await sqlErrorCode(() => asConnected(db.worker, async (tx) => {
+      const [topic] = await tx<{ id: number }[]>`SELECT topic_id AS id FROM item WHERE id = ${itemId}`;
+      await tx`
+        INSERT INTO item (org_id, meeting_id, topic_id, title, origin, corrected_by)
+        VALUES ('org-tilleul', ${MEETING}, ${topic!.id}, 'Ajout', 'ai', 'u-101')`;
+    }));
+    expect(code).toBe('42501');
+  });
+});

@@ -23,18 +23,18 @@ export type ItemRow = {
   created_by: string | null;
   created_at: Date;
   version: number;
-  updated_by: string | null;
-  updated_at: Date | null;
+  corrected_by: string | null;
+  corrected_at: Date | null;
 };
 
 /** Colonnes d'un élément, préfixées par l'alias « i ». */
 export const itemColumns = (tx: TransactionSql) => tx`
   i.id, i.meeting_id, i.topic_id, i.kind, i.title, i.state, i.position,
   i.owner_id, i.owner_candidates, i.owner_label, i.due_text, i.due_date::text AS due_date,
-  i.done_at, i.done_by, i.origin, i.created_by, i.created_at, i.version, i.updated_by, i.updated_at`;
+  i.done_at, i.done_by, i.origin, i.created_by, i.created_at, i.version, i.corrected_by, i.corrected_at`;
 
 export function personIds(rows: ItemRow[]): (string | null)[] {
-  return rows.flatMap((r) => [r.owner_id, r.done_by, r.created_by, r.updated_by, ...r.owner_candidates]);
+  return rows.flatMap((r) => [r.owner_id, r.done_by, r.created_by, r.corrected_by, ...r.owner_candidates]);
 }
 
 export type ItemView = {
@@ -52,9 +52,10 @@ export type ItemView = {
   origin: ItemRow['origin'];
   /** Ligne ajoutée à la main : par qui et quand. */
   added: { at: Date; by: Person | null } | null;
+  /** Numéro de version lu : une correction le renvoie, pour ne jamais écraser celle d'un autre. */
   version: number;
-  /** Dernier changement fait par une personne (le worker n'en signe aucun). */
-  last_changed: { at: Date | null; by: Person | null } | null;
+  /** « Corrigé par » : dernier changement du contenu par une personne. « Fait » n'en est pas un. */
+  corrected: { at: Date; by: Person | null } | null;
 };
 
 /** La vue d'un élément. Ni la réunion ni le sujet : chaque route décide de ce qu'elle y ajoute. */
@@ -74,7 +75,9 @@ export function toItemView(row: ItemRow, people: People): ItemView {
     origin: row.origin,
     added: row.origin === 'manual' ? { at: row.created_at, by: people(row.created_by) } : null,
     version: row.version,
-    last_changed: row.updated_by === null ? null : { at: row.updated_at, by: people(row.updated_by) },
+    corrected: row.corrected_by === null || row.corrected_at === null
+      ? null
+      : { at: row.corrected_at, by: people(row.corrected_by) },
   };
 }
 
