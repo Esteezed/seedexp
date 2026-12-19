@@ -2,6 +2,7 @@
 // que app_api ne doit jamais pouvoir lire (point 4 du cadrage).
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import { Db } from '../../api/db.ts';
 import { loadDataDirectory } from '../../api/ingest/load-data.ts';
 import { createTestDatabase, type TestDb } from '../setup/database.ts';
 import { asConnected, asRole, sqlErrorCode } from './as-role.ts';
@@ -12,7 +13,7 @@ let users: string[];
 
 beforeAll(async () => {
   db = await createTestDatabase();
-  await loadDataDirectory(db.login, dataDir);
+  await loadDataDirectory(new Db(db.login), dataDir);
   users = (await db.superuser<{ id: string }[]>`SELECT id FROM app_user ORDER BY id`).map((r) => r.id);
 });
 afterAll(async () => {

@@ -1,7 +1,7 @@
 // Arrivée d'une réunion : la réunion, ses accès, sa transcription, ses voix et son job,
 // dans une seule transaction sous le rôle app_ingest. Aucun appel au modèle ici : le worker s'en charge.
 import { createHash } from 'node:crypto';
-import { withIngest, type Sql, type TransactionSql } from '../db.ts';
+import type { Db, TransactionSql } from '../db.ts';
 import type { IngestPayload } from '../../shared/ingest-schema.ts';
 import { matchSpeakers, type Person } from './speakers.ts';
 
@@ -24,8 +24,8 @@ export function payloadHash(payload: IngestPayload): string {
 
 const unique = (values: string[]) => [...new Set(values)];
 
-export function ingestMeeting(sql: Sql, payload: IngestPayload): Promise<IngestResult> {
-  return withIngest(sql, (tx) => ingestInTransaction(tx, payload));
+export function ingestMeeting(db: Db, payload: IngestPayload): Promise<IngestResult> {
+  return db.withIngest((tx) => ingestInTransaction(tx, payload));
 }
 
 async function ingestInTransaction(tx: TransactionSql, p: IngestPayload): Promise<IngestResult> {

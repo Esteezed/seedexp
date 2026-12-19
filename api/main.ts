@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { readEnv } from '../shared/env.ts';
 import { errorCode, log } from '../shared/log.ts';
 import { createApp } from './app.ts';
-import { connect } from './db.ts';
+import { connect, Db } from './db.ts';
 import { loadDataDirectory } from './ingest/load-data.ts';
 
 const env = readEnv(
@@ -18,8 +18,8 @@ const env = readEnv(
   process.env,
 );
 
-const sql = connect(env.DATABASE_URL, 'releve-api');
-const app = await createApp({ sql, ingestKey: env.INGEST_KEY });
+const db = new Db(connect(env.DATABASE_URL, 'releve-api'));
+const app = await createApp({ db, ingestKey: env.INGEST_KEY });
 app.enableShutdownHooks();
 await app.listen({ port: env.PORT, host: '0.0.0.0' });
 log.info({ event: 'api_prete' });
@@ -27,7 +27,7 @@ log.info({ event: 'api_prete' });
 if (env.LOAD_DATA_ON_START === 'true') {
   try {
     const started = performance.now();
-    const result = await loadDataDirectory(sql, env.DATA_DIR);
+    const result = await loadDataDirectory(db, env.DATA_DIR);
     log.info({
       event: 'donnees_chargees', count: result.created + result.alreadyReceived,
       duration_ms: Math.round(performance.now() - started),

@@ -13,6 +13,8 @@ export type TestDb = {
   login: Sql;
   /** Connexion du worker. */
   worker: Sql;
+  /** Adresse de connexion en app_login, pour ouvrir un pool à part (par exemple d'une seule connexion). */
+  loginUrl: string;
   close(): Promise<void>;
 };
 
@@ -35,6 +37,7 @@ export async function createTestDatabase(): Promise<TestDb> {
     superuser,
     login,
     worker,
+    loginUrl: url('app_login', pg.loginPassword, name),
     async close() {
       await Promise.all([superuser.end(), login.end(), worker.end()]);
     },

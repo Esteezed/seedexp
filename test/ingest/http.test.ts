@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { createApp } from '../../api/app.ts';
+import { Db } from '../../api/db.ts';
 import { readDataPayloads } from '../../api/ingest/load-data.ts';
 import { setLogSink } from '../../shared/log.ts';
 import { createTestDatabase, type TestDb } from '../setup/database.ts';
@@ -43,7 +44,7 @@ async function post(body: unknown, key: string | null = KEY, raw = false) {
 beforeAll(async () => {
   setLogSink((line) => logs.push(line));
   db = await createTestDatabase();
-  app = await createApp({ sql: db.login, ingestKey: KEY });
+  app = await createApp({ db: new Db(db.login), ingestKey: KEY });
 });
 afterAll(async () => {
   await app?.close();
@@ -101,7 +102,7 @@ test('référence inconnue : 422 avec les identifiants en cause', async () => {
 
 test('erreur interne : 500 générique, et le log ne garde que le code', async () => {
   const broken = await createTestDatabase();
-  const brokenApp = await createApp({ sql: broken.login, ingestKey: KEY });
+  const brokenApp = await createApp({ db: new Db(broken.login), ingestKey: KEY });
   await broken.close(); // la base ne répond plus
   const response = await brokenApp.getHttpAdapter().getInstance().inject({
     method: 'POST',

@@ -12,17 +12,17 @@ import {
   UnauthorizedException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import type { Sql } from '../db.ts';
+import type { Db } from '../db.ts';
 import { ingestPayloadSchema } from '../../shared/ingest-schema.ts';
 import { log } from '../../shared/log.ts';
 import { isValidServiceKey } from '../service-key.ts';
-import { INGEST_KEY, SQL } from '../tokens.ts';
+import { DB, INGEST_KEY } from '../tokens.ts';
 import { ingestMeeting } from './ingest.ts';
 
 @Controller('ingest')
 export class IngestController {
   constructor(
-    @Inject(SQL) private readonly sql: Sql,
+    @Inject(DB) private readonly db: Db,
     @Inject(INGEST_KEY) private readonly ingestKey: string,
   ) {}
 
@@ -40,7 +40,7 @@ export class IngestController {
     }
 
     const started = performance.now();
-    const result = await ingestMeeting(this.sql, parsed.data);
+    const result = await ingestMeeting(this.db, parsed.data);
     const duration_ms = Math.round(performance.now() - started);
     switch (result.kind) {
       case 'created':

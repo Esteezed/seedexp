@@ -2,7 +2,7 @@
 // même schéma Zod, même fonction d'arrivée, même transaction sous app_ingest.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Sql } from '../db.ts';
+import type { Db } from '../db.ts';
 import {
   ingestPayloadSchema,
   meetingsFileSchema,
@@ -27,7 +27,7 @@ export function readDataPayloads(dataDir: string): IngestPayload[] {
 }
 
 export async function loadDataDirectory(
-  sql: Sql,
+  db: Db,
   dataDir: string,
   options: { exclude?: string[] } = {},
 ): Promise<{ created: number; alreadyReceived: number }> {
@@ -35,7 +35,7 @@ export async function loadDataDirectory(
   let alreadyReceived = 0;
   for (const payload of readDataPayloads(dataDir)) {
     if (options.exclude?.includes(payload.id)) continue;
-    const result = await ingestMeeting(sql, payload);
+    const result = await ingestMeeting(db, payload);
     if (result.kind === 'created') created++;
     else if (result.kind === 'duplicate') alreadyReceived++;
     else {

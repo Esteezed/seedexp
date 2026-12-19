@@ -1,6 +1,7 @@
 // Porte d'entrée des réunions, au niveau de la base : ce qui est écrit, et ce qui ne l'est pas.
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { Db } from '../../api/db.ts';
 import { ingestMeeting } from '../../api/ingest/ingest.ts';
 import { loadDataDirectory, readDataPayloads } from '../../api/ingest/load-data.ts';
 import type { IngestPayload } from '../../shared/ingest-schema.ts';
@@ -8,6 +9,7 @@ import { createTestDatabase, type TestDb } from '../setup/database.ts';
 
 const dataDir = fileURLToPath(new URL('../../data', import.meta.url));
 let db: TestDb;
+let app: Db;
 let payloads: IngestPayload[];
 
 const payload = (id: string) => structuredClone(payloads.find((p) => p.id === id)!);
@@ -16,6 +18,7 @@ const count = async (table: string, where = 'true') =>
 
 beforeAll(async () => {
   db = await createTestDatabase();
+  app = new Db(db.login);
   payloads = readDataPayloads(dataDir);
 });
 afterAll(async () => {
@@ -24,7 +27,7 @@ afterAll(async () => {
 
 describe('chargement des 12 réunions', () => {
   test('12 réunions, 54 accès, un job par réunion', async () => {
-    expect(await loadDataDirectory(db.login, dataDir)).toEqual({ created: 12, alreadyReceived: 0 });
+    expect(await loadDataDirectory(app, dataDir)).toEqual({ created: 12, alreadyReceived: 0 });
     expect(await count('meeting')).toBe(12);
     expect(await count('meeting_access')).toBe(54);
     expect(await count('job', `status = 'pending'`)).toBe(12);
@@ -107,11 +110,11 @@ describe('chargement des 12 réunions', () => {
 describe('arrivées répétées ou refusées', () => {
   test('recevoir deux fois les mêmes réunions ne crée rien de plus', async () => {
     const before = { meetings: await count('meeting'), jobs: await count('job'), turns: await count('turn') };
-    expect(await loadDataDirectory(db.login, dataDir)).toEqual({ created: 0, alreadyReceived: 12 });
+    expect(await loadDataDirectory(app, dataDir)).toEqual({ created: 0, alreadyReceived: 12 });
     expect({ meetings: await count('meeting'), jobs: await count('job'), turns: await count('turn') }).toEqual(before);
 
     const [job] = await db.superuser`SELECT id FROM job WHERE meeting_id = 'm-001'`;
-    expect(await ingestMeeting(db.login, payload('m-001'))).toEqual({
+    expect(await ingestMeeting(app, payload('m-001'))).toEqual({
       kind: 'duplicate',
       meetingId: 'm-001',
       jobId: job!.id,
@@ -121,14 +124,14 @@ describe('arrivées répétées ou refusées', () => {
   test('même identifiant, contenu différent : refusé, rien ne change', async () => {
     const changed = payload('m-001');
     changed.title = 'Autre titre';
-    expect(await ingestMeeting(db.login, changed)).toEqual({ kind: 'conflict', meetingId: 'm-001' });
+    expect(await ingestMeeting(app, changed)).toEqual({ kind: 'conflict', meetingId: 'm-001' });
     const [m] = await db.superuser`SELECT title FROM meeting WHERE id = 'm-001'`;
     expect(m!.title).toBe(payload('m-001').title);
   });
 
   test('deux arrivées simultanées : une seule réunion, un seul job', async () => {
     const twin = { ...payload('m-008'), id: 't-simultane' };
-    const results = await Promise.all([ingestMeeting(db.login, twin), ingestMeeting(db.login, twin)]);
+    const results = await Promise.all([ingestMeeting(app, twin), ingestMeeting(app, twin)]);
     expect(results.map((r) => r.kind).sort()).toEqual(['created', 'duplicate']);
     expect(await count('job', `meeting_id = 't-simultane'`)).toBe(1);
   });
@@ -140,7 +143,7 @@ describe('arrivées répétées ou refusées', () => {
     ['organisation inconnue', { organization_id: 'org-inconnue' }, 'organisation_inconnue'],
   ])('%s : refusé, rien n’est écrit', async (_name, change, code) => {
     const id = `t-refus-${code}-${Math.random().toString(36).slice(2, 8)}`;
-    const result = await ingestMeeting(db.login, { ...payload('m-008'), ...change, id });
+    const result = await ingestMeeting(app, { ...payload('m-008'), ...change, id });
     expect(result).toMatchObject({ kind: 'invalid_reference', code });
     expect(await count('meeting', `id = '${id}'`)).toBe(0);
   });

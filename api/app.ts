@@ -3,12 +3,12 @@ import 'reflect-metadata';
 import { Module, type DynamicModule } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
-import type { Sql } from './db.ts';
+import type { Db } from './db.ts';
 import { ErrorFilter } from './errors.filter.ts';
 import { IngestController } from './ingest/ingest.controller.ts';
-import { INGEST_KEY, SQL } from './tokens.ts';
+import { DB, INGEST_KEY } from './tokens.ts';
 
-export type AppDeps = { sql: Sql; ingestKey: string };
+export type AppDeps = { db: Db; ingestKey: string };
 
 @Module({})
 class AppModule {
@@ -17,7 +17,7 @@ class AppModule {
       module: AppModule,
       controllers: [IngestController],
       providers: [
-        { provide: SQL, useValue: deps.sql },
+        { provide: DB, useValue: deps.db },
         { provide: INGEST_KEY, useValue: deps.ingestKey },
       ],
     };
