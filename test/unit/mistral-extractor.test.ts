@@ -4,7 +4,7 @@
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
-import { MISTRAL_SETTINGS, MistralExtractor, mistralError, responseText } from '../../worker/extractor.ts';
+import { MISTRAL_SETTINGS, MistralExtractor, mistralError, responseText, TruncatedResponse } from '../../worker/extractor.ts';
 import { JobError } from '../../worker/jobs.ts';
 import { OUTPUT_JSON_SCHEMA } from '../../worker/output-schema.ts';
 import type { PreparedInput } from '../../worker/prepare.ts';
@@ -96,7 +96,11 @@ describe('réponses et erreurs', () => {
 
   test('réponse coupée par la limite : échec durable, inutile de repayer', async () => {
     next = { status: 200, body: completion('{"topics": [', 'length') };
-    await expect(extractor().extract('m-test', input)).rejects.toMatchObject({ code: 'reponse_tronquee', transient: false });
+    const error = await extractor().extract('m-test', input).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(TruncatedResponse);
+    // Le texte reçu et les tokens payés restent disponibles pour npm run record, le code reste fixe
+    expect(error).toMatchObject({ code: 'reponse_tronquee', transient: false, raw: '{"topics": [', tokensIn: 1234, tokensOut: 56 });
+    expect((error as Error).message).toBe('reponse_tronquee');
   });
 
   test.each([

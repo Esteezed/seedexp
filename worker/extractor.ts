@@ -19,9 +19,27 @@ import type { ModelSettings, PreparedInput } from './prepare.ts';
 export const MISTRAL_SETTINGS: ModelSettings = {
   model: 'mistral-small-2603',
   temperature: 0,
-  maxTokens: 16_000,
+  // 16 000 coupait la réponse de la réunion la plus longue (1 142 prises de parole)
+  maxTokens: 32_000,
   reasoningEffort: 'none',
 };
+
+/**
+ * Réponse coupée par la limite de sortie. Elle garde le texte reçu et les tokens payés, pour que
+ * `npm run record` puisse les montrer sans repayer. Le worker n'en garde que le code.
+ */
+export class TruncatedResponse extends JobError {
+  readonly raw: string;
+  readonly tokensIn: number | null;
+  readonly tokensOut: number | null;
+  constructor(raw: string, tokensIn: number | null, tokensOut: number | null) {
+    super('reponse_tronquee', false);
+    this.name = 'TruncatedResponse';
+    this.raw = raw;
+    this.tokensIn = tokensIn;
+    this.tokensOut = tokensOut;
+  }
+}
 
 export type ModelResponse = {
   raw: string;
@@ -107,11 +125,11 @@ export class MistralExtractor implements Extractor {
       throw mistralError(error);
     }
     const choice = response.choices[0];
+    const raw = responseText(choice?.message?.content as Content);
     // Réponse coupée : la même entrée serait coupée de nouveau, inutile de repayer
     if (choice?.finishReason === 'length' || choice?.finishReason === 'model_length') {
-      throw new JobError('reponse_tronquee', false);
+      throw new TruncatedResponse(raw, response.usage?.promptTokens ?? null, response.usage?.completionTokens ?? null);
     }
-    const raw = responseText(choice?.message?.content as Content);
     if (!raw.trim()) throw new JobError('reponse_vide', true);
     return {
       raw,

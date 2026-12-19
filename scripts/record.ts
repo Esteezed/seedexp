@@ -8,9 +8,12 @@
 // Une réunion dont la réponse enregistrée a déjà la même empreinte d'entrée n'est pas rappelée.
 // La sortie ne montre que des identifiants, des durées et des compteurs de tokens (règle 10).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { loadContextsFromData } from '../worker/context.ts';
-import { MISTRAL_SETTINGS, MistralExtractor, RECORDINGS_DIR, recordedResponseSchema, type RecordedResponse } from '../worker/extractor.ts';
+import {
+  MISTRAL_SETTINGS, MistralExtractor, RECORDINGS_DIR, recordedResponseSchema, TruncatedResponse, type RecordedResponse,
+} from '../worker/extractor.ts';
 import { JobError } from '../worker/jobs.ts';
 import { prepare } from '../worker/prepare.ts';
 import { parseResponse } from '../worker/validate.ts';
@@ -83,6 +86,16 @@ for (const context of contexts) {
       console.log(`${context.meetingId} : enregistrée (${tokens})`);
       saved = true;
     } catch (error) {
+      if (error instanceof TruncatedResponse) {
+        // Payée quand même : on la compte, et on la garde hors du dépôt pour comprendre la coupure
+        totalIn += error.tokensIn ?? 0;
+        totalOut += error.tokensOut ?? 0;
+        const kept = join(tmpdir(), `releve-${context.meetingId}-tronquee.txt`);
+        writeFileSync(kept, error.raw);
+        console.log(`${context.meetingId} : échec reponse_tronquee (${error.tokensIn ?? '?'} tokens en entrée, `
+          + `${error.tokensOut ?? '?'} en sortie, texte reçu dans ${kept})`);
+        break;
+      }
       const code = error instanceof JobError ? error.code : 'erreur';
       console.log(`${context.meetingId} : échec ${code}`);
       break;
