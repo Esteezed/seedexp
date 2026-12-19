@@ -16,7 +16,8 @@
     "build:web": "ng build",
     "start:api": "node dist/server/api/main.js",
     "start:worker": "node dist/server/worker/main.js",
-    "record": "node --env-file-if-exists=.env scripts/record.ts"
+    "record": "node --env-file-if-exists=.env scripts/record.ts",
+    "eval": "node --env-file-if-exists=.env scripts/eval.ts"
   },
   "dependencies": {
     "@angular/cdk": "~22.3",
