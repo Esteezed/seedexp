@@ -2,7 +2,7 @@
 // à « Mes actions » et à « Partagé avec moi ». Toutes ces requêtes passent par withUser :
 // ce que la personne ne peut pas lire n'arrive jamais ici.
 import type { TransactionSql } from '../db.ts';
-import type { People, Person } from './common.ts';
+import { loadPeople, type People, type Person } from './common.ts';
 
 export type ItemRow = {
   id: number;
@@ -109,4 +109,30 @@ export async function loadNotes(tx: TransactionSql, itemIds: number[]): Promise<
   const rows = await tx<(Note & { item_id: number })[]>`
     SELECT item_id, missing_ref, note FROM item_note WHERE item_id IN ${tx(itemIds)}`;
   return new Map(rows.map(({ item_id, ...note }) => [item_id, note]));
+}
+
+/** Une ligne telle que la page Réunion l'affiche : sa vue, son sujet, sa citation et sa note. */
+export type PageItem = ItemView & { topic_id: number; evidence: Evidence[]; note: Note | null };
+
+export function toPageItem(
+  row: ItemRow,
+  people: People,
+  evidence: Map<number, Evidence[]>,
+  notes: Map<number, Note>,
+): PageItem {
+  return {
+    ...toItemView(row, people),
+    topic_id: row.topic_id,
+    evidence: evidence.get(row.id) ?? [],
+    note: notes.get(row.id) ?? null,
+  };
+}
+
+/** Une ligne de la page Réunion, relue après une écriture. undefined si elle n'est pas visible. */
+export async function loadPageItem(tx: TransactionSql, id: number): Promise<PageItem | undefined> {
+  const [row] = await tx<ItemRow[]>`SELECT ${itemColumns(tx)} FROM item i WHERE i.id = ${id}`;
+  if (row === undefined) return undefined;
+  const evidence = await loadEvidence(tx, [id]);
+  const notes = await loadNotes(tx, [id]);
+  return toPageItem(row, await loadPeople(tx, personIds([row])), evidence, notes);
 }

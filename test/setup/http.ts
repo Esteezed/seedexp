@@ -21,7 +21,7 @@ export type HttpResult = {
 
 export async function call(
   app: NestFastifyApplication,
-  method: 'GET' | 'POST' | 'DELETE',
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   url: string,
   options: { cookie?: string; body?: unknown; headers?: Record<string, string> } = {},
 ): Promise<HttpResult> {

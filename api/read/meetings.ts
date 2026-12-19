@@ -2,7 +2,7 @@
 // décident de ce qui est visible : une réunion absente du résultat donne un 404 dans la route.
 import type { TransactionSql } from '../db.ts';
 import { loadPeople, type Person } from './common.ts';
-import { itemColumns, loadEvidence, loadNotes, personIds, toItemView, type ItemRow } from './items.ts';
+import { itemColumns, loadEvidence, loadNotes, personIds, toPageItem, type ItemRow } from './items.ts';
 
 export const PAGE_SIZE = 20;
 
@@ -114,11 +114,7 @@ export async function readReport(tx: TransactionSql, id: string) {
       last_changed: updated_by === null ? null : { at: updated_at, by: people(updated_by) },
       items: items
         .filter((item) => item.topic_id === topic.id)
-        .map((item) => ({
-          ...toItemView(item, people),
-          evidence: evidence.get(item.id) ?? [],
-          note: notes.get(item.id) ?? null,
-        })),
+        .map((item) => toPageItem(item, people, evidence, notes)),
     })),
   };
 }

@@ -10,6 +10,7 @@ import { IngestController } from './ingest/ingest.controller.ts';
 import { ReadController } from './read/read.controller.ts';
 import { SessionController } from './session/session.controller.ts';
 import { DB, DEMO_TODAY, INGEST_KEY } from './tokens.ts';
+import { WriteController } from './write/write.controller.ts';
 
 export type AppDeps = {
   db: Db;
@@ -27,7 +28,7 @@ class AppModule {
   static register(deps: AppDeps): DynamicModule {
     return {
       module: AppModule,
-      controllers: [IngestController, SessionController, ReadController],
+      controllers: [IngestController, SessionController, ReadController, WriteController],
       providers: [
         { provide: DB, useValue: deps.db },
         { provide: INGEST_KEY, useValue: deps.ingestKey },
