@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { computeFingerprints, verifyFingerprints } from '../../scripts/fingerprints.mjs';
+import { computeFingerprints, protectedPatterns, verifyFingerprints } from '../../scripts/fingerprints.mjs';
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 let dir: string;
@@ -12,11 +12,14 @@ let dir: string;
 const verify = () => verifyFingerprints(dir);
 const seal = () => writeFileSync(join(dir, 'db/empreintes.txt'), computeFingerprints(dir));
 
+// La copie suit settings.json : chaque zone protégée du dépôt y est recopiée
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'empreintes-'));
   cpSync(join(repo, '.claude/settings.json'), join(dir, '.claude/settings.json'));
-  cpSync(join(repo, 'db/acces.sql'), join(dir, 'db/acces.sql'));
-  cpSync(join(repo, 'eval/attendu'), join(dir, 'eval/attendu'), { recursive: true });
+  for (const pattern of protectedPatterns(repo)) {
+    const path = pattern.endsWith('/**') ? pattern.slice(0, -3) : pattern;
+    cpSync(join(repo, path), join(dir, path), { recursive: true });
+  }
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -53,7 +56,7 @@ test('une protection ajoutée ou retirée dans settings.json demande de relancer
 test('test/authz est couvert dès que settings.json le protège', () => {
   const settingsPath = join(dir, '.claude/settings.json');
   const settings = JSON.parse(readFileSync(settingsPath, 'utf8'));
-  settings.permissions.deny.push('Edit(/test/authz/**)');
+  if (!settings.permissions.deny.includes('Edit(/test/authz/**)')) settings.permissions.deny.push('Edit(/test/authz/**)');
   writeFileSync(settingsPath, JSON.stringify(settings));
   cpSync(join(repo, 'test/authz'), join(dir, 'test/authz'), { recursive: true });
   seal();
