@@ -21,8 +21,8 @@ const context: MeetingContext = {
     { ref: 'P5', userId: null, externalIdx: 0, name: 'Lou Garnier', title: 'Directrice', company: 'Société Exemple', presence: 'external' },
   ],
   voices: [
-    { letter: 'A', label: 'Alix Vernet', ref: 'P1' },
-    { letter: 'B', label: 'Intervenant 2', ref: null },
+    { letter: 'A', label: 'Alix Vernet', ref: 'P1', external: false },
+    { letter: 'B', label: 'Intervenant 2', ref: null, external: false },
   ],
   glossary: [],
   turns: Array.from({ length: 10 }, (_, idx) => ({ idx, speaker: idx % 2 ? 'Intervenant 2' : 'Alix Vernet', text: `Ligne ${idx}` })),

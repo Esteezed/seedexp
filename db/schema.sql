@@ -108,7 +108,8 @@ CREATE TABLE meeting_speaker (
   label text NOT NULL,          -- le nom tel que la transcription le donne
   user_id text,                 -- une personne avec un compte
   external_idx int,             -- ou sa position dans meeting.external_participants
-  status text NOT NULL CHECK (status IN ('matched', 'to_associate')),
+  -- external : une personne externe sans compte, notée par un participant
+  status text NOT NULL CHECK (status IN ('matched', 'to_associate', 'external')),
   PRIMARY KEY (meeting_id, label),
   FOREIGN KEY (org_id, meeting_id) REFERENCES meeting (org_id, id),
   FOREIGN KEY (org_id, user_id) REFERENCES app_user (org_id, id),
@@ -119,6 +120,16 @@ ALTER TABLE meeting_speaker ENABLE ROW LEVEL SECURITY;
 CREATE POLICY r ON meeting_speaker FOR SELECT USING (authz.can_read_meeting(meeting_id));
 GRANT SELECT ON meeting_speaker TO app_api, app_worker;
 GRANT INSERT ON meeting_speaker TO app_ingest;
+
+-- Une personne présente associe une voix (étape 6), et seulement à une personne présente :
+-- un nom de locuteur n'ouvre jamais un accès, il dit seulement qui parle.
+CREATE FUNCTION authz.present_in_meeting(m text, u text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = public AS $$
+  SELECT EXISTS (SELECT 1 FROM meeting_access WHERE meeting_id = m AND user_id = u AND level IN ('owner', 'participant'))
+$$;
+CREATE POLICY w ON meeting_speaker FOR UPDATE USING (authz.can_write_meeting(meeting_id))
+  WITH CHECK (authz.can_write_meeting(meeting_id) AND (user_id IS NULL OR authz.present_in_meeting(meeting_id, user_id)));
+GRANT UPDATE (user_id, external_idx, status) ON meeting_speaker TO app_api;
 
 -- ---------------------------------------------------------------------------
 -- File de jobs : une analyse demandée par ligne. Le worker la prend avec FOR UPDATE SKIP LOCKED.
@@ -154,6 +165,15 @@ CREATE UNIQUE INDEX job_one_running ON job (org_id) WHERE status = 'running';
 ALTER TABLE job ENABLE ROW LEVEL SECURITY;
 CREATE POLICY r ON job FOR SELECT USING (authz.can_read_meeting(meeting_id));
 GRANT SELECT ON job TO app_api;
+-- « Réessayer » (étape 6) : une personne présente demande une analyse si aucune ne tourne.
+-- Seulement la réunion et son organisation : l'état et les compteurs sont ceux de la base.
+CREATE FUNCTION authz.analysis_active(m text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = public AS $$
+  SELECT EXISTS (SELECT 1 FROM job WHERE meeting_id = m AND status IN ('pending', 'running'))
+$$;
+CREATE POLICY c ON job FOR INSERT
+  WITH CHECK (authz.can_write_meeting(meeting_id) AND NOT authz.analysis_active(meeting_id));
+GRANT INSERT (org_id, meeting_id) ON job TO app_api;
 GRANT SELECT, INSERT ON job TO app_ingest;
 GRANT SELECT, UPDATE ON job TO app_worker;
 
@@ -192,11 +212,18 @@ CREATE TABLE set_aside (
   title text NOT NULL,
   reason text NOT NULL CHECK (reason IN ('vague', 'conditional', 'withdrawn')),
   evidence int[] NOT NULL CHECK (cardinality(evidence) > 0),  -- pas de preuve, pas d'élément (règle 7)
-  FOREIGN KEY (org_id, meeting_id) REFERENCES meeting (org_id, id)
+  -- « Garder » : la ligne créée par un participant à partir de cet engagement
+  kept_item_id int,
+  FOREIGN KEY (org_id, meeting_id) REFERENCES meeting (org_id, id),
+  FOREIGN KEY (org_id, kept_item_id) REFERENCES item (org_id, id)
 );
 ALTER TABLE set_aside ENABLE ROW LEVEL SECURITY;
 CREATE POLICY r ON set_aside FOR SELECT USING (authz.can_read_meeting(meeting_id));
 GRANT SELECT ON set_aside TO app_api;
+-- Une personne présente le garde, vers une ligne de la même réunion ; le reste ne change pas
+CREATE POLICY w ON set_aside FOR UPDATE USING (authz.can_write_meeting(meeting_id))
+  WITH CHECK (authz.can_write_meeting(meeting_id) AND (kept_item_id IS NULL OR authz.item_meeting(kept_item_id) = meeting_id));
+GRANT UPDATE (kept_item_id) ON set_aside TO app_api;
 GRANT SELECT, INSERT, DELETE ON set_aside TO app_worker;
 
 -- ---------------------------------------------------------------------------

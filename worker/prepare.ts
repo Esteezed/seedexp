@@ -115,7 +115,7 @@ export function buildUserMessage(context: MeetingContext, glossary: GlossaryEntr
     (p) => `${p.ref} | ${oneLine(p.name)} | ${oneLine(p.title) || 'fonction non précisée'} | ${presenceText(p)}`,
   );
   const voices = context.voices.map(
-    (v) => `${v.letter} | ${oneLine(v.label)} | ${v.ref ?? 'à associer'}`,
+    (v) => `${v.letter} | ${oneLine(v.label)} | ${v.ref ?? (v.external ? 'personne externe, sans compte' : 'à associer')}`,
   );
   const terms = glossary.map((g) => {
     const heard = g.heardAs.map(oneLine).filter(Boolean);

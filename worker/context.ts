@@ -29,6 +29,8 @@ export type ContextVoice = {
   label: string;
   /** Personne rattachée à l'arrivée (correspondance exacte et unique), sinon voix à associer. */
   ref: string | null;
+  /** Notée par un participant comme personne externe sans compte : ni à associer, ni une référence. */
+  external: boolean;
 };
 
 export type GlossaryEntry = { term: string; meaning: string; heardAs: string[] };
@@ -52,7 +54,7 @@ export type MeetingContext = {
 
 type UserRow = { userId: string; name: string; title: string; presence: Exclude<Presence, 'external'> };
 type ExternalRow = { name: string; company: string; title: string };
-type VoiceRow = { label: string; userId: string | null; externalIdx: number | null };
+type VoiceRow = { label: string; userId: string | null; externalIdx: number | null; external?: boolean };
 
 const PRESENCE_RANK: Record<Presence, number> = { owner: 0, participant: 1, shared: 2, external: 3 };
 const byString = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
@@ -102,7 +104,7 @@ function assemble(input: {
   const labels = [...new Set([...input.turns].sort((a, b) => a.idx - b.idx).map((t) => t.speaker))];
   const voices = labels.map((label, i) => {
     const row = voiceByLabel.get(label);
-    return { letter: voiceLetter(i), label, ref: row ? refOf(row) : null };
+    return { letter: voiceLetter(i), label, ref: row ? refOf(row) : null, external: row?.external ?? false };
   });
 
   return {
@@ -136,8 +138,8 @@ export async function loadContextFromDb(sql: Sql, meetingId: string): Promise<Me
     SELECT a.user_id, u.name, u.title, a.level
     FROM meeting_access a JOIN app_user u ON u.org_id = a.org_id AND u.id = a.user_id
     WHERE a.meeting_id = ${meetingId}`;
-  const voices = await sql<{ label: string; user_id: string | null; external_idx: number | null }[]>`
-    SELECT label, user_id, external_idx FROM meeting_speaker WHERE meeting_id = ${meetingId}`;
+  const voices = await sql<{ label: string; user_id: string | null; external_idx: number | null; status: string }[]>`
+    SELECT label, user_id, external_idx, status FROM meeting_speaker WHERE meeting_id = ${meetingId}`;
   // Le glossaire de l'organisation de la réunion, et d'elle seule
   const glossary = await sql<{ term: string; meaning: string; heard_as: string[] }[]>`
     SELECT term, meaning, heard_as FROM glossary_term WHERE org_id = ${meeting.org_id}`;
@@ -153,7 +155,9 @@ export async function loadContextFromDb(sql: Sql, meetingId: string): Promise<Me
     sector: meeting.sector,
     users: users.map((u) => ({ userId: u.user_id, name: u.name, title: u.title, presence: u.level })),
     externals: meeting.external_participants,
-    voices: voices.map((v) => ({ label: v.label, userId: v.user_id, externalIdx: v.external_idx })),
+    voices: voices.map((v) => ({
+      label: v.label, userId: v.user_id, externalIdx: v.external_idx, external: v.status === 'external',
+    })),
     glossary: glossary.map((g) => ({ term: g.term, meaning: g.meaning, heardAs: g.heard_as })),
     turns: turns.map((t) => ({ idx: t.idx, speaker: t.speaker, text: t.text })),
   });
