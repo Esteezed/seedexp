@@ -144,6 +144,45 @@ button {
   background: #d3e1ff;
 }
 
+/* Action secondaire sur fond sombre : même bouton, entouré de clair */
+.dark .btn-secondary {
+  border-color: #5a5e74;
+  background: transparent;
+  color: var(--light);
+}
+.dark .btn-secondary:hover {
+  border-color: var(--accent-on-dark);
+  background: var(--dark-surface-2);
+}
+
+/* Champs de saisie (maquette « Corriger sans quitter la page ») */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.field > span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.field input,
+.field select {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+.field input:hover,
+.field select:hover {
+  border-color: var(--primary);
+}
+
 /* Fenêtres (Angular CDK) */
 .cdk-overlay-dark-backdrop {
   background: rgba(8, 9, 18, 0.6);

@@ -33,3 +33,82 @@ export function groupBy<T>(items: readonly T[], key: (item: T) => string): { key
   }
   return [...groups].map(([k, list]) => ({ key: k, items: list }));
 }
+
+// --- Page Réunion -------------------------------------------------------------------
+
+/** Les réunions du jeu de données ont lieu en France : l'heure affichée est celle de Paris. */
+const MEETING_TIME_ZONE = 'Europe/Paris';
+
+const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase('fr-FR') + text.slice(1);
+
+/** Secondes depuis le début de l'enregistrement → « 1:02 », « 1:02:05 » au-delà d'une heure. */
+export function clock(seconds: number): string {
+  const total = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}
+
+/** Échéance d'une ligne : « 2026-10-21 » → « mer. 21 oct. ». Un jour, sans fuseau. */
+export function shortDay(isoDay: string): string {
+  return new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+    .format(new Date(`${isoDay}T00:00:00Z`));
+}
+
+/** Signature d'une ligne : « Corrigé par Inès Benali, le 12 octobre ». */
+export function dayMonth(at: string | Date): string {
+  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: MEETING_TIME_ZONE })
+    .format(new Date(at));
+}
+
+/** En-tête de la réunion : « Lundi 19 octobre 2026, 9 h 30, 3 minutes ». */
+export function meetingWhen(startedAt: string, minutes: number): string {
+  const date = new Date(startedAt);
+  const day = new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: MEETING_TIME_ZONE,
+  }).format(date);
+  const parts = new Intl.DateTimeFormat('fr-FR', {
+    hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: MEETING_TIME_ZONE,
+  }).formatToParts(date);
+  const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? 0);
+  const minute = parts.find((p) => p.type === 'minute')?.value ?? '00';
+  const time = minute === '00' ? `${hour} h` : `${hour} h ${minute}`;
+  return `${capitalize(day)}, ${time}, ${minutes} ${minutes > 1 ? 'minutes' : 'minute'}`;
+}
+
+/** Une voix que la transcription n'a pas nommée : « Speaker 2 » → « Voix 2 ». Sinon le nom reçu. */
+export function voiceName(label: string): string {
+  const number = /^speaker\s*(\d+)$/i.exec(label.trim());
+  return number ? `Voix ${number[1]}` : label;
+}
+
+/** Titre de la question : « Qui est la voix numéro 2 ? », ou « Qui est « Julien » ? ». */
+export function voiceQuestion(label: string): string {
+  const number = /^speaker\s*(\d+)$/i.exec(label.trim());
+  return number ? `Qui est la voix numéro ${number[1]} ?` : `Qui est « ${label} » ?`;
+}
+
+/** « Quel Julien ? » quand toutes les personnes possibles ont le même prénom. */
+export function sharedFirstName(names: readonly string[]): string | null {
+  const firsts = new Set(names.map((name) => firstName(name)));
+  return names.length > 1 && firsts.size === 1 ? [...firsts][0]! : null;
+}
+
+const NUMBER_WORDS = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq'];
+
+/** « L'analyse n'a pas abouti après trois essais. » */
+export function attempts(count: number): string {
+  const word = NUMBER_WORDS[count] ?? String(count);
+  return `${word} ${count > 1 ? 'essais' : 'essai'}`;
+}
+
+/** « Version d’Inès Benali », « Version de Théo Marchand » : élision devant une voyelle ou un h. */
+export function ofName(name: string): string {
+  return /^[aeiouyhàâäéèêëîïôöùûüœ]/i.test(name.trim()) ? `d’${name.trim()}` : `de ${name.trim()}`;
+}
+
+/** Quand une autre personne a corrigé : « à l’instant » si c'est tout récent, sinon le jour. */
+export function whenChanged(at: string | Date, now: Date = new Date()): string {
+  return now.getTime() - new Date(at).getTime() < 120_000 ? 'à l’instant' : `le ${dayMonth(at)}`;
+}

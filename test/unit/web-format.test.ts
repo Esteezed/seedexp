@@ -1,6 +1,9 @@
 // Mise en forme de l'interface, sans navigateur.
 import { expect, test } from 'vitest';
-import { firstName, groupBy, initials, longDate } from '../../web/src/app/shared/format.ts';
+import {
+  attempts, clock, dayMonth, firstName, groupBy, initials, longDate, meetingWhen, ofName, sharedFirstName,
+  shortDay, voiceName, voiceQuestion, whenChanged,
+} from '../../web/src/app/shared/format.ts';
 
 test('initiales du bouton « Changer d’utilisateur »', () => {
   expect(initials('Hugo Lemaire')).toBe('HL');
@@ -30,4 +33,46 @@ test('regroupement par organisation, dans l’ordre reçu', () => {
     { key: 'Cabinet', items: [people[0], people[1]] },
     { key: 'Mutuelle', items: [people[2]] },
   ]);
+});
+
+test('horodatage d’une prise de parole', () => {
+  expect(clock(0)).toBe('0:00');
+  expect(clock(62.7)).toBe('1:02');
+  expect(clock(3725)).toBe('1:02:05');
+});
+
+test('échéance et signature d’une ligne', () => {
+  expect(shortDay('2026-10-21')).toBe('mer. 21 oct.');
+  expect(shortDay('2026-10-19')).toBe('lun. 19 oct.');
+  // Minuit passé à Paris, encore la veille en UTC : c'est le jour de Paris qui compte
+  expect(dayMonth('2026-10-11T22:30:00Z')).toBe('12 octobre');
+});
+
+test('en-tête de la réunion, à l’heure de Paris', () => {
+  expect(meetingWhen('2026-10-19T07:30:00Z', 3)).toBe('Lundi 19 octobre 2026, 9 h 30, 3 minutes');
+  expect(meetingWhen('2026-11-02T13:00:00Z', 1)).toBe('Lundi 2 novembre 2026, 14 h, 1 minute');
+});
+
+test('voix à associer', () => {
+  expect(voiceName('Speaker 2')).toBe('Voix 2');
+  expect(voiceName('Julien')).toBe('Julien');
+  expect(voiceQuestion('Speaker 2')).toBe('Qui est la voix numéro 2 ?');
+  expect(voiceQuestion('Julien')).toBe('Qui est « Julien » ?');
+});
+
+test('questions et messages', () => {
+  expect(sharedFirstName(['Julien Petit', 'Julien Carpentier'])).toBe('Julien');
+  expect(sharedFirstName(['Julien Petit', 'Inès Benali'])).toBeNull();
+  expect(sharedFirstName(['Julien Petit'])).toBeNull();
+  expect(attempts(3)).toBe('trois essais');
+  expect(attempts(1)).toBe('un essai');
+});
+
+test('« Version d’Inès », « Version de Théo », à l’instant ou le jour', () => {
+  expect(ofName('Inès Benali')).toBe('d’Inès Benali');
+  expect(ofName('Hugo Lemaire')).toBe('d’Hugo Lemaire');
+  expect(ofName('Théo Marchand')).toBe('de Théo Marchand');
+  const now = new Date('2026-10-12T10:00:00Z');
+  expect(whenChanged('2026-10-12T09:59:30Z', now)).toBe('à l’instant');
+  expect(whenChanged('2026-10-10T09:00:00Z', now)).toBe('le 10 octobre');
 });

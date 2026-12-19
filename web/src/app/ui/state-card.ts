@@ -1,15 +1,16 @@
 import { Component, input } from '@angular/core';
 
-export type MessageTone = 'error' | 'success' | 'neutral';
+export type MessageTone = 'error' | 'success' | 'neutral' | 'accent';
 
 /**
  * Carte d'état, toujours la même structure (cadrage, point 7) : où elle apparaît,
  * la question ou le message, puis les actions dans le pied. L'icône et le corps
  * sont fournis par la carte qui l'utilise ; le message du pied est annoncé aux
- * lecteurs d'écran (role="status").
+ * lecteurs d'écran (role="status"). Sur fond sombre (« ce qui est en cours »), dark.
  */
 @Component({
   selector: 'app-state-card',
+  host: { '[class.dark]': 'dark()', '[class.alarm]': 'alarm()' },
   template: `
     <article class="card" [attr.aria-labelledby]="titleId()">
       <header>
@@ -111,6 +112,30 @@ export type MessageTone = 'error' | 'success' | 'neutral';
     .neutral {
       color: #3c3c46;
     }
+    /* Carte sombre : l'analyse en attente, en cours ou en échec (maquette des états) */
+    :host(.dark) .card {
+      border-color: #2b3048;
+      background: var(--dark-surface);
+      color: var(--light);
+    }
+    :host(.dark) .icon {
+      background: #1e2338;
+      color: var(--accent-on-dark);
+    }
+    /* Échec de l'analyse : l'icône passe au rouge clair, le texte dit l'échec */
+    :host(.dark.alarm) .icon {
+      color: #ff9d94;
+    }
+    :host(.dark) .where {
+      color: var(--dark-text-2);
+    }
+    :host(.dark) footer {
+      background: #0d101c;
+      border-top-color: #2b3048;
+    }
+    .accent {
+      color: var(--accent-on-dark);
+    }
   `,
 })
 export class StateCard {
@@ -119,4 +144,6 @@ export class StateCard {
   readonly titleId = input.required<string>();
   readonly message = input('');
   readonly tone = input<MessageTone>('neutral');
+  readonly dark = input(false);
+  readonly alarm = input(false);
 }
