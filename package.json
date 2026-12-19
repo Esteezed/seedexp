@@ -15,7 +15,8 @@
     "build:server": "tsc -p tsconfig.build.json",
     "build:web": "ng build",
     "start:api": "node dist/server/api/main.js",
-    "start:worker": "node dist/server/worker/main.js"
+    "start:worker": "node dist/server/worker/main.js",
+    "record": "node --env-file-if-exists=.env scripts/record.ts"
   },
   "dependencies": {
     "@angular/cdk": "~22.3",
