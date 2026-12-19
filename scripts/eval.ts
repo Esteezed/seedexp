@@ -174,7 +174,8 @@ function render(runs: MeetingRun[], startedAt: Date): string {
     const c = r.comparison;
     out.push(`## ${r.meetingId}${r.corrige.title ? ` : ${cell(r.corrige.title)}` : ''}`, '');
     const tokens = `${r.response.tokensIn ?? '?'} tokens en entrée, ${r.response.tokensOut ?? '?'} en sortie`;
-    out.push(`${tokens}. Retirés par la validation : ${r.dropped} élément(s), ${r.datesRemoved} échéance(s).`
+    out.push(`${tokens}. Retirés par la validation : ${r.dropped} morceau(x) de réponse invalide(s) (élément, sujet, voix, terme...), `
+      + `${r.datesRemoved} échéance(s).`
       + `${r.response.note ? ` Note : ${r.response.note}.` : ''}`, '');
 
     out.push(`**Trouvés (${c.found.length})**`, '');
