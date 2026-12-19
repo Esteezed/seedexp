@@ -1,6 +1,8 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { Component, computed, inject, type OnInit } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { Session } from '../session/session';
 import { UserPicker } from '../session/user-picker';
 import { firstName, initials, longDate } from '../shared/format';
@@ -25,13 +27,15 @@ import { Button } from '../ui/button';
         }
       </nav>
       <div class="main">
-        <header class="top dark">
-          @if (dateText(); as text) {
-            <p class="date">{{ text }} (date de démo)</p>
-          }
-          <h1>{{ greeting() }}</h1>
-        </header>
-        <main>
+        @if (!ownHeader()) {
+          <header class="top dark">
+            @if (dateText(); as text) {
+              <p class="date">{{ text }} (date de démo)</p>
+            }
+            <h1>{{ greeting() }}</h1>
+          </header>
+        }
+        <main [class.bare]="ownHeader()">
           @if (session.unreachable()) {
             <p class="unreachable" role="alert">Le serveur ne répond pas.</p>
             <button appButton="secondary" type="button" (click)="session.load()">Réessayer</button>
@@ -116,6 +120,12 @@ import { Button } from '../ui/button';
     main {
       padding: 36px clamp(20px, 4.5vw, 72px);
     }
+    main.bare {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+    }
     .picker {
       max-width: 880px;
     }
@@ -143,6 +153,14 @@ import { Button } from '../ui/button';
 export class Shell implements OnInit {
   protected readonly session = inject(Session);
   readonly #dialog = inject(Dialog);
+  readonly #router = inject(Router);
+
+  readonly #url = toSignal(
+    this.#router.events.pipe(filter((e) => e instanceof NavigationEnd), map((e) => e.urlAfterRedirects)),
+    { initialValue: this.#router.url },
+  );
+  /** La page Réunion a son propre en-tête sombre (maquette reunion.html) : pas de « Bonjour ». */
+  protected readonly ownHeader = computed(() => !!this.session.me() && this.#url().startsWith('/reunions/'));
 
   protected readonly userInitials = computed(() => initials(this.session.me()?.name ?? ''));
   protected readonly greeting = computed(() => {
