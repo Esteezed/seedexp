@@ -31,6 +31,7 @@ services:
     environment:
       DATABASE_URL: postgres://app_login:${APP_LOGIN_PASSWORD:-demo-app-login}@db:5432/releve
       INGEST_KEY: ${INGEST_KEY:-demo-ingest-key-pas-un-secret}
+      SESSION_SECRET: ${SESSION_SECRET:-demo-session-secret-pas-un-secret}
       LOAD_DATA_ON_START: "true"
       DATA_DIR: /app/data
     depends_on:

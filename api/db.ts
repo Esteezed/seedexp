@@ -1,12 +1,16 @@
 // Accès à la base depuis l'API. Connexion en app_login, qui n'a aucun droit par lui-même :
-// chaque requête passe par une des deux portes de Db, qui prend un rôle pour une transaction.
+// chaque requête passe par une des portes de Db, qui prend un rôle pour une transaction.
 // Toujours SET LOCAL et set_config(..., true) : sinon le rôle et l'identité resteraient sur la
 // connexion et serviraient à la personne suivante. La troisième porte est le worker, ailleurs.
+// listDemoUsers est la seule lecture sans utilisateur (cadrage, point 4), validée à l'étape 3.
 import postgres, { type Sql, type TransactionSql } from 'postgres';
 
 export type { Sql, TransactionSql };
 
-const USER_ID = /^[A-Za-z0-9_-]{1,64}$/;
+/** Forme d'un identifiant de personne. Vérifiée avant qu'il n'entre dans une requête. */
+export const USER_ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+export type DemoUser = { id: string; name: string; title: string; org_name: string };
 
 export function connect(url: string, applicationName: string): Sql {
   return postgres(url, {
@@ -33,6 +37,18 @@ export class Db {
       await tx`SELECT set_config('app.user_id', ${userId}, true)`;
       return fn(tx);
     }) as Promise<T>;
+  }
+
+  /**
+   * Liste du sélecteur, avant qu'une personne soit choisie : app_api sans identité, et rien
+   * d'autre que authz.demo_users() (nom, fonction, organisation, jamais l'e-mail).
+   */
+  listDemoUsers(): Promise<DemoUser[]> {
+    return this.#sql.begin(async (tx) => {
+      await tx`SET LOCAL ROLE app_api`;
+      await tx`SELECT set_config('app.user_id', '', true)`;
+      return tx<DemoUser[]>`SELECT id, name, title, org_name FROM authz.demo_users()`;
+    }) as Promise<DemoUser[]>;
   }
 
   /** Arrivée des réunions, et seulement là. */

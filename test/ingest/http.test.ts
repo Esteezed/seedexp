@@ -10,6 +10,7 @@ import { setLogSink } from '../../shared/log.ts';
 import { createTestDatabase, type TestDb } from '../setup/database.ts';
 
 const KEY = 'cle-de-service-pour-les-tests';
+const SESSION_SECRET = 'secret-de-session-pour-les-tests-0123456789';
 const SECRET = 'MARQUEUR-CONFIDENTIEL-7f3a';
 const dataDir = fileURLToPath(new URL('../../data', import.meta.url));
 
@@ -44,7 +45,7 @@ async function post(body: unknown, key: string | null = KEY, raw = false) {
 beforeAll(async () => {
   setLogSink((line) => logs.push(line));
   db = await createTestDatabase();
-  app = await createApp({ db: new Db(db.login), ingestKey: KEY });
+  app = await createApp({ db: new Db(db.login), ingestKey: KEY , sessionSecret: SESSION_SECRET });
 });
 afterAll(async () => {
   await app?.close();
@@ -102,7 +103,7 @@ test('référence inconnue : 422 avec les identifiants en cause', async () => {
 
 test('erreur interne : 500 générique, et le log ne garde que le code', async () => {
   const broken = await createTestDatabase();
-  const brokenApp = await createApp({ db: new Db(broken.login), ingestKey: KEY });
+  const brokenApp = await createApp({ db: new Db(broken.login), ingestKey: KEY , sessionSecret: SESSION_SECRET });
   await broken.close(); // la base ne répond plus
   const response = await brokenApp.getHttpAdapter().getInstance().inject({
     method: 'POST',

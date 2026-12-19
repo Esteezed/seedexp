@@ -1,21 +1,28 @@
 // Construction de l'application NestJS sur Fastify. Utilisée par api/main.ts et par les tests.
 import 'reflect-metadata';
+import fastifyCookie from '@fastify/cookie';
 import { Module, type DynamicModule } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { Db } from './db.ts';
 import { ErrorFilter } from './errors.filter.ts';
 import { IngestController } from './ingest/ingest.controller.ts';
+import { SessionController } from './session/session.controller.ts';
 import { DB, INGEST_KEY } from './tokens.ts';
 
-export type AppDeps = { db: Db; ingestKey: string };
+export type AppDeps = {
+  db: Db;
+  ingestKey: string;
+  /** Signe le cookie de session : sans lui, le navigateur pourrait choisir son identité. */
+  sessionSecret: string;
+};
 
 @Module({})
 class AppModule {
   static register(deps: AppDeps): DynamicModule {
     return {
       module: AppModule,
-      controllers: [IngestController],
+      controllers: [IngestController, SessionController],
       providers: [
         { provide: DB, useValue: deps.db },
         { provide: INGEST_KEY, useValue: deps.ingestKey },
@@ -31,7 +38,13 @@ export async function createApp(deps: AppDeps): Promise<NestFastifyApplication> 
   const app = await NestFactory.create<NestFastifyApplication>(AppModule.register(deps), adapter, {
     logger: false,
     abortOnError: false,
+    // Pas les lecteurs de NestJS, qui acceptent aussi les formulaires : un autre site pourrait
+    // alors poster vers l'API avec un simple <form>. Seul le JSON de Fastify reste.
+    bodyParser: false,
   });
+  // Un <form enctype="text/plain"> part aussi sans contrôle du navigateur : refusé (415)
+  app.getHttpAdapter().getInstance().removeContentTypeParser('text/plain');
+  await app.register(fastifyCookie, { secret: deps.sessionSecret });
   app.setGlobalPrefix('api');
   app.useGlobalFilters(new ErrorFilter());
   await app.init();
