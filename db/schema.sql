@@ -34,7 +34,9 @@ ALTER TABLE topic
   ADD COLUMN position int NOT NULL DEFAULT 0,
   ADD COLUMN origin text NOT NULL DEFAULT 'manual' CHECK (origin IN ('ai', 'manual')),
   -- Lignes de la transcription citées par le contexte. Le texte est relu dans turn, jamais stocké.
-  ADD COLUMN evidence int[] NOT NULL DEFAULT '{}';
+  ADD COLUMN evidence int[] NOT NULL DEFAULT '{}',
+  -- La personne qui a créé le sujet (« Ajouts des participants »), posée par la base
+  ADD COLUMN created_by text REFERENCES app_user (id);
 
 -- Élément : une action ou une décision. Les personnes sont des identifiants de la même
 -- organisation (clés composites), jamais des noms (règle 9).
@@ -79,6 +81,21 @@ BEGIN
 END $$;
 CREATE TRIGGER stamp BEFORE INSERT ON item_share FOR EACH ROW EXECUTE FUNCTION authz.stamp_share();
 
+-- Une ligne ou un sujet ajouté par une personne est signé par la base : son auteur est la
+-- personne connectée et son origine « manual », quoi que dise la requête. C'est ce qui le
+-- protège ensuite de toute nouvelle extraction (règle 8). Sans identité (worker, préparation
+-- de la base), les valeurs fournies sont gardées et contrôlées plus bas.
+CREATE FUNCTION authz.stamp_creator() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF authz.uid() IS NOT NULL THEN
+    NEW.created_by := authz.uid();
+    NEW.origin := 'manual';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER stamp BEFORE INSERT ON item FOR EACH ROW EXECUTE FUNCTION authz.stamp_creator();
+CREATE TRIGGER stamp BEFORE INSERT ON topic FOR EACH ROW EXECUTE FUNCTION authz.stamp_creator();
+
 -- ---------------------------------------------------------------------------
 -- Voix : un nom de locuteur de la transcription, rattaché ou non à une personne.
 -- Rattachée à l'arrivée seulement si le nom correspond exactement à une seule personne
@@ -116,11 +133,24 @@ CREATE TABLE job (
   run_after timestamptz NOT NULL DEFAULT now(),
   locked_at timestamptz,
   error_code text,
+  -- Étape réelle affichée par l'interface : analyse (appel au modèle), puis vérification
+  stage text CHECK (stage IN ('analysis', 'validation')),
+  -- Ce qui a servi : modèle, version du prompt, et d'où vient la réponse
+  -- (mistral : appel payant ; replay : réponse enregistrée ; stored : réponse déjà gardée en base)
+  model text,
+  prompt_version text,
+  response_source text CHECK (response_source IN ('mistral', 'replay', 'stored')),
+  tokens_in int,
+  tokens_out int,
+  duration_ms int,
   created_at timestamptz NOT NULL DEFAULT now(),
   finished_at timestamptz,
-  FOREIGN KEY (org_id, meeting_id) REFERENCES meeting (org_id, id)
+  FOREIGN KEY (org_id, meeting_id) REFERENCES meeting (org_id, id),
+  CHECK ((status = 'running') = (locked_at IS NOT NULL))
 );
 CREATE INDEX job_active ON job (org_id, id) WHERE status IN ('pending', 'running');
+-- Dans une organisation, une seule analyse à la fois, dans l'ordre d'arrivée
+CREATE UNIQUE INDEX job_one_running ON job (org_id) WHERE status = 'running';
 ALTER TABLE job ENABLE ROW LEVEL SECURITY;
 CREATE POLICY r ON job FOR SELECT USING (authz.can_read_meeting(meeting_id));
 GRANT SELECT ON job TO app_api;
@@ -149,3 +179,109 @@ CREATE TABLE extraction (
 );
 ALTER TABLE extraction ENABLE ROW LEVEL SECURITY;
 GRANT SELECT, INSERT ON extraction TO app_worker;
+
+-- ---------------------------------------------------------------------------
+-- « Écartés » : engagements trop vagues, conditionnels ou retirés, cinq au plus par réunion.
+-- Proposés par l'extraction, remplacés à chaque nouvelle extraction. Jamais dans l'accueil.
+-- ---------------------------------------------------------------------------
+CREATE TABLE set_aside (
+  id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  org_id text NOT NULL,
+  meeting_id text NOT NULL,
+  position int NOT NULL,
+  title text NOT NULL,
+  reason text NOT NULL CHECK (reason IN ('vague', 'conditional', 'withdrawn')),
+  evidence int[] NOT NULL CHECK (cardinality(evidence) > 0),  -- pas de preuve, pas d'élément (règle 7)
+  FOREIGN KEY (org_id, meeting_id) REFERENCES meeting (org_id, id)
+);
+ALTER TABLE set_aside ENABLE ROW LEVEL SECURITY;
+CREATE POLICY r ON set_aside FOR SELECT USING (authz.can_read_meeting(meeting_id));
+GRANT SELECT ON set_aside TO app_api;
+GRANT SELECT, INSERT, DELETE ON set_aside TO app_worker;
+
+-- ---------------------------------------------------------------------------
+-- Suggestion du modèle pour une voix à associer. Ce n'est qu'une suggestion : un humain
+-- la confirme, et seule la confirmation change meeting_speaker. Le worker ne touche pas aux voix.
+-- ---------------------------------------------------------------------------
+CREATE TABLE speaker_suggestion (
+  org_id text NOT NULL,
+  meeting_id text NOT NULL,
+  label text NOT NULL,
+  user_id text,
+  external_idx int,
+  evidence int[] NOT NULL CHECK (cardinality(evidence) > 0),
+  PRIMARY KEY (meeting_id, label),
+  FOREIGN KEY (meeting_id, label) REFERENCES meeting_speaker (meeting_id, label),
+  FOREIGN KEY (org_id, meeting_id) REFERENCES meeting (org_id, id),
+  FOREIGN KEY (org_id, user_id) REFERENCES app_user (org_id, id),
+  CHECK ((user_id IS NULL) <> (external_idx IS NULL))
+);
+ALTER TABLE speaker_suggestion ENABLE ROW LEVEL SECURITY;
+CREATE POLICY r ON speaker_suggestion FOR SELECT USING (authz.can_read_meeting(meeting_id));
+GRANT SELECT ON speaker_suggestion TO app_api;
+GRANT SELECT, INSERT, DELETE ON speaker_suggestion TO app_worker;
+
+-- ---------------------------------------------------------------------------
+-- Règles 5 et 8 tenues par la base : ce que le worker ne peut pas faire, même par erreur.
+-- Le schéma worker n'est ouvert qu'à app_worker (le schéma authz, lui, lui reste fermé).
+-- ---------------------------------------------------------------------------
+CREATE SCHEMA worker;
+GRANT USAGE ON SCHEMA worker TO app_worker;
+
+-- Une ligne est libre si aucune personne ne l'a ajoutée, corrigée ou cochée, et si elle n'est
+-- ni partagée ni reliée à une autre. Seule une ligne libre peut être remplacée par une nouvelle
+-- extraction. Le worker ne lit pas les partages : cette fonction ne lui en dit que cela.
+-- Réservée au worker : pour app_api, elle révélerait qu'une ligne est partagée.
+CREATE FUNCTION worker.item_is_free(i int) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT EXISTS (SELECT 1 FROM item WHERE id = i AND created_by IS NULL AND updated_by IS NULL AND done_at IS NULL)
+     AND NOT EXISTS (SELECT 1 FROM item_share WHERE item_id = i)
+     AND NOT EXISTS (SELECT 1 FROM replacement WHERE old_item_id = i OR new_item_id = i) $$;
+REVOKE EXECUTE ON FUNCTION worker.item_is_free(int) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION worker.item_is_free(int) TO app_worker;
+
+-- Garde-fous, déclenchés pour app_worker seulement (les droits des personnes ne changent pas).
+-- Ils s'exécutent après la signature (« stamp ») et l'historique (« track ») : ordre alphabétique.
+CREATE FUNCTION worker.guard_item() RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
+BEGIN
+  IF current_user <> 'app_worker' THEN RETURN coalesce(NEW, OLD); END IF;
+  IF TG_OP <> 'INSERT' AND NOT worker.item_is_free(OLD.id) THEN
+    RAISE EXCEPTION 'ligne protegee' USING ERRCODE = '42501';
+  END IF;
+  -- Le modèle propose : il ne coche pas « Fait » et ne signe au nom de personne (règle 5)
+  IF TG_OP <> 'DELETE' AND (NEW.done_at IS NOT NULL OR NEW.done_by IS NOT NULL OR NEW.created_by IS NOT NULL) THEN
+    RAISE EXCEPTION 'decision humaine' USING ERRCODE = '42501';
+  END IF;
+  RETURN coalesce(NEW, OLD);
+END $$;
+CREATE TRIGGER worker_guard BEFORE INSERT OR UPDATE OR DELETE ON item
+  FOR EACH ROW EXECUTE FUNCTION worker.guard_item();
+
+-- Citation et note suivent leur ligne
+CREATE FUNCTION worker.guard_item_part() RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
+BEGIN
+  IF current_user <> 'app_worker' THEN RETURN coalesce(NEW, OLD); END IF;
+  IF (TG_OP <> 'INSERT' AND NOT worker.item_is_free(OLD.item_id))
+     OR (TG_OP <> 'DELETE' AND NOT worker.item_is_free(NEW.item_id)) THEN
+    RAISE EXCEPTION 'ligne protegee' USING ERRCODE = '42501';
+  END IF;
+  RETURN coalesce(NEW, OLD);
+END $$;
+CREATE TRIGGER worker_guard BEFORE INSERT OR UPDATE OR DELETE ON item_evidence
+  FOR EACH ROW EXECUTE FUNCTION worker.guard_item_part();
+CREATE TRIGGER worker_guard BEFORE INSERT OR UPDATE OR DELETE ON item_note
+  FOR EACH ROW EXECUTE FUNCTION worker.guard_item_part();
+
+-- Un sujet créé ou corrigé par une personne reste tel quel
+CREATE FUNCTION worker.guard_topic() RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
+BEGIN
+  IF current_user <> 'app_worker' THEN RETURN coalesce(NEW, OLD); END IF;
+  IF TG_OP <> 'INSERT' AND (OLD.created_by IS NOT NULL OR OLD.updated_by IS NOT NULL) THEN
+    RAISE EXCEPTION 'sujet protege' USING ERRCODE = '42501';
+  END IF;
+  IF TG_OP <> 'DELETE' AND NEW.created_by IS NOT NULL THEN
+    RAISE EXCEPTION 'decision humaine' USING ERRCODE = '42501';
+  END IF;
+  RETURN coalesce(NEW, OLD);
+END $$;
+CREATE TRIGGER worker_guard BEFORE INSERT OR UPDATE OR DELETE ON topic
+  FOR EACH ROW EXECUTE FUNCTION worker.guard_topic();
