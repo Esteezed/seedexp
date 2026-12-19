@@ -122,14 +122,18 @@ function match(expected: ExpectedItem[], items: ExtractedItem[], available: Set<
 
 const kindLabel = { action: 'action', decision: 'décision' } as const;
 
-/** Pourquoi un élément attendu n'a pas été trouvé : l'élément extrait le plus proche dit l'écart. */
-function missReason(expected: ExpectedItem, items: ExtractedItem[]): string {
-  const near = items.filter((item) => common(expected.evidence, item.evidence).length > 0);
-  if (near.some((item) => matches(expected, item))) return 'ses lignes servent déjà à un autre élément';
-  const sameKind = near.find((item) => item.kind === expected.kind);
+/**
+ * Pourquoi un élément attendu n'a pas été trouvé : un élément extrait libre sur les mêmes lignes
+ * dit l'écart. Un élément déjà apparié à un autre attendu ne le dit pas : il est juste ailleurs.
+ */
+function missReason(expected: ExpectedItem, items: ExtractedItem[], used: Set<number>): string {
+  const near = items.map((item, j) => ({ item, j })).filter(({ item }) => common(expected.evidence, item.evidence).length > 0);
+  const free = near.filter(({ j }) => !used.has(j)).map(({ item }) => item);
+  const sameKind = free.find((item) => item.kind === expected.kind);
   if (sameKind) return `responsable trouvé : ${ownerText(sameKind)}`;
-  const other = near[0];
+  const other = free[0];
   if (other) return `extrait comme ${kindLabel[other.kind]}`;
+  if (near.length > 0) return 'ses lignes servent déjà à un autre élément';
   return 'rien d’extrait sur ces lignes';
 }
 
@@ -158,7 +162,7 @@ export function compareMeeting(corrige: Corrige, items: ExtractedItem[]): Meetin
     const j = requiredMatch.get(i);
     const item = j === undefined ? undefined : items[j];
     if (item === undefined) {
-      missed.push({ expected, reason: missReason(expected, items) });
+      missed.push({ expected, reason: missReason(expected, items, used) });
       return;
     }
     const dueOk = expected.kind === 'decision' || expected.due === undefined

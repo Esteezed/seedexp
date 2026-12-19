@@ -123,6 +123,13 @@ describe('appariement', () => {
     expect(result.found).toHaveLength(1);
     expect(result.missed[0]?.reason).toBe('ses lignes servent déjà à un autre élément');
   });
+
+  test('la raison d’un oubli ne cite pas un élément déjà apparié à un autre attendu', () => {
+    const expected = corrige([action({ title: 'A', evidence: [4] }), action({ title: 'B', owner: 'u-2', evidence: [4, 5] })]);
+    const result = compareMeeting(expected, [extracted({ evidence: [4] })]);
+    expect(result.found[0]?.expected.title).toBe('A');
+    expect(result.missed[0]?.reason).toBe('ses lignes servent déjà à un autre élément');
+  });
 });
 
 describe('éléments optional', () => {
