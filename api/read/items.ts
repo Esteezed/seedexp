@@ -1,0 +1,109 @@
+// Lecture des éléments (actions et décisions), commune au compte rendu, à une ligne seule,
+// à « Mes actions » et à « Partagé avec moi ». Toutes ces requêtes passent par withUser :
+// ce que la personne ne peut pas lire n'arrive jamais ici.
+import type { TransactionSql } from '../db.ts';
+import type { People, Person } from './common.ts';
+
+export type ItemRow = {
+  id: number;
+  meeting_id: string;
+  topic_id: number;
+  kind: 'action' | 'decision';
+  title: string;
+  state: 'proposed' | 'to_clarify' | 'rejected';
+  position: number;
+  owner_id: string | null;
+  owner_candidates: string[];
+  owner_label: string | null;
+  due_text: string | null;
+  due_date: string | null;
+  done_at: Date | null;
+  done_by: string | null;
+  origin: 'ai' | 'manual';
+  created_by: string | null;
+  created_at: Date;
+  version: number;
+  updated_by: string | null;
+  updated_at: Date | null;
+};
+
+/** Colonnes d'un élément, préfixées par l'alias « i ». */
+export const itemColumns = (tx: TransactionSql) => tx`
+  i.id, i.meeting_id, i.topic_id, i.kind, i.title, i.state, i.position,
+  i.owner_id, i.owner_candidates, i.owner_label, i.due_text, i.due_date::text AS due_date,
+  i.done_at, i.done_by, i.origin, i.created_by, i.created_at, i.version, i.updated_by, i.updated_at`;
+
+export function personIds(rows: ItemRow[]): (string | null)[] {
+  return rows.flatMap((r) => [r.owner_id, r.done_by, r.created_by, r.updated_by, ...r.owner_candidates]);
+}
+
+export type ItemView = {
+  id: number;
+  kind: ItemRow['kind'];
+  title: string;
+  state: ItemRow['state'];
+  position: number;
+  owner: Person | null;
+  owner_candidates: Person[];
+  owner_label: string | null;
+  due_text: string | null;
+  due_date: string | null;
+  done: { at: Date; by: Person | null } | null;
+  origin: ItemRow['origin'];
+  /** Ligne ajoutée à la main : par qui et quand. */
+  added: { at: Date; by: Person | null } | null;
+  version: number;
+  /** Dernier changement fait par une personne (le worker n'en signe aucun). */
+  last_changed: { at: Date | null; by: Person | null } | null;
+};
+
+/** La vue d'un élément. Ni la réunion ni le sujet : chaque route décide de ce qu'elle y ajoute. */
+export function toItemView(row: ItemRow, people: People): ItemView {
+  return {
+    id: row.id,
+    kind: row.kind,
+    title: row.title,
+    state: row.state,
+    position: row.position,
+    owner: people(row.owner_id),
+    owner_candidates: row.owner_candidates.map((id) => people(id)!),
+    owner_label: row.owner_label,
+    due_text: row.due_text,
+    due_date: row.due_date,
+    done: row.done_at === null ? null : { at: row.done_at, by: people(row.done_by) },
+    origin: row.origin,
+    added: row.origin === 'manual' ? { at: row.created_at, by: people(row.created_by) } : null,
+    version: row.version,
+    last_changed: row.updated_by === null ? null : { at: row.updated_at, by: people(row.updated_by) },
+  };
+}
+
+export type Evidence = { turn_idx: number | null; quote: string; speaker: string | null; start: number | null };
+export type Note = { missing_ref: string | null; note: string | null };
+
+/**
+ * Citations des éléments. Le texte vient de item_evidence, recopié de la transcription par le
+ * serveur. Locuteur et horodatage viennent de turn : absents pour qui ne lit pas la réunion.
+ */
+export async function loadEvidence(tx: TransactionSql, itemIds: number[]): Promise<Map<number, Evidence[]>> {
+  const byItem = new Map<number, Evidence[]>();
+  if (itemIds.length === 0) return byItem;
+  const rows = await tx<(Evidence & { item_id: number })[]>`
+    SELECT e.item_id, e.turn_idx, e.quote, t.speaker, t.start_s::float8 AS start
+    FROM item_evidence e
+    JOIN item i ON i.id = e.item_id
+    LEFT JOIN turn t ON t.meeting_id = i.meeting_id AND t.idx = e.turn_idx
+    WHERE e.item_id IN ${tx(itemIds)}
+    ORDER BY e.item_id, e.turn_idx NULLS LAST`;
+  for (const { item_id, ...evidence } of rows) {
+    byItem.set(item_id, [...(byItem.get(item_id) ?? []), evidence]);
+  }
+  return byItem;
+}
+
+export async function loadNotes(tx: TransactionSql, itemIds: number[]): Promise<Map<number, Note>> {
+  if (itemIds.length === 0) return new Map();
+  const rows = await tx<(Note & { item_id: number })[]>`
+    SELECT item_id, missing_ref, note FROM item_note WHERE item_id IN ${tx(itemIds)}`;
+  return new Map(rows.map(({ item_id, ...note }) => [item_id, note]));
+}

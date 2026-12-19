@@ -1,0 +1,118 @@
+// Lecture des réunions sous l'identité de la personne connectée. Les règles de PostgreSQL
+// décident de ce qui est visible : une réunion absente du résultat donne un 404 dans la route.
+import type { TransactionSql } from '../db.ts';
+import { loadPeople, type Person } from './common.ts';
+import { itemColumns, loadEvidence, loadNotes, personIds, toItemView, type ItemRow } from './items.ts';
+
+export const PAGE_SIZE = 20;
+
+type Level = 'owner' | 'participant' | 'shared';
+type Job = { status: string; attempts: number; error_code: string | null };
+
+/** Onglet « Réunions » : celles que je peux lire, la plus récente d'abord, 20 par page. */
+export async function listMeetings(tx: TransactionSql, page: number) {
+  const meetings = await tx<{
+    id: string; title: string; short_title: string | null; started_at: Date; duration_minutes: number;
+    my_level: Level; topics: string[]; decisions: number; actions: number; job: Job | null;
+  }[]>`
+    SELECT m.id, m.title, m.short_title, m.started_at, m.duration_minutes, a.level AS my_level,
+      -- Les sujets qui portent au moins une ligne ; les autres sont « Aussi abordé »
+      coalesce((
+        SELECT array_agg(t.title ORDER BY t.position, t.id) FROM topic t
+        WHERE t.meeting_id = m.id
+          AND EXISTS (SELECT 1 FROM item i WHERE i.topic_id = t.id AND i.state <> 'rejected')
+      ), '{}') AS topics,
+      (SELECT count(*)::int FROM item i WHERE i.meeting_id = m.id AND i.kind = 'decision' AND i.state <> 'rejected') AS decisions,
+      (SELECT count(*)::int FROM item i WHERE i.meeting_id = m.id AND i.kind = 'action' AND i.state <> 'rejected') AS actions,
+      (SELECT json_build_object('status', j.status, 'attempts', j.attempts, 'error_code', j.error_code)
+       FROM job j WHERE j.meeting_id = m.id ORDER BY j.id DESC LIMIT 1) AS job
+    FROM meeting m
+    JOIN meeting_access a ON a.meeting_id = m.id AND a.user_id = authz.uid()
+    ORDER BY m.started_at DESC, m.id
+    LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`;
+  const [{ total }] = await tx<[{ total: number }]>`SELECT count(*)::int AS total FROM meeting`;
+  return { page, page_size: PAGE_SIZE, total, meetings };
+}
+
+/** En-tête de la page Réunion : la réunion, mon accès, les personnes, les voix, l'analyse. */
+export async function readMeeting(tx: TransactionSql, id: string) {
+  const [meeting] = await tx<{
+    id: string; title: string; short_title: string | null; started_at: Date; duration_minutes: number;
+    language: string; source: string; external_participants: unknown[]; content_version: number;
+  }[]>`
+    SELECT id, title, short_title, started_at, duration_minutes, language, source, external_participants, content_version
+    FROM meeting WHERE id = ${id}`;
+  if (meeting === undefined) return undefined;
+
+  const [mine] = await tx<{ level: Level }[]>`
+    SELECT level FROM meeting_access WHERE meeting_id = ${id} AND user_id = authz.uid()`;
+  // Lire une réunion suppose un accès à son nom : sans lui, rien n'est montré
+  if (mine === undefined) return undefined;
+  const people = await tx<(Person & { email: string; level: Level })[]>`
+    SELECT u.id, u.name, u.title, u.email, a.level
+    FROM meeting_access a JOIN app_user u ON u.id = a.user_id
+    WHERE a.meeting_id = ${id}
+    ORDER BY CASE a.level WHEN 'owner' THEN 0 WHEN 'participant' THEN 1 ELSE 2 END, u.name, u.id`;
+  const speakers = await tx<{ label: string; user_id: string | null; external_idx: number | null; status: string }[]>`
+    SELECT label, user_id, external_idx, status FROM meeting_speaker WHERE meeting_id = ${id} ORDER BY label`;
+  const [job] = await tx<Job[]>`
+    SELECT status, attempts, error_code FROM job WHERE meeting_id = ${id} ORDER BY id DESC LIMIT 1`;
+  // La règle ne montre les partages bloqués qu'au propriétaire. La personne visée appartient à
+  // une autre organisation : ni son nom ni son identifiant ne sortent d'ici, seulement le nombre.
+  const [{ blocked }] = await tx<[{ blocked: number }]>`
+    SELECT count(*)::int AS blocked FROM blocked_share WHERE meeting_id = ${id}`;
+
+  const level = mine.level;
+  return {
+    ...meeting,
+    my_level: level,
+    can_edit: level === 'owner' || level === 'participant',
+    is_owner: level === 'owner',
+    people,
+    speakers,
+    job: job ?? null,
+    blocked_shares: blocked,
+  };
+}
+
+/** La transcription. Lisible dès l'arrivée, avant l'analyse. */
+export async function readTranscript(tx: TransactionSql, id: string) {
+  const [meeting] = await tx`SELECT 1 FROM meeting WHERE id = ${id}`;
+  if (meeting === undefined) return undefined;
+  const turns = await tx<{ idx: number; speaker: string; start: number; end: number; text: string }[]>`
+    SELECT idx, speaker, start_s::float8 AS start, end_s::float8 AS "end", text
+    FROM turn WHERE meeting_id = ${id} ORDER BY idx`;
+  return { turns };
+}
+
+/** Le compte rendu : les sujets dans l'ordre, chacun avec ses lignes, leurs citations et notes. */
+export async function readReport(tx: TransactionSql, id: string) {
+  const [meeting] = await tx`SELECT 1 FROM meeting WHERE id = ${id}`;
+  if (meeting === undefined) return undefined;
+  const topics = await tx<{
+    id: number; title: string; context: string; evidence: number[]; origin: string; position: number;
+    version: number; updated_by: string | null; updated_at: Date | null;
+  }[]>`
+    SELECT id, title, context, evidence, origin, position, version, updated_by, updated_at
+    FROM topic WHERE meeting_id = ${id} ORDER BY position, id`;
+  const items = await tx<ItemRow[]>`
+    SELECT ${itemColumns(tx)} FROM item i WHERE i.meeting_id = ${id} ORDER BY i.position, i.id`;
+  const ids = items.map((i) => i.id);
+  // Une transaction tient sur une seule connexion : les requêtes se suivent
+  const evidence = await loadEvidence(tx, ids);
+  const notes = await loadNotes(tx, ids);
+  const people = await loadPeople(tx, [...personIds(items), ...topics.map((t) => t.updated_by)]);
+  return {
+    topics: topics.map(({ updated_by, updated_at, ...topic }) => ({
+      ...topic,
+      last_changed: updated_by === null ? null : { at: updated_at, by: people(updated_by) },
+      items: items
+        .filter((item) => item.topic_id === topic.id)
+        .map((item) => ({
+          ...toItemView(item, people),
+          evidence: evidence.get(item.id) ?? [],
+          note: notes.get(item.id) ?? null,
+        })),
+    })),
+  };
+}
