@@ -1,5 +1,5 @@
 // Droits ouverts à l'étape 6, tous sur des tables de schema.sql (jamais sur celles de acces.sql) :
-// - associer une voix (meeting_speaker) : une personne présente, vers une personne de la réunion ;
+// - associer une voix (meeting_speaker) : une personne présente, vers une personne qui a accès à la réunion ;
 // - garder un « Écarté » (set_aside.kept_item_id) : vers une ligne de la même réunion ;
 // - relancer une analyse (job) : une personne présente, si aucune analyse n'est en cours.
 // Une personne à qui la réunion est partagée lit seulement ; une autre organisation ne voit rien.
@@ -55,6 +55,10 @@ describe('associer une voix', () => {
     expect((await associate(participant, participant)).count).toBe(1);
   });
 
+  test('ou à une personne à qui la réunion est partagée : elle y a déjà accès (maquette, m-012)', async () => {
+    expect((await associate(participant, shared)).count).toBe(1);
+  });
+
   test('ou la note comme personne externe, sans compte', async () => {
     expect((await associate(participant, null, 'external')).count).toBe(1);
   });
@@ -64,7 +68,7 @@ describe('associer une voix', () => {
     expect((await associate('u-201', participant)).count).toBe(0);
   });
 
-  test('jamais vers une personne absente de la réunion, même de la même organisation', async () => {
+  test('jamais vers une personne sans accès à la réunion, même de la même organisation', async () => {
     const outsider = (await db.superuser<{ id: string }[]>`
       SELECT u.id FROM app_user u WHERE u.org_id = 'org-tilleul'
         AND NOT EXISTS (SELECT 1 FROM meeting_access a WHERE a.meeting_id = ${MEETING} AND a.user_id = u.id)

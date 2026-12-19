@@ -159,14 +159,15 @@ CREATE POLICY r ON meeting_speaker FOR SELECT USING (authz.can_read_meeting(meet
 GRANT SELECT ON meeting_speaker TO app_api, app_worker;
 GRANT INSERT ON meeting_speaker TO app_ingest;
 
--- Une personne présente associe une voix (étape 6), et seulement à une personne présente :
--- un nom de locuteur n'ouvre jamais un accès, il dit seulement qui parle.
-CREATE FUNCTION authz.present_in_meeting(m text, u text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
+-- Une personne présente associe une voix (étape 6), et seulement à une personne qui a déjà accès
+-- à la réunion, partage compris (m-012 : la voix 2 peut être Julien Carpentier, à qui l'appel
+-- est partagé). Un nom de locuteur n'ouvre jamais un accès, il dit seulement qui parle.
+CREATE FUNCTION authz.user_has_access(m text, u text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = public AS $$
-  SELECT EXISTS (SELECT 1 FROM meeting_access WHERE meeting_id = m AND user_id = u AND level IN ('owner', 'participant'))
+  SELECT EXISTS (SELECT 1 FROM meeting_access WHERE meeting_id = m AND user_id = u)
 $$;
 CREATE POLICY w ON meeting_speaker FOR UPDATE USING (authz.can_write_meeting(meeting_id))
-  WITH CHECK (authz.can_write_meeting(meeting_id) AND (user_id IS NULL OR authz.present_in_meeting(meeting_id, user_id)));
+  WITH CHECK (authz.can_write_meeting(meeting_id) AND (user_id IS NULL OR authz.user_has_access(meeting_id, user_id)));
 GRANT UPDATE (user_id, external_idx, status) ON meeting_speaker TO app_api;
 
 -- ---------------------------------------------------------------------------
