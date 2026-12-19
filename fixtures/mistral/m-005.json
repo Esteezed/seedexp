@@ -1,0 +1,11 @@
+{
+  "meeting_id": "m-005",
+  "model": "mistral-small-2603",
+  "prompt_version": "v1",
+  "input_hash": "1f1d1e9d19b92b5de8e3c250244a5b5ffd24667d48085cd88b1fecb593507af2",
+  "recorded_at": "2026-12-19T17:28:34.807Z",
+  "tokens_in": 2263,
+  "tokens_out": 580,
+  "duration_ms": 3586,
+  "raw_response": "{\"short_title\": \"Santé de Théo Marchand et ajustements RH\", \"topics\": [{\"title\": \"Organiser télétravail et limiter déplacements pour Théo Marchand\", \"context\": \"Théo Marchand, consultant, souffre d'une hernie discale depuis le printemps. Une opération est prévue le 12 janvier 2027, avec un arrêt de six à huit semaines. Sophie Garnier, responsable RH, propose des aménagements pour faciliter sa situation avant l'intervention.\", \"evidence\": [11, 12, 13], \"items\": [{\"kind\": \"action\", \"title\": \"limiter déplacements en voiture pour Théo Marchand\", \"owner_candidates\": [\"P1\"], \"owner_label\": null, \"due_text\": \"à partir de lundi\", \"due_date\": \"2026-10-17\", \"missing_ref\": null, \"evidence\": [11, 13], \"state\": \"proposed\"}, {\"kind\": \"action\", \"title\": \"accorder trois jours de télétravail par semaine à Théo Marchand\", \"owner_candidates\": [\"P1\"], \"owner_label\": null, \"due_text\": \"à partir de lundi\", \"due_date\": \"2026-10-17\", \"missing_ref\": null, \"evidence\": [11, 13], \"state\": \"proposed\"}]}], \"also_discussed\": [{\"title\": \"Informer médecine du travail via certificat médical\", \"note\": \"Le certificat médical doit être envoyé directement au médecin du travail.\", \"evidence\": [9, 10]}, {\"title\": \"Prévoir visite de pré-reprise en février 2027\", \"note\": \"Organiser une visite de pré-reprise avec le médecin du travail pour préparer le retour après l'opération.\", \"evidence\": [15]}, {\"title\": \"Accepter mi-temps thérapeutique après opération\", \"note\": \"L'entreprise accepte le principe d'un mi-temps thérapeutique, sous réserve de validation médicale.\", \"evidence\": [14, 15]}, {\"title\": \"Demande d'augmentation de Théo Marchand\", \"note\": \"Théo Marchand demande une augmentation de 58 000 € brut annuel, contre 52 000 € actuels.\", \"evidence\": [17, 18]}], \"unknown_terms\": [], \"set_aside\": [{\"title\": \"Réponse définitive sur l'augmentation demandée\", \"evidence\": [22, 23], \"reason\": \"conditional\"}], \"speakers\": []}"
+}
