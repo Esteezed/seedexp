@@ -1,0 +1,12 @@
+[
+  {
+    "id": "org-tilleul",
+    "name": "Cabinet Tilleul",
+    "sector": "Conseil"
+  },
+  {
+    "id": "org-trois-rivieres",
+    "name": "Mutuelle des Trois Rivières",
+    "sector": "Assurance"
+  }
+]

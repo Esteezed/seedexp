@@ -1,0 +1,209 @@
+{
+  "meeting_id": "m-011",
+  "turns": [
+    {
+      "speaker": "Clara Dumont",
+      "start": 0.0,
+      "end": 11.9,
+      "text": "Rétrospective du sprint 14. Julien Carpentier nous rejoint pour la partie métier, merci d'être là. On fait comme d'habitude : ce qui a marché, ce qui a coincé, ce qu'on change."
+    },
+    {
+      "speaker": "Yann Le Goff",
+      "start": 12.9,
+      "end": 20.2,
+      "text": "Ce qui a marché : l'environnement de recette tient depuis qu'ils ont doublé la mémoire. Zéro coupure cette semaine."
+    },
+    {
+      "speaker": "Amandine Royer",
+      "start": 21.8,
+      "end": 28.0,
+      "text": "Le backlog de la V1 est priorisé, enfin. Quarante et un récits, les métiers ont tranché."
+    },
+    {
+      "speaker": "Julien Carpentier",
+      "start": 29.2,
+      "end": 38.0,
+      "text": "De mon côté, mes gestionnaires ont enfin vu une démo, et ils ont trouvé le suivi de dossier plus clair que l'outil actuel."
+    },
+    {
+      "speaker": "Clara Dumont",
+      "start": 39.5,
+      "end": 41.4,
+      "text": "Ce qui a coincé ?"
+    },
+    {
+      "speaker": "Yann Le Goff",
+      "start": 42.9,
+      "end": 51.7,
+      "text": "Les déploiements en recette. C'est encore manuel, ça me prend une heure à chaque fois, et je me suis trompé de version mardi."
+    },
+    {
+      "speaker": "Amandine Royer",
+      "start": 53.1,
+      "end": 65.1,
+      "text": "Les critères d'acceptation. Sur les parcours sinistre, ils sont écrits par nous, pas par les gestionnaires. On a eu trois récits refusés en revue parce que le métier attendait autre chose."
+    },
+    {
+      "speaker": "Julien Carpentier",
+      "start": 66.1,
+      "end": 69.2,
+      "text": "C'est vrai. On ne nous a pas demandé."
+    },
+    {
+      "speaker": "Julien Petit",
+      "start": 69.9,
+      "end": 73.7,
+      "text": "On vous a demandé, mais en plein dégât des eaux."
+    },
+    {
+      "speaker": "Clara Dumont",
+      "start": 74.3,
+      "end": 77.8,
+      "text": "Peu importe, on regarde devant. Qu'est-ce qu'on change ?"
+    },
+    {
+      "speaker": "Amandine Royer",
+      "start": 79.3,
+      "end": 86.6,
+      "text": "Julien, tu peux reprendre les critères d'acceptation avec ton équipe ? Les six récits du prochain sprint, au moins."
+    },
+    {
+      "speaker": "Julien Carpentier",
+      "start": 87.2,
+      "end": 93.4,
+      "text": "Oui. Je bloque deux heures lundi avec deux gestionnaires. Vous les aurez avant le sprint planning."
+    },
+    {
+      "speaker": "Clara Dumont",
+      "start": 94.6,
+      "end": 95.7,
+      "text": "Qui est mardi."
+    },
+    {
+      "speaker": "Yann Le Goff",
+      "start": 96.2,
+      "end": 99.7,
+      "text": "Pour les déploiements, j'automatise. J'ai besoin de deux jours."
+    },
+    {
+      "speaker": "Clara Dumont",
+      "start": 101.1,
+      "end": 103.4,
+      "text": "Tu les prends dans le sprint."
+    },
+    {
+      "speaker": "Yann Le Goff",
+      "start": 104.1,
+      "end": 108.4,
+      "text": "Alors c'est fait d'ici la fin du sprint, le 6 novembre."
+    },
+    {
+      "speaker": "Clara Dumont",
+      "start": 109.3,
+      "end": 116.2,
+      "text": "Autre sujet, la démo pour le comité de pilotage du 3 novembre. Hélène veut voir le parcours complet."
+    },
+    {
+      "speaker": "Amandine Royer",
+      "start": 116.7,
+      "end": 121.4,
+      "text": "Julien s'en occupe, c'est lui qui présente au comité de toute façon."
+    },
+    {
+      "speaker": "Julien Petit",
+      "start": 121.9,
+      "end": 126.9,
+      "text": "Oui, je la prépare. Yann, il me faudra un jeu de données propre."
+    },
+    {
+      "speaker": "Yann Le Goff",
+      "start": 128.5,
+      "end": 129.5,
+      "text": "Tu l'auras."
+    },
+    {
+      "speaker": "Clara Dumont",
+      "start": 130.5,
+      "end": 135.2,
+      "text": "Et le deuxième environnement de test de l'éditeur ? On l'attend toujours."
+    },
+    {
+      "speaker": "Yann Le Goff",
+      "start": 136.3,
+      "end": 137.8,
+      "text": "Il faut les relancer."
+    },
+    {
+      "speaker": "Amandine Royer",
+      "start": 139.4,
+      "end": 143.3,
+      "text": "Julien, tu les as vus la semaine dernière, non ?"
+    },
+    {
+      "speaker": "Clara Dumont",
+      "start": 144.5,
+      "end": 146.8,
+      "text": "On laisse ça à Julien alors."
+    },
+    {
+      "speaker": "Clara Dumont",
+      "start": 148.1,
+      "end": 153.9,
+      "text": "Sur notre fonctionnement. On a eu jusqu'à cinq tickets en cours par personne ce sprint."
+    },
+    {
+      "speaker": "Yann Le Goff",
+      "start": 155.1,
+      "end": 157.0,
+      "text": "Et rien ne se termine."
+    },
+    {
+      "speaker": "Clara Dumont",
+      "start": 157.6,
+      "end": 162.6,
+      "text": "Je propose une limite : deux tickets en cours par personne, pas plus."
+    },
+    {
+      "speaker": "Amandine Royer",
+      "start": 163.8,
+      "end": 164.8,
+      "text": "D'accord."
+    },
+    {
+      "speaker": "Julien Petit",
+      "start": 165.6,
+      "end": 166.6,
+      "text": "D'accord."
+    },
+    {
+      "speaker": "Yann Le Goff",
+      "start": 167.6,
+      "end": 168.6,
+      "text": "Oui."
+    },
+    {
+      "speaker": "Clara Dumont",
+      "start": 169.0,
+      "end": 175.2,
+      "text": "Et le point quotidien : neuf heures, c'est trop tôt pour ceux qui déposent les enfants."
+    },
+    {
+      "speaker": "Julien Petit",
+      "start": 176.2,
+      "end": 178.1,
+      "text": "Neuf heures et quart ?"
+    },
+    {
+      "speaker": "Clara Dumont",
+      "start": 178.6,
+      "end": 181.6,
+      "text": "Neuf heures et quart, à partir de lundi."
+    },
+    {
+      "speaker": "Clara Dumont",
+      "start": 183.0,
+      "end": 184.9,
+      "text": "Merci à tous, bon week-end."
+    }
+  ]
+}

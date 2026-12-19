@@ -1,0 +1,137 @@
+{
+  "meeting_id": "m-012",
+  "turns": [
+    {
+      "speaker": "Speaker 1",
+      "start": 0.0,
+      "end": 8.8,
+      "text": "oui bonjour c'est fatou dialo de la mutuelle des trois rivière je vous appelle avec monsieur charpentier qui est à côté de moi"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 10.1,
+      "end": 14.3,
+      "text": "bonjour madame dialo bonjour monsieur charpentier stéphane roche de sinistre a"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 15.3,
+      "end": 20.7,
+      "text": "bonjour on vous appelle pour les dossiers bloqués depuis lundi dans la file d'attente"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 21.6,
+      "end": 26.2,
+      "text": "oui j'ai vu votre ticket le numéro quarante-deux dix-huit c'est bien ça"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 26.6,
+      "end": 35.1,
+      "text": "c'est ça on a une quarantaine de déclarations d'adhérents qui sont arrivées par le formulaire et qui n'apparaissent pas chez les gestionnaires"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 36.4,
+      "end": 42.9,
+      "text": "les adhérents rappellent ils ont reçu l'accusé de réception et de notre côté on ne voit rien"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 44.5,
+      "end": 56.0,
+      "text": "d'accord alors j'ai regardé c'est un problème de routage depuis la mise à jour de dimanche les dossiers dégât des eaux partent dans une file qui n'est affectée à personne"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 57.1,
+      "end": 59.4,
+      "text": "donc ils ne sont pas perdus"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 60.6,
+      "end": 65.9,
+      "text": "non non ils ne sont pas perdus ils sont dans la file par défaut"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 66.5,
+      "end": 73.1,
+      "text": "et vous corrigez ça quand parce que là on a des gens sans réponse depuis quatre jours"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 73.6,
+      "end": 77.9,
+      "text": "le correctif du routage je peux le passer en production lundi"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 78.4,
+      "end": 80.0,
+      "text": "lundi c'est le cinq"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 80.5,
+      "end": 82.8,
+      "text": "lundi cinq oui au plus tard"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 83.9,
+      "end": 86.2,
+      "text": "et les quarante qui sont coincés"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 86.8,
+      "end": 95.2,
+      "text": "pour ceux-là il me faut la liste avec les numéros de déclaration je les réaffecte à la main dès que je l'ai"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 96.5,
+      "end": 101.5,
+      "text": "je vous l'envoie cet après-midi fatou tu peux me sortir l'export du formulaire"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 102.8,
+      "end": 105.5,
+      "text": "oui je te le donne après l'appel"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 105.9,
+      "end": 109.8,
+      "text": "très bien si je l'ai aujourd'hui c'est réaffecté demain matin"
+    },
+    {
+      "speaker": "Speaker 2",
+      "start": 111.3,
+      "end": 119.4,
+      "text": "et est-ce que ça compte dans le calcul de l'est-ce elle a parce que pour nous c'est une interruption de service"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 120.4,
+      "end": 128.1,
+      "text": "alors ça il faudra le voir avec madame chérif en revue de contrat moi je ne peux pas vous répondre"
+    },
+    {
+      "speaker": "Speaker 1",
+      "start": 129.1,
+      "end": 131.4,
+      "text": "on le remontera merci monsieur roche"
+    },
+    {
+      "speaker": "Speaker 3",
+      "start": 131.9,
+      "end": 133.8,
+      "text": "merci à vous bonne journée"
+    }
+  ]
+}

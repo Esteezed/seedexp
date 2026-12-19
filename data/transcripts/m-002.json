@@ -1,0 +1,143 @@
+{
+  "meeting_id": "m-002",
+  "turns": [
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 0.0,
+      "end": 6.5,
+      "text": "Allez, point hebdo Albane, deuxième semaine. On reprend les actions de lundi dernier. Inès, le questionnaire ?"
+    },
+    {
+      "speaker": "Inès Benali",
+      "start": 7.0,
+      "end": 13.5,
+      "text": "Envoyé jeudi comme prévu, aux six responsables. J'ai déjà quatre réponses. Il me manque Tours et Orléans."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 14.8,
+      "end": 16.3,
+      "text": "Tu les relances ?"
+    },
+    {
+      "speaker": "Inès Benali",
+      "start": 17.1,
+      "end": 21.4,
+      "text": "Oui, je les appelle demain. Par mail ils ne répondront pas."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 22.5,
+      "end": 24.8,
+      "text": "Léa, les exports de l'ERP ?"
+    },
+    {
+      "speaker": "Léa Fontaine",
+      "start": 25.7,
+      "end": 37.7,
+      "text": "Alors non, je ne les ai pas. J'ai eu Paul Nguyen mardi, il m'a dit que c'était simple, et depuis plus rien. J'ai appris vendredi qu'il était en congé jusqu'à mardi."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 38.6,
+      "end": 40.9,
+      "text": "Donc on a perdu une semaine."
+    },
+    {
+      "speaker": "Léa Fontaine",
+      "start": 42.2,
+      "end": 47.6,
+      "text": "Oui. J'ai trouvé son adjointe, mais elle n'a pas les droits pour lancer l'extraction."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 48.1,
+      "end": 55.4,
+      "text": "Bon. Tu le rappelles dès son retour. Et si mercredi soir on n'a rien, je remonte à Bernard Collin."
+    },
+    {
+      "speaker": "Léa Fontaine",
+      "start": 56.3,
+      "end": 61.0,
+      "text": "Je le rappelle mardi matin. Mercredi au plus tard pour les fichiers."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 61.6,
+      "end": 75.4,
+      "text": "Moi j'ai la grille. Je vous la montre rapidement. Trois blocs : le coût au kilomètre, le coût à la palette, et un bloc spécifique pour la livraison sur chantier, avec le temps d'attente sur place."
+    },
+    {
+      "speaker": "Inès Benali",
+      "start": 76.4,
+      "end": 79.4,
+      "text": "Le temps d'attente, tu le récupères comment ?"
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 80.6,
+      "end": 86.0,
+      "text": "Sur les lettres de voiture, quand c'est noté. Sinon je l'estime avec les transporteurs."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 87.5,
+      "end": 96.3,
+      "text": "Elle me va très bien, cette grille. On la valide comme ça et on ne la retouche plus, sinon on n'en sort pas."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 97.6,
+      "end": 103.0,
+      "text": "Il me manque juste les tarifs 2026 des transporteurs. Je les intègre d'ici vendredi."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 104.6,
+      "end": 111.9,
+      "text": "Retour sur l'atelier de jeudi. Deux heures, quarante processus passés en revue, c'était dense. Le compte rendu, Inès ?"
+    },
+    {
+      "speaker": "Inès Benali",
+      "start": 112.6,
+      "end": 121.1,
+      "text": "Je le rédige à partir de l'enregistrement, mais deux heures c'est long à reprendre. Je dirais milieu de semaine prochaine, sans garantie."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 121.6,
+      "end": 123.5,
+      "text": "On en reparle lundi alors."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 124.1,
+      "end": 129.8,
+      "text": "Les visites. Rouen d'abord. Je cale ça la semaine du 19 avec le responsable d'entrepôt."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 131.0,
+      "end": 133.0,
+      "text": "Je viens à Rouen ?"
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 134.4,
+      "end": 137.5,
+      "text": "Oui, toi et moi. Inès fera Le Mans."
+    },
+    {
+      "speaker": "Inès Benali",
+      "start": 138.9,
+      "end": 144.3,
+      "text": "Ça me va. Je regarde les dates de mon côté quand Rouen est fixé."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 145.3,
+      "end": 147.6,
+      "text": "C'est tout pour aujourd'hui. À lundi."
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "meeting_id": "m-003",
+  "turns": [
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 0.0,
+      "end": 16.5,
+      "text": "Point hebdo, troisième semaine. J'ai une nouvelle qui change le planning, donc je commence par ça. Bernard Collin m'a appelé vendredi. Son comité de direction se tient le 3 décembre, et il veut y présenter un seul rapport, complet, entrepôts et transport ensemble."
+    },
+    {
+      "speaker": "Inès Benali",
+      "start": 17.3,
+      "end": 20.0,
+      "text": "Donc plus de lot un mi-novembre ?"
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 21.6,
+      "end": 32.8,
+      "text": "Non. Il m'a dit clairement qu'un rapport partiel le mettrait en difficulté en interne. Donc on abandonne le découpage en deux lots. Un seul livrable, le lundi 30 novembre."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 34.0,
+      "end": 39.4,
+      "text": "Attends, pour le transport ça m'enlève du temps. Le lot deux était début décembre."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 40.3,
+      "end": 43.4,
+      "text": "Ça t'enlève quelques jours, oui. C'est tenable ?"
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 44.3,
+      "end": 52.8,
+      "text": "Si j'ai tous les tarifs cette semaine, oui. Vendredi j'en avais quatre sur six, ils sont intégrés. Les deux derniers arrivent demain."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 54.3,
+      "end": 62.0,
+      "text": "Il faut refaire le planning. Théo, tu peux t'en charger ? C'est toi qui as le calendrier le plus tendu."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 62.4,
+      "end": 66.3,
+      "text": "Je vous envoie un planning en un seul lot mercredi."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 66.7,
+      "end": 72.1,
+      "text": "Et moi je préviens Camille aujourd'hui, parce que ça décale la facturation de novembre."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 72.6,
+      "end": 74.1,
+      "text": "Léa, les données ?"
+    },
+    {
+      "speaker": "Léa Fontaine",
+      "start": 74.9,
+      "end": 84.5,
+      "text": "Bonne nouvelle, j'ai tout reçu jeudi. Paul est rentré, il a lancé l'extraction dans la journée. Trois fichiers, à peu près deux millions de lignes."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 86.1,
+      "end": 91.1,
+      "text": "Enfin. Il te faut combien de temps pour avoir quelque chose d'exploitable ?"
+    },
+    {
+      "speaker": "Léa Fontaine",
+      "start": 91.8,
+      "end": 98.7,
+      "text": "Il y a du nettoyage, les codes articles ont changé en cours d'année. Je consolide tout pour vendredi."
+    },
+    {
+      "speaker": "Inès Benali",
+      "start": 99.7,
+      "end": 105.5,
+      "text": "Les questionnaires : six sur six. Tours et Orléans ont répondu mardi après mon appel."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 106.4,
+      "end": 109.8,
+      "text": "Très bien. Et le compte rendu de l'atelier ?"
+    },
+    {
+      "speaker": "Inès Benali",
+      "start": 111.2,
+      "end": 114.6,
+      "text": "Pas fini. J'en suis à la moitié de l'enregistrement."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 115.6,
+      "end": 119.8,
+      "text": "Les visites. Rouen, c'est jeudi, c'est calé. Le Mans, Inès ?"
+    },
+    {
+      "speaker": "Inès Benali",
+      "start": 120.3,
+      "end": 121.3,
+      "text": "Mardi 27."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 122.5,
+      "end": 129.8,
+      "text": "Et Tours, vu le nouveau planning, je propose de la repousser en novembre. On n'aura pas le temps avant."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 130.6,
+      "end": 134.1,
+      "text": "D'accord pour moi, tant que c'est avant le 15."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 135.0,
+      "end": 138.4,
+      "text": "Alors Tours passe en novembre, je trouve une date."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 139.4,
+      "end": 143.3,
+      "text": "C'est bon pour tout le monde ? Merci, à lundi."
+    }
+  ]
+}

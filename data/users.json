@@ -1,0 +1,178 @@
+[
+  {
+    "id": "u-101",
+    "organization_id": "org-tilleul",
+    "name": "Camille Roussel",
+    "email": "camille.roussel@cabinet-tilleul.example",
+    "title": "Associée gérante",
+    "role": "admin"
+  },
+  {
+    "id": "u-102",
+    "organization_id": "org-tilleul",
+    "name": "Hugo Lemaire",
+    "email": "hugo.lemaire@cabinet-tilleul.example",
+    "title": "Consultant senior, chef de mission",
+    "role": "member"
+  },
+  {
+    "id": "u-103",
+    "organization_id": "org-tilleul",
+    "name": "Inès Benali",
+    "email": "ines.benali@cabinet-tilleul.example",
+    "title": "Consultante",
+    "role": "member"
+  },
+  {
+    "id": "u-104",
+    "organization_id": "org-tilleul",
+    "name": "Théo Marchand",
+    "email": "theo.marchand@cabinet-tilleul.example",
+    "title": "Consultant",
+    "role": "member"
+  },
+  {
+    "id": "u-105",
+    "organization_id": "org-tilleul",
+    "name": "Sophie Garnier",
+    "email": "sophie.garnier@cabinet-tilleul.example",
+    "title": "Responsable des ressources humaines",
+    "role": "member"
+  },
+  {
+    "id": "u-106",
+    "organization_id": "org-tilleul",
+    "name": "Antoine Perrin",
+    "email": "antoine.perrin@cabinet-tilleul.example",
+    "title": "Associé",
+    "role": "member"
+  },
+  {
+    "id": "u-107",
+    "organization_id": "org-tilleul",
+    "name": "Léa Fontaine",
+    "email": "lea.fontaine@cabinet-tilleul.example",
+    "title": "Analyste",
+    "role": "member"
+  },
+  {
+    "id": "u-108",
+    "organization_id": "org-tilleul",
+    "name": "Karim Haddad",
+    "email": "karim.haddad@cabinet-tilleul.example",
+    "title": "Responsable du développement commercial",
+    "role": "member"
+  },
+  {
+    "id": "u-201",
+    "organization_id": "org-trois-rivieres",
+    "name": "Hélène Moreau",
+    "email": "helene.moreau@trois-rivieres.example",
+    "title": "Directrice des opérations",
+    "role": "admin"
+  },
+  {
+    "id": "u-202",
+    "organization_id": "org-trois-rivieres",
+    "name": "Julien Petit",
+    "email": "julien.petit@trois-rivieres.example",
+    "title": "Chef de projet SI",
+    "role": "member"
+  },
+  {
+    "id": "u-203",
+    "organization_id": "org-trois-rivieres",
+    "name": "Julien Carpentier",
+    "email": "julien.carpentier@trois-rivieres.example",
+    "title": "Responsable du service sinistres",
+    "role": "member"
+  },
+  {
+    "id": "u-204",
+    "organization_id": "org-trois-rivieres",
+    "name": "Nadia Cherif",
+    "email": "nadia.cherif@trois-rivieres.example",
+    "title": "Responsable des achats",
+    "role": "member"
+  },
+  {
+    "id": "u-205",
+    "organization_id": "org-trois-rivieres",
+    "name": "Marc Delattre",
+    "email": "marc.delattre@trois-rivieres.example",
+    "title": "Directeur des systèmes d'information",
+    "role": "admin"
+  },
+  {
+    "id": "u-206",
+    "organization_id": "org-trois-rivieres",
+    "name": "Élodie Vasseur",
+    "email": "elodie.vasseur@trois-rivieres.example",
+    "title": "Juriste",
+    "role": "member"
+  },
+  {
+    "id": "u-207",
+    "organization_id": "org-trois-rivieres",
+    "name": "Bruno Lacroix",
+    "email": "bruno.lacroix@trois-rivieres.example",
+    "title": "Directeur juridique",
+    "role": "member"
+  },
+  {
+    "id": "u-208",
+    "organization_id": "org-trois-rivieres",
+    "name": "Amandine Royer",
+    "email": "amandine.royer@trois-rivieres.example",
+    "title": "Product owner",
+    "role": "member"
+  },
+  {
+    "id": "u-209",
+    "organization_id": "org-trois-rivieres",
+    "name": "Yann Le Goff",
+    "email": "yann.le.goff@trois-rivieres.example",
+    "title": "Développeur",
+    "role": "member"
+  },
+  {
+    "id": "u-210",
+    "organization_id": "org-trois-rivieres",
+    "name": "Clara Dumont",
+    "email": "clara.dumont@trois-rivieres.example",
+    "title": "Scrum master",
+    "role": "member"
+  },
+  {
+    "id": "u-211",
+    "organization_id": "org-trois-rivieres",
+    "name": "Olivier Besson",
+    "email": "olivier.besson@trois-rivieres.example",
+    "title": "Contrôleur de gestion",
+    "role": "member"
+  },
+  {
+    "id": "u-212",
+    "organization_id": "org-trois-rivieres",
+    "name": "Fatou Diallo",
+    "email": "fatou.diallo@trois-rivieres.example",
+    "title": "Chargée de relation adhérents",
+    "role": "member"
+  },
+  {
+    "id": "u-213",
+    "organization_id": "org-trois-rivieres",
+    "name": "Pierre Aubert",
+    "email": "pierre.aubert@trois-rivieres.example",
+    "title": "Responsable de la sécurité des systèmes d'information",
+    "role": "member"
+  },
+  {
+    "id": "u-214",
+    "organization_id": "org-trois-rivieres",
+    "name": "Mathilde Renaud",
+    "email": "mathilde.renaud@trois-rivieres.example",
+    "title": "Responsable conformité",
+    "role": "member"
+  }
+]

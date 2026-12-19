@@ -1,0 +1,164 @@
+{
+  "meeting_id": "m-011",
+  "title": "Rétrospective – sprint 14",
+  "date": "2026-10-23",
+  "status": "préparé par Claude à partir de la transcription",
+  "items": [
+    {
+      "kind": "decision",
+      "title": "Limiter à deux tickets en cours par personne",
+      "evidence": [
+        26,
+        27,
+        28,
+        29
+      ],
+      "state": "proposed",
+      "quotes": [
+        "26 | Clara Dumont | Je propose une limite : deux tickets en cours par personne, pas plus.",
+        "27 | Amandine Royer | D'accord.",
+        "28 | Julien Petit | D'accord.",
+        "29 | Yann Le Goff | Oui."
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Décaler le point quotidien à 9 h 15 à partir du lundi 26 octobre",
+      "evidence": [
+        30,
+        31,
+        32
+      ],
+      "state": "proposed",
+      "quotes": [
+        "30 | Clara Dumont | Et le point quotidien : neuf heures, c'est trop tôt pour ceux qui déposent les enfants.",
+        "31 | Julien Petit | Neuf heures et quart ?",
+        "32 | Clara Dumont | Neuf heures et quart, à partir de lundi."
+      ]
+    },
+    {
+      "kind": "action",
+      "title": "Reprendre les critères d'acceptation des six récits du prochain sprint",
+      "owner": "u-203",
+      "due": "2026-10-27",
+      "due_text": "avant le sprint planning, mardi",
+      "evidence": [
+        10,
+        11,
+        12
+      ],
+      "state": "proposed",
+      "quotes": [
+        "10 | Amandine Royer | Julien, tu peux reprendre les critères d'acceptation avec ton équipe ? Les six récits du prochain sprint, au moins.",
+        "11 | Julien Carpentier | Oui. Je bloque deux heures lundi avec deux gestionnaires. Vous les aurez avant le sprint planning.",
+        "12 | Clara Dumont | Qui est mardi."
+      ]
+    },
+    {
+      "kind": "action",
+      "title": "Automatiser les déploiements en recette",
+      "owner": "u-209",
+      "due": "2026-11-06",
+      "due_text": "d'ici la fin du sprint, le 6 novembre",
+      "evidence": [
+        13,
+        14,
+        15
+      ],
+      "state": "proposed",
+      "quotes": [
+        "13 | Yann Le Goff | Pour les déploiements, j'automatise. J'ai besoin de deux jours.",
+        "14 | Clara Dumont | Tu les prends dans le sprint.",
+        "15 | Yann Le Goff | Alors c'est fait d'ici la fin du sprint, le 6 novembre."
+      ]
+    },
+    {
+      "kind": "action",
+      "title": "Préparer la démo du parcours complet pour le comité de pilotage",
+      "owner": "u-202",
+      "due": "2026-11-03",
+      "due_text": "comité de pilotage du 3 novembre",
+      "evidence": [
+        16,
+        17,
+        18
+      ],
+      "state": "proposed",
+      "quotes": [
+        "16 | Clara Dumont | Autre sujet, la démo pour le comité de pilotage du 3 novembre. Hélène veut voir le parcours complet.",
+        "17 | Amandine Royer | Julien s'en occupe, c'est lui qui présente au comité de toute façon.",
+        "18 | Julien Petit | Oui, je la prépare. Yann, il me faudra un jeu de données propre."
+      ]
+    },
+    {
+      "kind": "action",
+      "title": "Fournir à Julien Petit un jeu de données propre pour la démo",
+      "owner": "u-209",
+      "due": null,
+      "due_text": null,
+      "evidence": [
+        18,
+        19
+      ],
+      "state": "proposed",
+      "quotes": [
+        "18 | Julien Petit | Oui, je la prépare. Yann, il me faudra un jeu de données propre.",
+        "19 | Yann Le Goff | Tu l'auras."
+      ]
+    },
+    {
+      "kind": "action",
+      "title": "Relancer l'éditeur pour le deuxième environnement de test",
+      "owner": null,
+      "due": null,
+      "due_text": null,
+      "evidence": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "state": "to_clarify",
+      "owner_candidates": [
+        "u-202",
+        "u-203"
+      ],
+      "note": "Quel Julien ? Personne ne répond dans la réunion",
+      "quotes": [
+        "20 | Clara Dumont | Et le deuxième environnement de test de l'éditeur ? On l'attend toujours.",
+        "21 | Yann Le Goff | Il faut les relancer.",
+        "22 | Amandine Royer | Julien, tu les as vus la semaine dernière, non ?",
+        "23 | Clara Dumont | On laisse ça à Julien alors."
+      ]
+    }
+  ],
+  "not_expected": [
+    {
+      "what": "Backlog V1 priorisé : une information sur le passé, pas une décision de cette réunion",
+      "evidence": [
+        2
+      ],
+      "quotes": [
+        "2 | Amandine Royer | Le backlog de la V1 est priorisé, enfin. Quarante et un récits, les métiers ont tranché."
+      ]
+    },
+    {
+      "what": "Mémoire de la recette doublée : une information",
+      "evidence": [
+        1
+      ],
+      "quotes": [
+        "1 | Yann Le Goff | Ce qui a marché : l'environnement de recette tient depuis qu'ils ont doublé la mémoire. Zéro coupure cette semaine."
+      ]
+    },
+    {
+      "what": "Deux heures bloquées lundi avec les gestionnaires : un moyen, inclus dans l'action sur les critères",
+      "evidence": [
+        11
+      ],
+      "quotes": [
+        "11 | Julien Carpentier | Oui. Je bloque deux heures lundi avec deux gestionnaires. Vous les aurez avant le sprint planning."
+      ]
+    }
+  ]
+}

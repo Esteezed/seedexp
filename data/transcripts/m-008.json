@@ -1,0 +1,95 @@
+{
+  "meeting_id": "m-008",
+  "turns": [
+    {
+      "speaker": "Clara Dumont",
+      "start": 0.0,
+      "end": 2.7,
+      "text": "Bonjour, point quotidien. Yann, tu commences ?"
+    },
+    {
+      "speaker": "Yann Le Goff",
+      "start": 4.2,
+      "end": 12.3,
+      "text": "Hier j'ai terminé le formulaire de déclaration, l'étape des pièces jointes. Aujourd'hui je continue sur l'écran de récapitulatif. Rien de bloquant."
+    },
+    {
+      "speaker": "Clara Dumont",
+      "start": 13.5,
+      "end": 14.5,
+      "text": "Amandine ?"
+    },
+    {
+      "speaker": "Amandine Royer",
+      "start": 16.0,
+      "end": 24.5,
+      "text": "Hier, comité de pilotage toute la matinée. L'après-midi j'ai relu les récits du suivi de dossier. Aujourd'hui pareil, je continue la relecture."
+    },
+    {
+      "speaker": "Clara Dumont",
+      "start": 25.5,
+      "end": 26.5,
+      "text": "Julien ?"
+    },
+    {
+      "speaker": "Julien Petit",
+      "start": 27.3,
+      "end": 33.0,
+      "text": "Hier le comité aussi. Aujourd'hui je suis sur le planning, comme prévu. Rien de neuf."
+    },
+    {
+      "speaker": "Clara Dumont",
+      "start": 33.6,
+      "end": 43.2,
+      "text": "Moi j'ai animé la rétrospective de l'autre équipe hier. Aujourd'hui je suis disponible si vous avez besoin. L'environnement de recette, il répond ce matin ?"
+    },
+    {
+      "speaker": "Yann Le Goff",
+      "start": 44.3,
+      "end": 48.9,
+      "text": "Oui, depuis huit heures ça tient. Hier il est tombé deux fois."
+    },
+    {
+      "speaker": "Clara Dumont",
+      "start": 50.2,
+      "end": 53.3,
+      "text": "On surveille. Le tableau est à jour ?"
+    },
+    {
+      "speaker": "Yann Le Goff",
+      "start": 53.9,
+      "end": 54.9,
+      "text": "Oui."
+    },
+    {
+      "speaker": "Amandine Royer",
+      "start": 56.0,
+      "end": 57.5,
+      "text": "Oui, le mien aussi."
+    },
+    {
+      "speaker": "Clara Dumont",
+      "start": 59.0,
+      "end": 60.1,
+      "text": "Des obstacles ?"
+    },
+    {
+      "speaker": "Julien Petit",
+      "start": 60.6,
+      "end": 61.6,
+      "text": "Non."
+    },
+    {
+      "speaker": "Yann Le Goff",
+      "start": 62.0,
+      "end": 63.0,
+      "text": "Non plus."
+    },
+    {
+      "speaker": "Clara Dumont",
+      "start": 63.9,
+      "end": 65.8,
+      "text": "Alors bonne journée à tous."
+    }
+  ]
+}

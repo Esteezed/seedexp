@@ -1,0 +1,143 @@
+{
+  "meeting_id": "m-010",
+  "turns": [
+    {
+      "speaker": "Bruno Lacroix",
+      "start": 0.0,
+      "end": 17.3,
+      "text": "Bonjour. Point juridique, trois dossiers : le contrat Sinistra, la conformité RGPD de ce même contrat, et le litige Ferrand. Je rappelle que ce qui se dit ici est confidentiel : le compte rendu ne sort pas de la direction juridique et de la conformité."
+    },
+    {
+      "speaker": "Nadia Cherif",
+      "start": 18.2,
+      "end": 29.3,
+      "text": "Sinistra d'abord. Revue fournisseur jeudi dernier. Ils proposent douze pour cent d'augmentation, et dans le projet de contrat ils plafonnent leur responsabilité à cinquante pour cent du montant annuel."
+    },
+    {
+      "speaker": "Élodie Vasseur",
+      "start": 30.5,
+      "end": 43.2,
+      "text": "Aujourd'hui le plafond est à cent pour cent. Cinquante, vu ce qu'on leur confie, c'est non. Un incident comme celui du 14 septembre nous a coûté plus que ça en heures de ressaisie."
+    },
+    {
+      "speaker": "Bruno Lacroix",
+      "start": 44.0,
+      "end": 55.2,
+      "text": "Je suis d'accord. Notre position : on refuse le plafond à cinquante pour cent, on demande le maintien à cent, et le déplafonnement en cas de violation de données."
+    },
+    {
+      "speaker": "Bruno Lacroix",
+      "start": 56.0,
+      "end": 63.7,
+      "text": "Il faut que je fasse valider ça par la direction générale avant qu'on l'écrive à Sinistra. Je vois Hélène mercredi."
+    },
+    {
+      "speaker": "Nadia Cherif",
+      "start": 65.0,
+      "end": 70.4,
+      "text": "J'ai besoin des annexes à jour pour la négociation. Élodie, tu les as ?"
+    },
+    {
+      "speaker": "Élodie Vasseur",
+      "start": 71.6,
+      "end": 75.1,
+      "text": "Non, c'est toi qui as la dernière version signée."
+    },
+    {
+      "speaker": "Nadia Cherif",
+      "start": 76.2,
+      "end": 78.9,
+      "text": "Ah. Alors je te les envoie aujourd'hui."
+    },
+    {
+      "speaker": "Mathilde Renaud",
+      "start": 79.4,
+      "end": 94.8,
+      "text": "Sur le RGPD. Le contrat actuel n'a pas de clause de sous-traitance conforme à l'article 28. Sinistra héberge les déclarations de sinistre, avec des données de santé dans les dossiers corporels. Si la CNIL nous contrôle, on est en défaut."
+    },
+    {
+      "speaker": "Bruno Lacroix",
+      "start": 96.4,
+      "end": 97.5,
+      "text": "Depuis quand ?"
+    },
+    {
+      "speaker": "Mathilde Renaud",
+      "start": 98.3,
+      "end": 101.8,
+      "text": "Depuis la signature, en 2021. Personne ne l'avait relevé."
+    },
+    {
+      "speaker": "Élodie Vasseur",
+      "start": 103.1,
+      "end": 111.5,
+      "text": "Je rédige un avenant. Clause article 28, liste des sous-traitants ultérieurs, localisation des données, délai de notification des violations à quarante-huit heures."
+    },
+    {
+      "speaker": "Bruno Lacroix",
+      "start": 113.1,
+      "end": 114.3,
+      "text": "Pour quand ?"
+    },
+    {
+      "speaker": "Élodie Vasseur",
+      "start": 115.1,
+      "end": 118.2,
+      "text": "Je l'envoie à Sinistra avant le 30 octobre."
+    },
+    {
+      "speaker": "Mathilde Renaud",
+      "start": 119.7,
+      "end": 127.4,
+      "text": "Et moi je mets à jour le registre des traitements. La fiche sinistres n'indique pas Sinistra comme sous-traitant. D'ici vendredi."
+    },
+    {
+      "speaker": "Bruno Lacroix",
+      "start": 128.3,
+      "end": 134.1,
+      "text": "Ce point ne sort pas d'ici tant que l'avenant n'est pas signé. Dernier dossier, Ferrand."
+    },
+    {
+      "speaker": "Élodie Vasseur",
+      "start": 135.7,
+      "end": 150.7,
+      "text": "Monsieur Ferrand conteste le refus de prise en charge de son dégât des eaux. Son avocat propose une transaction à dix-huit mille euros. Notre exposition maximale est de trente et un mille. L'expertise contradictoire est fixée au 12 novembre."
+    },
+    {
+      "speaker": "Mathilde Renaud",
+      "start": 151.2,
+      "end": 154.3,
+      "text": "La gestion du dossier a été correcte ?"
+    },
+    {
+      "speaker": "Élodie Vasseur",
+      "start": 155.8,
+      "end": 160.8,
+      "text": "Il y a eu un courrier envoyé hors délai. C'est notre point faible."
+    },
+    {
+      "speaker": "Bruno Lacroix",
+      "start": 162.1,
+      "end": 170.5,
+      "text": "On ne transige pas avant l'expertise. Si l'expert nous donne raison sur la cause, le courrier hors délai ne pèsera pas lourd."
+    },
+    {
+      "speaker": "Élodie Vasseur",
+      "start": 171.1,
+      "end": 174.1,
+      "text": "Je réponds à l'avocat dans ce sens ?"
+    },
+    {
+      "speaker": "Bruno Lacroix",
+      "start": 175.0,
+      "end": 177.3,
+      "text": "Oui, une réponse d'attente, sans chiffre."
+    },
+    {
+      "speaker": "Bruno Lacroix",
+      "start": 178.0,
+      "end": 180.3,
+      "text": "Merci. Prochain point dans deux semaines."
+    }
+  ]
+}

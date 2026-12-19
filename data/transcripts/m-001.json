@@ -1,0 +1,191 @@
+{
+  "meeting_id": "m-001",
+  "turns": [
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 0.0,
+      "end": 16.2,
+      "text": "Bon, on est tous là, on démarre. Premier point hebdo sur la mission Albane. Je rappelle le cadre pour Léa qui nous rejoint : diagnostic logistique pour le Groupe Albane, six entrepôts, plus le transport aval. Le contrat est signé depuis mercredi."
+    },
+    {
+      "speaker": "Léa Fontaine",
+      "start": 17.6,
+      "end": 21.8,
+      "text": "Merci. J'ai lu la proposition ce week-end, c'est clair pour moi."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 22.2,
+      "end": 32.6,
+      "text": "Parfait. Premier sujet, le découpage du livrable. J'en ai parlé avec Camille vendredi. Soit on rend un seul gros rapport fin novembre, soit on coupe en deux."
+    },
+    {
+      "speaker": "Inès Benali",
+      "start": 33.5,
+      "end": 45.5,
+      "text": "Moi je suis pour couper. Les entrepôts et le transport, ce ne sont pas les mêmes interlocuteurs chez eux. Si on attend d'avoir tout, on ne montre rien avant deux mois."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 46.2,
+      "end": 55.0,
+      "text": "Et côté transport, je n'aurai pas les données des transporteurs avant fin octobre de toute façon. Donc le transport sera forcément plus tard."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 55.4,
+      "end": 65.1,
+      "text": "D'accord, donc on part sur deux lots. Lot un, les entrepôts, mi-novembre. Lot deux, le transport, début décembre. C'est décidé, je le confirme au client."
+    },
+    {
+      "speaker": "Léa Fontaine",
+      "start": 65.9,
+      "end": 69.0,
+      "text": "Mi-novembre, c'est le 13 ou le 16 ?"
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 70.2,
+      "end": 77.5,
+      "text": "Disons le lundi 16. Deuxième sujet, les visites de site. Six entrepôts, on ne pourra pas tous les faire."
+    },
+    {
+      "speaker": "Inès Benali",
+      "start": 78.8,
+      "end": 88.8,
+      "text": "Non, clairement pas dans le budget. J'ai regardé les volumes : Rouen, Le Mans et Tours font à eux trois presque soixante-dix pour cent des flux."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 89.4,
+      "end": 94.8,
+      "text": "Tours, c'est aussi celui qui a le plus de litiges transport, donc ça m'arrange."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 96.3,
+      "end": 103.6,
+      "text": "Alors on se limite à ces trois-là. Rouen, Le Mans, Tours. Les trois autres, on les traite par questionnaire."
+    },
+    {
+      "speaker": "Inès Benali",
+      "start": 104.6,
+      "end": 115.7,
+      "text": "Justement, le questionnaire. Il est prêt, il fait quatre pages. Je l'envoie aux six responsables d'entrepôt, y compris ceux qu'on visite, comme ça on a la même base partout."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 117.0,
+      "end": 118.9,
+      "text": "Tu peux l'envoyer quand ?"
+    },
+    {
+      "speaker": "Inès Benali",
+      "start": 120.4,
+      "end": 126.5,
+      "text": "Je le relis demain avec toi si tu veux, et je l'envoie jeudi au plus tard."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 128.0,
+      "end": 129.2,
+      "text": "Jeudi, très bien."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 130.3,
+      "end": 139.2,
+      "text": "Léa, pour toi : il nous faut les exports de leur ERP sur toute l'année 2025. Mouvements de stock, lignes de commande, réceptions."
+    },
+    {
+      "speaker": "Léa Fontaine",
+      "start": 140.0,
+      "end": 142.6,
+      "text": "C'est qui le contact chez eux ?"
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 143.8,
+      "end": 155.3,
+      "text": "Paul Nguyen, le DSI. Je te mets en copie du mail d'introduction ce matin. Il faudrait les avoir mercredi, pour que tu puisses commencer à regarder avant l'atelier de jeudi."
+    },
+    {
+      "speaker": "Léa Fontaine",
+      "start": 156.6,
+      "end": 160.1,
+      "text": "Mercredi, d'accord. Je l'appelle dès que j'ai ton mail."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 160.5,
+      "end": 172.5,
+      "text": "De mon côté, je prépare la grille d'analyse des coûts de transport. J'ai celle de la mission de l'an dernier, mais il faut l'adapter, ils ont beaucoup de livraison sur chantier."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 173.2,
+      "end": 175.5,
+      "text": "Tu vois ça pour quand ?"
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 176.8,
+      "end": 180.2,
+      "text": "Lundi prochain, je vous la présente au point hebdo."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 181.3,
+      "end": 182.3,
+      "text": "Ça marche."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 183.5,
+      "end": 197.7,
+      "text": "Dernier point, l'atelier de jeudi avec le client. Deux heures, on passe leurs processus en revue un par un. Bernard Collin ne m'a pas encore confirmé la salle ni l'horaire. Je l'appelle demain matin pour caler ça."
+    },
+    {
+      "speaker": "Inès Benali",
+      "start": 198.4,
+      "end": 200.7,
+      "text": "On y va à trois ?"
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 201.6,
+      "end": 205.8,
+      "text": "Oui, toi, Théo et moi. Léa, tu restes sur les données."
+    },
+    {
+      "speaker": "Léa Fontaine",
+      "start": 207.4,
+      "end": 208.6,
+      "text": "Pas de souci."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 209.9,
+      "end": 212.6,
+      "text": "Une question : on enregistre l'atelier ?"
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 213.4,
+      "end": 219.2,
+      "text": "Oui, avec leur accord. Ça nous évitera de courir après les notes pendant deux heures."
+    },
+    {
+      "speaker": "Inès Benali",
+      "start": 220.5,
+      "end": 223.9,
+      "text": "Il faudra quand même quelqu'un pour le relire, l'enregistrement."
+    },
+    {
+      "speaker": "Hugo Lemaire",
+      "start": 225.2,
+      "end": 231.8,
+      "text": "On verra ça après l'atelier. Autre chose ? Non ? Alors bonne semaine, on se revoit lundi."
+    }
+  ]
+}

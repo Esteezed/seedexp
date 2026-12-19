@@ -1,0 +1,273 @@
+[
+  {
+    "id": "m-001",
+    "organization_id": "org-tilleul",
+    "title": "Point hebdo – mission Albane (semaine 1)",
+    "started_at": "2026-10-05T09:30:00+02:00",
+    "duration_minutes": 4,
+    "owner_id": "u-102",
+    "participant_ids": [
+      "u-102",
+      "u-103",
+      "u-104",
+      "u-107"
+    ],
+    "external_participants": [],
+    "shared_with": [
+      "u-101"
+    ],
+    "language": "fr",
+    "source": "assistant",
+    "transcript": "transcripts/m-001.json"
+  },
+  {
+    "id": "m-002",
+    "organization_id": "org-tilleul",
+    "title": "Point hebdo – mission Albane (semaine 2)",
+    "started_at": "2026-10-12T09:30:00+02:00",
+    "duration_minutes": 3,
+    "owner_id": "u-102",
+    "participant_ids": [
+      "u-102",
+      "u-103",
+      "u-104",
+      "u-107"
+    ],
+    "external_participants": [],
+    "shared_with": [
+      "u-101"
+    ],
+    "language": "fr",
+    "source": "assistant",
+    "transcript": "transcripts/m-002.json"
+  },
+  {
+    "id": "m-003",
+    "organization_id": "org-tilleul",
+    "title": "Point hebdo – mission Albane (semaine 3)",
+    "started_at": "2026-10-19T09:30:00+02:00",
+    "duration_minutes": 3,
+    "owner_id": "u-102",
+    "participant_ids": [
+      "u-102",
+      "u-103",
+      "u-104",
+      "u-107"
+    ],
+    "external_participants": [],
+    "shared_with": [
+      "u-101"
+    ],
+    "language": "fr",
+    "source": "assistant",
+    "transcript": "transcripts/m-003.json"
+  },
+  {
+    "id": "m-004",
+    "organization_id": "org-tilleul",
+    "title": "Atelier client – revue des processus logistiques (Groupe Albane)",
+    "started_at": "2026-10-08T09:00:00+02:00",
+    "duration_minutes": 125,
+    "owner_id": "u-102",
+    "participant_ids": [
+      "u-102",
+      "u-103",
+      "u-104"
+    ],
+    "external_participants": [
+      {
+        "name": "Bernard Collin",
+        "company": "Groupe Albane",
+        "title": "Directeur logistique"
+      },
+      {
+        "name": "Sylvie Mercier",
+        "company": "Groupe Albane",
+        "title": "Responsable d'exploitation"
+      },
+      {
+        "name": "Claire Besnard",
+        "company": "Groupe Albane",
+        "title": "Adjointe du DSI"
+      }
+    ],
+    "shared_with": [
+      "u-101",
+      "u-107"
+    ],
+    "language": "fr",
+    "source": "assistant",
+    "transcript": "transcripts/m-004.json"
+  },
+  {
+    "id": "m-005",
+    "organization_id": "org-tilleul",
+    "title": "Entretien RH – Théo Marchand",
+    "started_at": "2026-10-14T14:00:00+02:00",
+    "duration_minutes": 4,
+    "owner_id": "u-105",
+    "participant_ids": [
+      "u-105",
+      "u-104"
+    ],
+    "external_participants": [],
+    "shared_with": [],
+    "language": "fr",
+    "source": "assistant",
+    "transcript": "transcripts/m-005.json"
+  },
+  {
+    "id": "m-006",
+    "organization_id": "org-tilleul",
+    "title": "Comité de direction",
+    "started_at": "2026-10-20T10:00:00+02:00",
+    "duration_minutes": 4,
+    "owner_id": "u-101",
+    "participant_ids": [
+      "u-101",
+      "u-106",
+      "u-108",
+      "u-105"
+    ],
+    "external_participants": [
+      {
+        "name": "Sarah Whitfield",
+        "company": "Linden Advisory",
+        "title": "Partner"
+      }
+    ],
+    "shared_with": [],
+    "language": "fr,en",
+    "source": "assistant",
+    "transcript": "transcripts/m-006.json"
+  },
+  {
+    "id": "m-007",
+    "organization_id": "org-trois-rivieres",
+    "title": "Comité de pilotage – Espace adhérent",
+    "started_at": "2026-10-06T10:00:00+02:00",
+    "duration_minutes": 4,
+    "owner_id": "u-201",
+    "participant_ids": [
+      "u-201",
+      "u-205",
+      "u-202",
+      "u-208",
+      "u-211",
+      "u-213"
+    ],
+    "external_participants": [],
+    "shared_with": [
+      "u-209",
+      "u-210"
+    ],
+    "language": "fr",
+    "source": "assistant",
+    "transcript": "transcripts/m-007.json"
+  },
+  {
+    "id": "m-008",
+    "organization_id": "org-trois-rivieres",
+    "title": "Point quotidien – équipe Espace adhérent",
+    "started_at": "2026-10-07T09:00:00+02:00",
+    "duration_minutes": 2,
+    "owner_id": "u-210",
+    "participant_ids": [
+      "u-210",
+      "u-209",
+      "u-208",
+      "u-202"
+    ],
+    "external_participants": [],
+    "shared_with": [],
+    "language": "fr",
+    "source": "assistant",
+    "transcript": "transcripts/m-008.json"
+  },
+  {
+    "id": "m-009",
+    "organization_id": "org-trois-rivieres",
+    "title": "Revue fournisseur – Sinistra",
+    "started_at": "2026-10-15T14:00:00+02:00",
+    "duration_minutes": 4,
+    "owner_id": "u-204",
+    "participant_ids": [
+      "u-204",
+      "u-205",
+      "u-203"
+    ],
+    "external_participants": [
+      {
+        "name": "Stéphane Roche",
+        "company": "Sinistra",
+        "title": "Responsable de compte"
+      }
+    ],
+    "shared_with": [
+      "u-207"
+    ],
+    "language": "fr",
+    "source": "assistant",
+    "transcript": "transcripts/m-009.json"
+  },
+  {
+    "id": "m-010",
+    "organization_id": "org-trois-rivieres",
+    "title": "Point juridique",
+    "started_at": "2026-10-19T11:00:00+02:00",
+    "duration_minutes": 4,
+    "owner_id": "u-207",
+    "participant_ids": [
+      "u-207",
+      "u-206",
+      "u-214",
+      "u-204"
+    ],
+    "external_participants": [],
+    "shared_with": [
+      "u-201",
+      "u-103"
+    ],
+    "language": "fr",
+    "source": "assistant",
+    "transcript": "transcripts/m-010.json"
+  },
+  {
+    "id": "m-011",
+    "organization_id": "org-trois-rivieres",
+    "title": "Rétrospective – sprint 14",
+    "started_at": "2026-10-23T15:00:00+02:00",
+    "duration_minutes": 4,
+    "owner_id": "u-210",
+    "participant_ids": [
+      "u-210",
+      "u-209",
+      "u-208",
+      "u-202",
+      "u-203"
+    ],
+    "external_participants": [],
+    "shared_with": [],
+    "language": "fr",
+    "source": "assistant",
+    "transcript": "transcripts/m-011.json"
+  },
+  {
+    "id": "m-012",
+    "organization_id": "org-trois-rivieres",
+    "title": "Enregistrement importé – appel du 1er octobre",
+    "started_at": "2026-10-01T11:20:00+02:00",
+    "duration_minutes": 3,
+    "owner_id": "u-212",
+    "participant_ids": [
+      "u-212"
+    ],
+    "external_participants": [],
+    "shared_with": [
+      "u-203"
+    ],
+    "language": "fr",
+    "source": "import",
+    "transcript": "transcripts/m-012.json"
+  }
+]

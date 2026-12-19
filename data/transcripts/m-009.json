@@ -1,0 +1,215 @@
+{
+  "meeting_id": "m-009",
+  "turns": [
+    {
+      "speaker": "Nadia Cherif",
+      "start": 0.0,
+      "end": 8.8,
+      "text": "Bonjour Stéphane, merci d'être venu. Revue trimestrielle du contrat Sinistra. On a trois sujets : la disponibilité, l'environnement de recette, et le renouvellement."
+    },
+    {
+      "speaker": "Stéphane Roche",
+      "start": 10.1,
+      "end": 13.5,
+      "text": "Bonjour à tous. J'ai apporté les chiffres du trimestre."
+    },
+    {
+      "speaker": "Marc Delattre",
+      "start": 14.4,
+      "end": 15.5,
+      "text": "Allons-y. La disponibilité."
+    },
+    {
+      "speaker": "Stéphane Roche",
+      "start": 16.9,
+      "end": 27.7,
+      "text": "Quatre-vingt-dix-neuf virgule un pour cent sur le trimestre. L'engagement contractuel est à quatre-vingt-dix-neuf cinq. On est en dessous à cause de l'incident du 14 septembre, six heures d'interruption."
+    },
+    {
+      "speaker": "Julien Carpentier",
+      "start": 28.4,
+      "end": 35.7,
+      "text": "Six heures en pleine vague de dégâts des eaux. Mes gestionnaires ont ressaisi à la main pendant deux jours."
+    },
+    {
+      "speaker": "Nadia Cherif",
+      "start": 37.2,
+      "end": 41.1,
+      "text": "Le contrat prévoit des pénalités en dessous de quatre-vingt-dix-neuf cinq."
+    },
+    {
+      "speaker": "Stéphane Roche",
+      "start": 42.3,
+      "end": 47.7,
+      "text": "Oui, c'est prévu. Je ne conteste pas le principe, il faut voir le calcul."
+    },
+    {
+      "speaker": "Marc Delattre",
+      "start": 49.2,
+      "end": 56.1,
+      "text": "Il faudrait que quelqu'un regarde ce calcul, justement, parce que la formule de l'annexe 4 n'est pas claire."
+    },
+    {
+      "speaker": "Nadia Cherif",
+      "start": 56.6,
+      "end": 57.8,
+      "text": "Oui, il faudrait."
+    },
+    {
+      "speaker": "Julien Carpentier",
+      "start": 58.3,
+      "end": 62.9,
+      "text": "Et sur les causes de l'incident, on a eu un rapport ?"
+    },
+    {
+      "speaker": "Stéphane Roche",
+      "start": 64.4,
+      "end": 67.5,
+      "text": "Un rapport préliminaire. Le rapport définitif devait suivre."
+    },
+    {
+      "speaker": "Julien Carpentier",
+      "start": 69.0,
+      "end": 71.0,
+      "text": "Ce serait bien de l'avoir."
+    },
+    {
+      "speaker": "Stéphane Roche",
+      "start": 72.4,
+      "end": 75.1,
+      "text": "Je vais voir où ça en est."
+    },
+    {
+      "speaker": "Marc Delattre",
+      "start": 76.4,
+      "end": 87.9,
+      "text": "Deuxième sujet, l'environnement de recette. Il est tombé deux fois la semaine dernière, et notre projet Espace adhérent a pris trois semaines de retard, en partie à cause de ça."
+    },
+    {
+      "speaker": "Stéphane Roche",
+      "start": 89.0,
+      "end": 95.2,
+      "text": "En partie, vous le dites vous-même. Et l'environnement de recette n'est pas couvert par le SLA."
+    },
+    {
+      "speaker": "Marc Delattre",
+      "start": 95.8,
+      "end": 98.1,
+      "text": "Je sais. C'est bien le problème."
+    },
+    {
+      "speaker": "Nadia Cherif",
+      "start": 98.9,
+      "end": 102.7,
+      "text": "On devrait peut-être l'ajouter au contrat au moment du renouvellement."
+    },
+    {
+      "speaker": "Marc Delattre",
+      "start": 103.2,
+      "end": 106.3,
+      "text": "Ce serait une bonne idée de le chiffrer."
+    },
+    {
+      "speaker": "Stéphane Roche",
+      "start": 107.7,
+      "end": 113.9,
+      "text": "Je peux vous faire une proposition, si vous me dites quel niveau de service vous attendez."
+    },
+    {
+      "speaker": "Marc Delattre",
+      "start": 115.2,
+      "end": 116.4,
+      "text": "On vous dira."
+    },
+    {
+      "speaker": "Julien Carpentier",
+      "start": 117.2,
+      "end": 121.8,
+      "text": "En attendant, concrètement, ça va tenir pour la recette du 26 ?"
+    },
+    {
+      "speaker": "Stéphane Roche",
+      "start": 122.6,
+      "end": 126.1,
+      "text": "On a doublé la mémoire lundi. Ça devrait tenir."
+    },
+    {
+      "speaker": "Julien Carpentier",
+      "start": 127.5,
+      "end": 128.5,
+      "text": "Devrait."
+    },
+    {
+      "speaker": "Stéphane Roche",
+      "start": 129.3,
+      "end": 133.5,
+      "text": "Je ne peux pas m'engager davantage sur un environnement hors SLA."
+    },
+    {
+      "speaker": "Nadia Cherif",
+      "start": 134.8,
+      "end": 143.2,
+      "text": "Troisième sujet, le renouvellement. Le contrat se termine le 31 mars. Vous nous avez envoyé une proposition avec douze pour cent d'augmentation."
+    },
+    {
+      "speaker": "Stéphane Roche",
+      "start": 144.2,
+      "end": 147.3,
+      "text": "Qui inclut le nouveau module de signature électronique."
+    },
+    {
+      "speaker": "Marc Delattre",
+      "start": 148.8,
+      "end": 151.5,
+      "text": "Qu'on vient de sortir de notre V1."
+    },
+    {
+      "speaker": "Nadia Cherif",
+      "start": 152.5,
+      "end": 166.0,
+      "text": "Douze pour cent, en l'état, ce n'est pas acceptable. Mais je ne veux pas trancher aujourd'hui. Il y a aussi la question de la réversibilité : on n'a jamais testé la récupération de nos données."
+    },
+    {
+      "speaker": "Marc Delattre",
+      "start": 167.1,
+      "end": 170.6,
+      "text": "Il faudrait faire un point là-dessus avec le juridique."
+    },
+    {
+      "speaker": "Nadia Cherif",
+      "start": 171.7,
+      "end": 173.3,
+      "text": "Oui, à un moment."
+    },
+    {
+      "speaker": "Stéphane Roche",
+      "start": 174.0,
+      "end": 180.1,
+      "text": "De mon côté, je peux regarder si on peut dissocier le module de signature du prix."
+    },
+    {
+      "speaker": "Nadia Cherif",
+      "start": 181.5,
+      "end": 182.6,
+      "text": "Ce serait utile."
+    },
+    {
+      "speaker": "Nadia Cherif",
+      "start": 183.9,
+      "end": 185.8,
+      "text": "On se revoit quand ?"
+    },
+    {
+      "speaker": "Stéphane Roche",
+      "start": 186.3,
+      "end": 188.6,
+      "text": "Quand vous voulez. En novembre ?"
+    },
+    {
+      "speaker": "Nadia Cherif",
+      "start": 189.6,
+      "end": 191.5,
+      "text": "On vous recontacte. Merci Stéphane."
+    }
+  ]
+}

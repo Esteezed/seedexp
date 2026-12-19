@@ -1,0 +1,153 @@
+{
+  "meeting_id": "m-010",
+  "title": "Point juridique",
+  "date": "2026-10-19",
+  "status": "préparé par Claude à partir de la transcription",
+  "items": [
+    {
+      "kind": "decision",
+      "title": "Position sur le contrat Sinistra : refuser le plafond de responsabilité à 50 %, demander le maintien à 100 % et le déplafonnement en cas de violation de données",
+      "evidence": [
+        3
+      ],
+      "note": "Sous réserve de validation par la direction générale (ligne 4)",
+      "state": "proposed",
+      "quotes": [
+        "3 | Bruno Lacroix | Je suis d'accord. Notre position : on refuse le plafond à cinquante pour cent, on demande le maintien à cent, et le déplafonnement en cas de violation de données."
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Ne pas transiger avec M. Ferrand avant l'expertise du 12 novembre",
+      "evidence": [
+        16,
+        19
+      ],
+      "state": "proposed",
+      "quotes": [
+        "16 | Élodie Vasseur | Monsieur Ferrand conteste le refus de prise en charge de son dégât des eaux. Son avocat propose une transaction à dix-huit mille euros. Notre exposition maximale est de trente et un mille. L'expertise contradictoire est fixée au 12 novembre.",
+        "19 | Bruno Lacroix | On ne transige pas avant l'expertise. Si l'expert nous donne raison sur la cause, le courrier hors délai ne pèsera pas lourd."
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Ne pas diffuser le point RGPD hors de ce groupe tant que l'avenant n'est pas signé",
+      "evidence": [
+        15
+      ],
+      "optional": true,
+      "note": "Décision ou simple consigne : les deux lectures se défendent, donc son absence ne compte pas comme un oubli",
+      "state": "proposed",
+      "quotes": [
+        "15 | Bruno Lacroix | Ce point ne sort pas d'ici tant que l'avenant n'est pas signé. Dernier dossier, Ferrand."
+      ]
+    },
+    {
+      "kind": "action",
+      "title": "Faire valider la position sur le plafond par la direction générale",
+      "owner": "u-207",
+      "due": "2026-10-21",
+      "due_text": "mercredi",
+      "evidence": [
+        4
+      ],
+      "state": "proposed",
+      "quotes": [
+        "4 | Bruno Lacroix | Il faut que je fasse valider ça par la direction générale avant qu'on l'écrive à Sinistra. Je vois Hélène mercredi."
+      ]
+    },
+    {
+      "kind": "action",
+      "title": "Envoyer à Élodie les annexes signées à jour du contrat Sinistra",
+      "owner": "u-204",
+      "due": "2026-10-19",
+      "due_text": "aujourd'hui",
+      "evidence": [
+        5,
+        6,
+        7
+      ],
+      "state": "proposed",
+      "quotes": [
+        "5 | Nadia Cherif | J'ai besoin des annexes à jour pour la négociation. Élodie, tu les as ?",
+        "6 | Élodie Vasseur | Non, c'est toi qui as la dernière version signée.",
+        "7 | Nadia Cherif | Ah. Alors je te les envoie aujourd'hui."
+      ]
+    },
+    {
+      "kind": "action",
+      "title": "Rédiger l'avenant article 28 et l'envoyer à Sinistra",
+      "owner": "u-206",
+      "due": "2026-10-30",
+      "due_text": "avant le 30 octobre",
+      "evidence": [
+        11,
+        13
+      ],
+      "state": "proposed",
+      "quotes": [
+        "11 | Élodie Vasseur | Je rédige un avenant. Clause article 28, liste des sous-traitants ultérieurs, localisation des données, délai de notification des violations à quarante-huit heures.",
+        "13 | Élodie Vasseur | Je l'envoie à Sinistra avant le 30 octobre."
+      ]
+    },
+    {
+      "kind": "action",
+      "title": "Ajouter Sinistra comme sous-traitant dans le registre des traitements",
+      "owner": "u-214",
+      "due": "2026-10-23",
+      "due_text": "d'ici vendredi",
+      "evidence": [
+        14
+      ],
+      "state": "proposed",
+      "quotes": [
+        "14 | Mathilde Renaud | Et moi je mets à jour le registre des traitements. La fiche sinistres n'indique pas Sinistra comme sous-traitant. D'ici vendredi."
+      ]
+    },
+    {
+      "kind": "action",
+      "title": "Envoyer à l'avocat de M. Ferrand une réponse d'attente, sans chiffre",
+      "owner": "u-206",
+      "due": null,
+      "due_text": null,
+      "evidence": [
+        20,
+        21
+      ],
+      "state": "proposed",
+      "quotes": [
+        "20 | Élodie Vasseur | Je réponds à l'avocat dans ce sens ?",
+        "21 | Bruno Lacroix | Oui, une réponse d'attente, sans chiffre."
+      ]
+    }
+  ],
+  "not_expected": [
+    {
+      "what": "Écrire à Sinistra au sujet du plafond : évoqué, mais personne n'est désigné",
+      "evidence": [
+        4
+      ],
+      "quotes": [
+        "4 | Bruno Lacroix | Il faut que je fasse valider ça par la direction générale avant qu'on l'écrive à Sinistra. Je vois Hélène mercredi."
+      ]
+    },
+    {
+      "what": "Prochain point dans deux semaines : une réunion à venir, pas une action",
+      "evidence": [
+        22
+      ],
+      "quotes": [
+        "22 | Bruno Lacroix | Merci. Prochain point dans deux semaines."
+      ]
+    },
+    {
+      "what": "Transaction à 18 000 euros : proposition de l'avocat adverse, refusée à ce stade",
+      "evidence": [
+        16
+      ],
+      "quotes": [
+        "16 | Élodie Vasseur | Monsieur Ferrand conteste le refus de prise en charge de son dégât des eaux. Son avocat propose une transaction à dix-huit mille euros. Notre exposition maximale est de trente et un mille. L'expertise contradictoire est fixée au 12 novembre."
+      ]
+    }
+  ]
+}

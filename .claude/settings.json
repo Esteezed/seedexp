@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/db/acces.sql)",
+      "Edit(/db/empreintes.txt)",
+      "Edit(/eval/attendu/**)",
+      "Read(/.env)",
+      "Bash(npm run empreintes *)"
+    ],
+    "ask": [
+      "Bash(npm run record *)",
+      "Bash(npm run eval *)",
+      "Bash(git push *)"
+    ]
+  }
+}

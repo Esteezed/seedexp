@@ -1,0 +1,173 @@
+{
+  "meeting_id": "m-006",
+  "turns": [
+    {
+      "speaker": "Camille Roussel",
+      "start": 0.0,
+      "end": 9.6,
+      "text": "Bonjour à tous. Sarah nous rejoint de Londres pour le premier point, so we'll start in English for that part. Sarah, can you hear us?"
+    },
+    {
+      "speaker": "Sarah Whitfield",
+      "start": 10.8,
+      "end": 27.0,
+      "text": "Loud and clear. Thanks for having me. I'll keep it short. The Port of Harwich tender came out on Monday. It's a logistics review, twelve weeks, and they want a firm with continental experience. We can't bid alone, and neither can you."
+    },
+    {
+      "speaker": "Karim Haddad",
+      "start": 28.0,
+      "end": 35.3,
+      "text": "On a regardé le cahier des charges hier, c'est dans nos cordes. Sarah, what's the deadline for the bid?"
+    },
+    {
+      "speaker": "Sarah Whitfield",
+      "start": 36.5,
+      "end": 45.0,
+      "text": "November the thirteenth. So we need a joint draft soon. Karim, can you send me your part of the draft by Friday?"
+    },
+    {
+      "speaker": "Karim Haddad",
+      "start": 45.8,
+      "end": 49.2,
+      "text": "Friday the twenty-third, yes. Je t'envoie notre partie vendredi."
+    },
+    {
+      "speaker": "Antoine Perrin",
+      "start": 49.9,
+      "end": 54.9,
+      "text": "On the fee split. We had sixty-forty in mind, sixty for the lead."
+    },
+    {
+      "speaker": "Sarah Whitfield",
+      "start": 55.9,
+      "end": 57.0,
+      "text": "And who leads?"
+    },
+    {
+      "speaker": "Antoine Perrin",
+      "start": 58.4,
+      "end": 62.2,
+      "text": "You do. It's a UK client and a UK contract."
+    },
+    {
+      "speaker": "Sarah Whitfield",
+      "start": 63.1,
+      "end": 67.0,
+      "text": "Then sixty-forty works for us. I'll need it in writing."
+    },
+    {
+      "speaker": "Camille Roussel",
+      "start": 67.6,
+      "end": 70.7,
+      "text": "Antoine, tu lui confirmes ça par écrit ?"
+    },
+    {
+      "speaker": "Antoine Perrin",
+      "start": 71.6,
+      "end": 77.4,
+      "text": "Oui, je lui envoie un mail aujourd'hui. Sarah, you'll have an email from me today."
+    },
+    {
+      "speaker": "Sarah Whitfield",
+      "start": 78.5,
+      "end": 88.5,
+      "text": "One more thing. They'll ask for references. I'll share our three UK port references by the end of the month, and I need two of yours."
+    },
+    {
+      "speaker": "Karim Haddad",
+      "start": 89.1,
+      "end": 97.5,
+      "text": "Albane ne sera pas terminée, on ne peut pas la citer. I'll add two references in the draft, from last year's missions."
+    },
+    {
+      "speaker": "Sarah Whitfield",
+      "start": 98.4,
+      "end": 101.9,
+      "text": "Perfect. That's all from me. Thanks everyone, à bientôt."
+    },
+    {
+      "speaker": "Camille Roussel",
+      "start": 103.1,
+      "end": 110.5,
+      "text": "Merci Sarah. Bon, on repasse en français. Deuxième point, le staffing. Si on gagne Harwich, il nous manque quelqu'un."
+    },
+    {
+      "speaker": "Antoine Perrin",
+      "start": 111.8,
+      "end": 117.6,
+      "text": "Même sans Harwich. Hugo est à cent dix pour cent sur Albane, et Théo aussi."
+    },
+    {
+      "speaker": "Sophie Garnier",
+      "start": 118.8,
+      "end": 123.1,
+      "text": "J'ai trois candidatures spontanées de niveau senior, dont une très bonne."
+    },
+    {
+      "speaker": "Camille Roussel",
+      "start": 124.1,
+      "end": 130.2,
+      "text": "Alors on ouvre un poste de consultant senior. Un seul. Antoine, tu portes le recrutement ?"
+    },
+    {
+      "speaker": "Antoine Perrin",
+      "start": 131.0,
+      "end": 133.7,
+      "text": "Oui. Je publie l'annonce avant le 30."
+    },
+    {
+      "speaker": "Camille Roussel",
+      "start": 135.2,
+      "end": 137.1,
+      "text": "Troisième point, les rémunérations. Sophie."
+    },
+    {
+      "speaker": "Sophie Garnier",
+      "start": 137.7,
+      "end": 155.8,
+      "text": "Une demande individuelle, celle de Théo Marchand. Il est à cinquante-deux mille, il demande cinquante-huit, et il a une offre concurrente à soixante. Ma proposition : cinquante-quatre mille cinq cents, une prime de deux mille à la livraison d'Albane, et un passage senior à revoir en juin."
+    },
+    {
+      "speaker": "Karim Haddad",
+      "start": 156.4,
+      "end": 159.5,
+      "text": "S'il part au milieu d'Albane, on est mal."
+    },
+    {
+      "speaker": "Camille Roussel",
+      "start": 161.0,
+      "end": 170.6,
+      "text": "Cinquante-quatre cinq, c'est presque cinq pour cent, on dépasse l'enveloppe. Mais je préfère ça à un départ. D'accord pour la proposition de Sophie, telle quelle."
+    },
+    {
+      "speaker": "Antoine Perrin",
+      "start": 171.0,
+      "end": 172.0,
+      "text": "D'accord aussi."
+    },
+    {
+      "speaker": "Sophie Garnier",
+      "start": 172.6,
+      "end": 174.9,
+      "text": "Je le lui annonce cette semaine."
+    },
+    {
+      "speaker": "Camille Roussel",
+      "start": 175.6,
+      "end": 187.9,
+      "text": "Dernier point, rapide, Albane. Hugo m'a prévenue hier : le client veut un seul rapport le 30 novembre, donc la facture de novembre glisse en décembre. Rien à décider, c'est pour information."
+    },
+    {
+      "speaker": "Karim Haddad",
+      "start": 189.4,
+      "end": 192.5,
+      "text": "Ça fait un trou de trésorerie d'un mois."
+    },
+    {
+      "speaker": "Camille Roussel",
+      "start": 193.3,
+      "end": 195.6,
+      "text": "On le sait. Merci à tous."
+    }
+  ]
+}

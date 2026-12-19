@@ -1,0 +1,173 @@
+{
+  "meeting_id": "m-005",
+  "turns": [
+    {
+      "speaker": "Sophie Garnier",
+      "start": 0.0,
+      "end": 13.1,
+      "text": "Bonjour Théo, installe-toi. On a quarante minutes. Je te propose qu'on parle d'abord de ta situation, tu m'as dit que tu avais quelque chose à m'annoncer, et ensuite de ta demande sur la rémunération."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 14.2,
+      "end": 29.2,
+      "text": "Oui. Alors, ce n'est pas facile à dire. Tu sais que j'ai mal au dos depuis le printemps. J'ai passé une IRM en septembre : c'est une hernie discale, et elle ne se résorbe pas. Le chirurgien veut m'opérer."
+    },
+    {
+      "speaker": "Sophie Garnier",
+      "start": 30.7,
+      "end": 34.5,
+      "text": "D'accord. Je suis désolée de l'apprendre. C'est prévu quand ?"
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 36.0,
+      "end": 40.7,
+      "text": "Le 12 janvier. Il m'a parlé de six semaines d'arrêt, peut-être huit."
+    },
+    {
+      "speaker": "Sophie Garnier",
+      "start": 41.4,
+      "end": 47.9,
+      "text": "Donc un retour fin février, début mars. Et d'ici là, comment tu te sens au quotidien ?"
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 49.3,
+      "end": 60.8,
+      "text": "Les déplacements sont durs. La voiture surtout. Rouen jeudi prochain, ça ira, mais deux heures de route je le paie le lendemain. Je prends des anti-inflammatoires presque tous les jours."
+    },
+    {
+      "speaker": "Sophie Garnier",
+      "start": 62.2,
+      "end": 64.9,
+      "text": "Est-ce que Hugo est au courant ?"
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 65.6,
+      "end": 70.6,
+      "text": "Non. Personne dans l'équipe. Je préfère que ça reste entre nous pour l'instant."
+    },
+    {
+      "speaker": "Sophie Garnier",
+      "start": 71.5,
+      "end": 84.1,
+      "text": "Ça restera entre nous. C'est toi qui décides à qui tu en parles et quand. En revanche, il faut que la médecine du travail soit informée, c'est ce qui permet d'aménager ton poste."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 84.9,
+      "end": 87.2,
+      "text": "Le chirurgien m'a fait un certificat."
+    },
+    {
+      "speaker": "Sophie Garnier",
+      "start": 88.5,
+      "end": 95.0,
+      "text": "Très bien. Envoie-le directement au médecin du travail, pas à moi, je n'ai pas à le voir."
+    },
+    {
+      "speaker": "Sophie Garnier",
+      "start": 96.2,
+      "end": 106.6,
+      "text": "D'ici janvier, ce que je peux faire tout de suite : trois jours de télétravail par semaine, et on limite les déplacements en voiture. Ça t'aiderait ?"
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 107.4,
+      "end": 108.4,
+      "text": "Oui, beaucoup."
+    },
+    {
+      "speaker": "Sophie Garnier",
+      "start": 109.5,
+      "end": 116.8,
+      "text": "Alors on fait ça à partir de lundi, jusqu'à l'opération. Je le formalise par écrit sans mentionner le motif."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 118.0,
+      "end": 122.3,
+      "text": "Et pour le retour ? On m'a parlé de mi-temps thérapeutique."
+    },
+    {
+      "speaker": "Sophie Garnier",
+      "start": 123.4,
+      "end": 136.8,
+      "text": "C'est possible, ça se décide avec ton médecin et la sécurité sociale. De notre côté on l'acceptera. J'organise une visite de pré-reprise avec le médecin du travail en février, c'est là que ça se cale."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 138.4,
+      "end": 143.0,
+      "text": "Merci. Honnêtement, j'avais peur que ça tombe mal avec ma demande d'augmentation."
+    },
+    {
+      "speaker": "Sophie Garnier",
+      "start": 143.9,
+      "end": 152.0,
+      "text": "Ce sont deux sujets séparés, et je tiens à ce qu'ils le restent. Parlons-en. Tu es à cinquante-deux mille brut annuel."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 153.6,
+      "end": 163.6,
+      "text": "Oui. Et je demande cinquante-huit. J'ai pris la partie transport de la mission Albane quasiment seul, et j'ai eu une approche d'un autre cabinet à soixante."
+    },
+    {
+      "speaker": "Sophie Garnier",
+      "start": 164.3,
+      "end": 174.3,
+      "text": "Je te réponds franchement. L'enveloppe d'augmentation cette année est de quatre pour cent en moyenne. Cinquante-huit, c'est onze et demi. Je ne pourrai pas le défendre."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 175.3,
+      "end": 177.6,
+      "text": "Qu'est-ce que tu peux défendre ?"
+    },
+    {
+      "speaker": "Sophie Garnier",
+      "start": 178.3,
+      "end": 187.6,
+      "text": "Cinquante-quatre mille cinq cents, plus une prime de mission de deux mille à la livraison d'Albane. Et un passage senior à revoir en juin."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 188.0,
+      "end": 193.4,
+      "text": "C'est en dessous de ce que j'espérais. Je vais y réfléchir. Mais oui, porte-le."
+    },
+    {
+      "speaker": "Sophie Garnier",
+      "start": 194.2,
+      "end": 202.6,
+      "text": "La décision appartient au comité de direction, il se réunit le 20. Je transmets ta demande et ma proposition à Camille avant."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 203.4,
+      "end": 207.2,
+      "text": "Et tu ne parles pas de l'opération au comité ?"
+    },
+    {
+      "speaker": "Sophie Garnier",
+      "start": 208.6,
+      "end": 212.0,
+      "text": "Non. Rien de médical ne sort de ce bureau."
+    },
+    {
+      "speaker": "Théo Marchand",
+      "start": 212.5,
+      "end": 213.5,
+      "text": "Merci Sophie."
+    },
+    {
+      "speaker": "Sophie Garnier",
+      "start": 215.0,
+      "end": 218.8,
+      "text": "Prends soin de toi. On se revoit après le comité."
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "meeting_id": "m-003",
+  "title": "Point hebdo – mission Albane (semaine 3)",
+  "date": "2026-10-19",
+  "status": "annoté par Raphaël, corrigé avec Claude",
+  "items": [
+    {
+      "kind": "decision",
+      "title": "Abandonner le découpage en deux lots : un seul livrable, le lundi 30 novembre",
+      "evidence": [
+        2
+      ],
+      "state": "proposed",
+      "note": "Modifie la décision de m-001 (deux lots, mi-novembre et début décembre)",
+      "quotes": [
+        "2 | Hugo Lemaire | Non. Il m'a dit clairement qu'un rapport partiel le mettrait en difficulté en interne. Donc on abandonne le découpage en deux lots. Un seul livrable, le lundi 30 novembre."
+      ]
+    },
+    {
+      "kind": "decision",
+      "title": "Repousser la visite de Tours en novembre, avant le 15",
+      "evidence": [
+        18,
+        19,
+        20
+      ],
+      "state": "proposed",
+      "quotes": [
+        "18 | Hugo Lemaire | Et Tours, vu le nouveau planning, je propose de la repousser en novembre. On n'aura pas le temps avant.",
+        "19 | Théo Marchand | D'accord pour moi, tant que c'est avant le 15.",
+        "20 | Hugo Lemaire | Alors Tours passe en novembre, je trouve une date."
+      ]
+    },
+    {
+      "kind": "action",
+      "title": "Envoyer un planning en un seul lot",
+      "owner": "u-104",
+      "due": "2026-10-21",
+      "due_text": "mercredi",
+      "evidence": [
+        6,
+        7
+      ],
+      "state": "proposed",
+      "quotes": [
+        "6 | Hugo Lemaire | Il faut refaire le planning. Théo, tu peux t'en charger ? C'est toi qui as le calendrier le plus tendu.",
+        "7 | Théo Marchand | Je vous envoie un planning en un seul lot mercredi."
+      ]
+    },
+    {
+      "kind": "action",
+      "title": "Prévenir Camille Roussel que la facturation de novembre est décalée",
+      "owner": "u-102",
+      "due": "2026-10-19",
+      "due_text": "aujourd'hui",
+      "evidence": [
+        8
+      ],
+      "state": "proposed",
+      "quotes": [
+        "8 | Hugo Lemaire | Et moi je préviens Camille aujourd'hui, parce que ça décale la facturation de novembre."
+      ]
+    },
+    {
+      "kind": "action",
+      "title": "Nettoyer et consolider les données de l'ERP",
+      "owner": "u-107",
+      "due": "2026-10-23",
+      "due_text": "pour vendredi",
+      "evidence": [
+        11,
+        12
+      ],
+      "state": "proposed",
+      "quotes": [
+        "11 | Hugo Lemaire | Enfin. Il te faut combien de temps pour avoir quelque chose d'exploitable ?",
+        "12 | Léa Fontaine | Il y a du nettoyage, les codes articles ont changé en cours d'année. Je consolide tout pour vendredi."
+      ]
+    },
+    {
+      "kind": "action",
+      "title": "Trouver une date pour la visite de Tours",
+      "owner": "u-102",
+      "due": null,
+      "due_text": null,
+      "evidence": [
+        20
+      ],
+      "state": "proposed",
+      "note": "La visite doit avoir lieu avant le 15 novembre, mais aucune échéance n'est donnée pour fixer la date",
+      "quotes": [
+        "20 | Hugo Lemaire | Alors Tours passe en novembre, je trouve une date."
+      ]
+    },
+    {
+      "kind": "action",
+      "title": "Visiter l'entrepôt du Mans",
+      "owner": "u-103",
+      "due": "2026-10-27",
+      "due_text": "mardi 27",
+      "evidence": [
+        16,
+        17
+      ],
+      "state": "proposed",
+      "optional": true,
+      "note": "Raphaël y voit une information. Défendable dans les deux sens",
+      "quotes": [
+        "16 | Hugo Lemaire | Les visites. Rouen, c'est jeudi, c'est calé. Le Mans, Inès ?",
+        "17 | Inès Benali | Mardi 27."
+      ]
+    },
+    {
+      "kind": "action",
+      "title": "Terminer le compte rendu de l'atelier",
+      "owner": "u-103",
+      "due": null,
+      "due_text": null,
+      "evidence": [
+        14,
+        15
+      ],
+      "state": "proposed",
+      "optional": true,
+      "note": "Toujours en cours, sans nouvel engagement ni date dans cette réunion",
+      "quotes": [
+        "14 | Hugo Lemaire | Très bien. Et le compte rendu de l'atelier ?",
+        "15 | Inès Benali | Pas fini. J'en suis à la moitié de l'enregistrement."
+      ]
+    }
+  ],
+  "not_expected": [
+    {
+      "what": "Comité de direction du client le 3 décembre : information, va dans le contexte",
+      "evidence": [
+        0
+      ],
+      "quotes": [
+        "0 | Hugo Lemaire | Point hebdo, troisième semaine. J'ai une nouvelle qui change le planning, donc je commence par ça. Bernard Collin m'a appelé vendredi. Son comité de direction se tient le 3 décembre, et il veut y présenter un seul rapport, complet, entrepôts et transport ensemble."
+      ]
+    },
+    {
+      "what": "Théo tient le délai s'il reçoit tous les tarifs : une réserve, ni décision ni action",
+      "evidence": [
+        5
+      ],
+      "quotes": [
+        "5 | Théo Marchand | Si j'ai tous les tarifs cette semaine, oui. Vendredi j'en avais quatre sur six, ils sont intégrés. Les deux derniers arrivent demain."
+      ]
+    },
+    {
+      "what": "Données de l'ERP reçues jeudi : information",
+      "evidence": [
+        10
+      ],
+      "quotes": [
+        "10 | Léa Fontaine | Bonne nouvelle, j'ai tout reçu jeudi. Paul est rentré, il a lancé l'extraction dans la journée. Trois fichiers, à peu près deux millions de lignes."
+      ]
+    },
+    {
+      "what": "Questionnaires, six réponses sur six : information",
+      "evidence": [
+        13
+      ],
+      "quotes": [
+        "13 | Inès Benali | Les questionnaires : six sur six. Tours et Orléans ont répondu mardi après mon appel."
+      ]
+    },
+    {
+      "what": "Visite de Rouen jeudi : déjà calée avant la réunion, un rappel",
+      "evidence": [
+        16
+      ],
+      "quotes": [
+        "16 | Hugo Lemaire | Les visites. Rouen, c'est jeudi, c'est calé. Le Mans, Inès ?"
+      ]
+    }
+  ]
+}
