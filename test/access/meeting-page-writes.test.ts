@@ -1,7 +1,8 @@
 // Droits ouverts à l'étape 6, tous sur des tables de schema.sql (jamais sur celles de acces.sql) :
 // - associer une voix (meeting_speaker) : une personne présente, vers une personne qui a accès à la réunion ;
 // - garder un « Écarté » (set_aside.kept_item_id) : vers une ligne de la même réunion ;
-// - relancer une analyse (job) : une personne présente, si aucune analyse n'est en cours.
+// - relancer une analyse (job) : une personne présente, si aucune analyse n'est en cours ;
+// - signatures des corrections, posées par la base.
 // Une personne à qui la réunion est partagée lit seulement ; une autre organisation ne voit rien.
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
@@ -145,6 +146,32 @@ describe('relancer une analyse', () => {
     const update = await sqlErrorCode(() => asRole(db.login, 'app_api', participant, (tx) => tx`
       UPDATE job SET status = 'done' WHERE meeting_id = ${MEETING}`));
     expect(update).toBe('42501');
+  });
+});
+
+describe('une seule analyse active par réunion, tenue par la base', () => {
+  test('même la porte d’entrée ne peut pas en ajouter une seconde', async () => {
+    await db.superuser`UPDATE job SET status = 'failed', locked_at = NULL WHERE meeting_id = ${MEETING}`;
+    const code = await sqlErrorCode(() => asRole(db.login, 'app_ingest', null, async (tx) => {
+      const add = () => tx`INSERT INTO job (org_id, meeting_id) VALUES ('org-tilleul', ${MEETING})`;
+      expect((await add()).count).toBe(1);
+      await add();
+    }));
+    expect(code).toBe('23505');
+  });
+});
+
+describe('les fonctions des règles ne renseignent pas sur une réunion qu’on ne lit pas', () => {
+  // m-010 vient d'arriver : son analyse attend, et u-207 en est le propriétaire
+  const ask = (userId: string) => asRole(db.login, 'app_api', userId, (tx) => tx<{ access: boolean; active: boolean }[]>`
+    SELECT authz.user_has_access('m-010', 'u-207') AS access, authz.analysis_active('m-010') AS active`);
+
+  test('une personne de la réunion obtient la réponse', async () => {
+    expect((await ask('u-206'))[0]).toEqual({ access: true, active: true });
+  });
+
+  test('une autre personne obtient « non », comme pour une réunion qui n’existe pas', async () => {
+    for (const userId of ['u-103', 'u-212']) expect((await ask(userId))[0], userId).toEqual({ access: false, active: false });
   });
 });
 

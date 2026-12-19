@@ -162,9 +162,10 @@ GRANT INSERT ON meeting_speaker TO app_ingest;
 -- Une personne présente associe une voix (étape 6), et seulement à une personne qui a déjà accès
 -- à la réunion, partage compris (m-012 : la voix 2 peut être Julien Carpentier, à qui l'appel
 -- est partagé). Un nom de locuteur n'ouvre jamais un accès, il dit seulement qui parle.
+-- Comme les autres fonctions de règle, elle ne renseigne que sur une réunion que l'on lit déjà.
 CREATE FUNCTION authz.user_has_access(m text, u text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = public AS $$
-  SELECT EXISTS (SELECT 1 FROM meeting_access WHERE meeting_id = m AND user_id = u)
+  SELECT authz.can_read_meeting(m) AND EXISTS (SELECT 1 FROM meeting_access WHERE meeting_id = m AND user_id = u)
 $$;
 CREATE POLICY w ON meeting_speaker FOR UPDATE USING (authz.can_write_meeting(meeting_id))
   WITH CHECK (authz.can_write_meeting(meeting_id) AND (user_id IS NULL OR authz.user_has_access(meeting_id, user_id)));
@@ -199,6 +200,9 @@ CREATE TABLE job (
   CHECK ((status = 'running') = (locked_at IS NOT NULL))
 );
 CREATE INDEX job_active ON job (org_id, id) WHERE status IN ('pending', 'running');
+-- Pour une réunion, une seule analyse demandée ou en cours : deux « Réessayer » simultanés
+-- n'en créent qu'une
+CREATE UNIQUE INDEX job_one_active_per_meeting ON job (meeting_id) WHERE status IN ('pending', 'running');
 -- Dans une organisation, une seule analyse à la fois, dans l'ordre d'arrivée
 CREATE UNIQUE INDEX job_one_running ON job (org_id) WHERE status = 'running';
 ALTER TABLE job ENABLE ROW LEVEL SECURITY;
@@ -208,7 +212,7 @@ GRANT SELECT ON job TO app_api;
 -- Seulement la réunion et son organisation : l'état et les compteurs sont ceux de la base.
 CREATE FUNCTION authz.analysis_active(m text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = public AS $$
-  SELECT EXISTS (SELECT 1 FROM job WHERE meeting_id = m AND status IN ('pending', 'running'))
+  SELECT authz.can_read_meeting(m) AND EXISTS (SELECT 1 FROM job WHERE meeting_id = m AND status IN ('pending', 'running'))
 $$;
 CREATE POLICY c ON job FOR INSERT
   WITH CHECK (authz.can_write_meeting(meeting_id) AND NOT authz.analysis_active(meeting_id));
