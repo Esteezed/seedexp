@@ -186,9 +186,28 @@ export function validateExtraction(
   const evidenceOf = (list: number[]) =>
     [...new Set(list.filter((n) => Number.isInteger(n) && turnIdx.has(n)))].sort((a, b) => a - b).slice(0, LIMITS.evidence);
 
+  /**
+   * Personnes de la liste que désigne un texte du modèle. Il doit donner un numéro P ; s'il écrit
+   * un nom en clair, on retrouve la personne plutôt que de garder un nom (règle 9) :
+   * un nom complet vaut le numéro (sure), un nom partiel pose seulement la question.
+   */
+  function peopleNamed(value: string): { people: ContextPerson[]; sure: boolean } {
+    const key = normalizeText(value.replace(/\([^)]*\)/g, ' '));
+    if (!key) return { people: [], sure: false };
+    const byNumber = byRef.get(key.toUpperCase());
+    if (byNumber) return { people: [byNumber], sure: true };
+    const full = context.people.filter((p) => nameKey(p) === key);
+    if (full.length > 0) return { people: full, sure: true };
+    const words = key.split(' ');
+    return { people: context.people.filter((p) => words.every((w) => nameKey(p).split(' ').includes(w))), sure: false };
+  }
+
   function resolveOwner(item: ItemOut) {
-    const refs = [...new Set(item.owner_candidates.map((r) => r.trim().toUpperCase()))];
-    let people = refs.map((r) => byRef.get(r)).filter((p): p is ContextPerson => p !== undefined);
+    // Le libellé ne sert que si aucune personne de la liste n'est désignée par owner_candidates
+    let named = item.owner_candidates.map(peopleNamed);
+    if (!named.some((n) => n.people.length > 0) && item.owner_label) named = [peopleNamed(item.owner_label)];
+    const unsure = named.some((n) => n.people.length > 0 && !n.sure);
+    let people = [...new Set(named.flatMap((n) => n.people))];
     // Même nom pour deux personnes : on ne choisit jamais, on demande
     const homonyms = context.people.filter((p) => people.some((c) => c !== p && nameKey(c) === nameKey(p)));
     people = [...new Set([...people, ...homonyms])];
@@ -201,8 +220,8 @@ export function validateExtraction(
     }
     if (people.length === 1) {
       const only = people[0]!;
-      if (only.userId === null) return { ownerId: null, ownerCandidates: [], ownerLabel: externalLabel(only), doubt: false };
-      return item.state === 'to_clarify'
+      if (only.userId === null) return { ownerId: null, ownerCandidates: [], ownerLabel: externalLabel(only), doubt: unsure };
+      return item.state === 'to_clarify' || unsure
         ? { ownerId: null, ownerCandidates: [only.userId], ownerLabel: null, doubt: true }
         : { ownerId: only.userId, ownerCandidates: [], ownerLabel: null, doubt: false };
     }

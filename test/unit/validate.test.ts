@@ -96,9 +96,56 @@ describe('personnes (règle 9)', () => {
   });
 
   test('référence inconnue : personne n’est désigné, le texte du modèle reste un libellé', () => {
-    expect(firstItem(oneTopic([item({ owner_candidates: ['P9', 'Alix'], owner_label: 'le prestataire' })]))).toMatchObject({
-      ownerId: null, ownerCandidates: [], ownerLabel: 'le prestataire',
+    expect(firstItem(oneTopic([item({ owner_candidates: ['P9'], owner_label: 'le prestataire' })]))).toMatchObject({
+      ownerId: null, ownerCandidates: [], ownerLabel: 'le prestataire', state: 'proposed',
     });
+  });
+
+  test('le nom complet d’une personne de la liste, écrit en clair, devient son identifiant', () => {
+    for (const named of [
+      { owner_candidates: [], owner_label: 'Noé Lambrecht' },
+      { owner_candidates: [], owner_label: '  noe   LAMBRECHT ' },
+      { owner_candidates: ['Noé Lambrecht'], owner_label: null },
+      { owner_candidates: [], owner_label: 'Noé Lambrecht (analyste)' },
+    ]) {
+      expect(firstItem(oneTopic([item(named)])), JSON.stringify(named)).toMatchObject({
+        ownerId: 'u-2', ownerCandidates: [], ownerLabel: null, state: 'proposed',
+      });
+    }
+  });
+
+  test('un numéro écrit dans le libellé vaut ce numéro', () => {
+    expect(firstItem(oneTopic([item({ owner_candidates: [], owner_label: 'P2' })]))).toMatchObject({
+      ownerId: 'u-2', ownerLabel: null, state: 'proposed',
+    });
+  });
+
+  test('un nom partiel ne suffit pas : « à clarifier », la personne proposée', () => {
+    for (const named of [{ owner_candidates: [], owner_label: 'Noé' }, { owner_candidates: ['Lambrecht'], owner_label: null }]) {
+      expect(firstItem(oneTopic([item(named)])), JSON.stringify(named)).toMatchObject({
+        ownerId: null, ownerCandidates: ['u-2'], ownerLabel: null, state: 'to_clarify',
+      });
+    }
+  });
+
+  test('un nom porté par deux personnes : « à clarifier » entre les deux', () => {
+    const result = firstItem(oneTopic([item({ owner_candidates: [], owner_label: 'Sam Oudin' })]));
+    expect(result).toMatchObject({ ownerId: null, ownerLabel: null, state: 'to_clarify' });
+    expect([...result!.ownerCandidates].sort()).toEqual(['u-3', 'u-4']);
+  });
+
+  test('un externe de la liste nommé en clair garde le libellé de la liste', () => {
+    expect(firstItem(oneTopic([item({ owner_candidates: [], owner_label: 'lou garnier' })]))).toMatchObject({
+      ownerId: null, ownerCandidates: [], ownerLabel: 'Lou Garnier (Société Exemple)', state: 'proposed',
+    });
+  });
+
+  test('une personne hors de la liste garde son libellé, sans « à clarifier »', () => {
+    for (const label of ['Camille Martin', 'l’équipe', 'Alix et Noé']) {
+      expect(firstItem(oneTopic([item({ owner_candidates: [], owner_label: label })])), label).toMatchObject({
+        ownerId: null, ownerCandidates: [], ownerLabel: label, state: 'proposed',
+      });
+    }
   });
 
   test('un externe n’a pas de compte : son nom de la liste, avec sa société', () => {
