@@ -1,10 +1,9 @@
 import { Component, computed, inject, output, signal } from '@angular/core';
 import { attempts } from '../shared/format';
+import { AnalysisSteps } from '../ui/analysis-steps';
 import { Button } from '../ui/button';
 import { StateCard } from '../ui/state-card';
 import { MeetingStore } from './meeting-store';
-
-type Step = { label: string; state: 'done' | 'current' | 'todo' };
 
 /**
  * L'analyse en attente, en cours ou en échec, sur fond sombre (maquette des états).
@@ -13,7 +12,7 @@ type Step = { label: string; state: 'done' | 'current' | 'todo' };
  */
 @Component({
   selector: 'app-analysis-state',
-  imports: [StateCard, Button],
+  imports: [AnalysisSteps, StateCard, Button],
   template: `
     @if (store.job(); as job) {
       @if (job.status === 'failed') {
@@ -46,22 +45,7 @@ type Step = { label: string; state: 'done' | 'current' | 'todo' };
           @if (job.status === 'pending') {
             <p class="soft" aria-live="polite">En attente : une autre réunion passe avant.</p>
           } @else {
-            <ol class="steps" aria-live="polite">
-              @for (step of steps(); track step.label) {
-                <li [class]="step.state">
-                  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-                    <circle cx="8" cy="8" r="6" stroke-width="2" [attr.stroke]="step.state === 'todo' ? '#8083a0' : '#9cffff'"
-                      [attr.fill]="step.state === 'done' ? '#9cffff' : 'none'" />
-                  </svg>
-                  {{ step.label }}
-                  @if (step.state === 'current') {
-                    <span class="visually-hidden">, étape en cours</span>
-                  } @else if (step.state === 'done') {
-                    <span class="visually-hidden">, terminée</span>
-                  }
-                </li>
-              }
-            </ol>
+            <app-analysis-steps [stage]="job.stage" />
           }
           <ng-container cardFooter>
             <button appButton="secondary" type="button" (click)="readTranscript()">Lire la transcription</button>
@@ -92,23 +76,6 @@ type Step = { label: string; state: 'done' | 'current' | 'todo' };
     .strong + .soft {
       margin-top: 6px;
     }
-    .steps {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 16px;
-      font-size: 14px;
-    }
-    .steps li {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-    .steps .todo {
-      color: #a1a3b2;
-    }
   `,
 })
 export class AnalysisState {
@@ -120,15 +87,6 @@ export class AnalysisState {
   protected readonly retried = signal('');
 
   protected readonly tries = computed(() => attempts(Math.max(1, this.store.job()?.attempts ?? 1)));
-
-  protected readonly steps = computed((): Step[] => {
-    const stage = this.store.job()?.stage;
-    const current = stage === 'validation' ? 2 : 1;
-    return ['Reçue', 'Analyse', 'Vérification', 'Prête'].map((label, i) => ({
-      label,
-      state: i < current ? 'done' : i === current ? 'current' : 'todo',
-    }));
-  });
 
   protected async retry(): Promise<void> {
     this.busy.set(true);

@@ -1,9 +1,9 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { dayMonth, ofName, shortDay, whenChanged } from '../shared/format';
 import { Button } from '../ui/button';
 import { Choice } from '../ui/choice';
 import type { MessageTone } from '../ui/state-card';
+import { ItemMark } from '../ui/item-mark';
 import { ItemForm } from './item-form';
 import type { Correction, Item } from './meeting-api';
 import { MeetingStore } from './meeting-store';
@@ -21,28 +21,12 @@ const WEB_LINK = /^https?:\/\/\S+$/i;
  */
 @Component({
   selector: 'app-report-row',
-  imports: [NgTemplateOutlet, Button, Choice, ItemForm, OwnerQuestion],
+  imports: [Button, Choice, ItemForm, ItemMark, OwnerQuestion],
   template: `
     <div class="row" [id]="'item-' + item().id" [class.open]="open()">
       <div class="head">
-        @if (item().kind === 'decision') {
-          <span class="mark" role="img" aria-label="Décision">
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l7 7-7 7-7-7z" fill="#0655ff" /></svg>
-          </span>
-        } @else if (store.canEdit()) {
-          <button type="button" class="mark tick" [attr.aria-pressed]="done()" [attr.aria-label]="doneLabel()" (click)="toggleDone()">
-            <ng-container *ngTemplateOutlet="circle" />
-          </button>
-        } @else {
-          <span class="mark" role="img" [attr.aria-label]="doneLabel()"><ng-container *ngTemplateOutlet="circle" /></span>
-        }
-        <ng-template #circle>
-          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-            <circle cx="10" cy="10" r="8" [attr.fill]="done() ? '#101216' : '#ffffff'" stroke="#101216" stroke-width="1.6" />
-            <path d="M6 10.3l2.7 2.7L14 7.6" fill="none" [attr.stroke]="done() ? '#ffffff' : 'transparent'" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </ng-template>
+        <app-item-mark [kind]="item().kind" [done]="done()" [label]="doneLabel()" [pressable]="store.canEdit()"
+          (toggled)="toggleDone()" />
         <button type="button" class="line" [attr.aria-expanded]="open()" (click)="store.selectItem(item().id)">
           <span class="title" [class.decision]="item().kind === 'decision'" [class.done]="done()">{{ item().title }}</span>
           <span class="meta">{{ meta() }}</span>
@@ -117,27 +101,6 @@ const WEB_LINK = /^https?:\/\/\S+$/i;
       display: flex;
       gap: 14px;
       align-items: flex-start;
-    }
-    .mark {
-      flex: 0 0 24px;
-      height: 48px;
-      padding: 0;
-      border: 0;
-      border-radius: 8px;
-      background: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .tick {
-      flex-basis: 44px;
-      margin: 0 -10px;
-    }
-    .tick:hover path {
-      stroke: #b9bcc8;
-    }
-    .tick[aria-pressed='true']:hover path {
-      stroke: #ffffff;
     }
     .line {
       flex: 1 1 0%;
