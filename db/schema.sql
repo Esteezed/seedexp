@@ -27,6 +27,58 @@ ALTER TABLE meeting
   ADD COLUMN ingest_hash text NOT NULL,
   ADD COLUMN received_at timestamptz NOT NULL DEFAULT now();
 
+-- Sujet. Un sujet sans élément est une ligne de « Aussi abordé » : son contexte est le fait utile.
+-- Origine par défaut « manual » : une ligne non marquée est protégée de toute nouvelle
+-- extraction (règle 8). Le worker écrit lui-même « ai » sur ce qu'il produit.
+ALTER TABLE topic
+  ADD COLUMN position int NOT NULL DEFAULT 0,
+  ADD COLUMN origin text NOT NULL DEFAULT 'manual' CHECK (origin IN ('ai', 'manual')),
+  -- Lignes de la transcription citées par le contexte. Le texte est relu dans turn, jamais stocké.
+  ADD COLUMN evidence int[] NOT NULL DEFAULT '{}';
+
+-- Élément : une action ou une décision. Les personnes sont des identifiants de la même
+-- organisation (clés composites), jamais des noms (règle 9).
+ALTER TABLE item
+  -- La valeur par défaut ne sert qu'aux insertions qui ne la précisent pas ; l'API et le worker la donnent toujours
+  ADD COLUMN kind text NOT NULL DEFAULT 'action' CHECK (kind IN ('action', 'decision')),
+  -- Rejeter est un changement d'état, jamais un DELETE
+  ADD COLUMN state text NOT NULL DEFAULT 'proposed' CHECK (state IN ('proposed', 'to_clarify', 'rejected')),
+  ADD COLUMN position int NOT NULL DEFAULT 0,
+  ADD COLUMN owner_id text,
+  -- « À clarifier » : les personnes possibles, à départager par un humain
+  ADD COLUMN owner_candidates text[] NOT NULL DEFAULT '{}',
+  -- Responsable qui n'a pas de compte (externe, ou nom non reconnu)
+  ADD COLUMN owner_label text,
+  ADD COLUMN due_text text,     -- les mots prononcés
+  ADD COLUMN due_date date,
+  -- « Fait » : coché à la main, jamais par le modèle (règle 5)
+  ADD COLUMN done_at timestamptz,
+  ADD COLUMN done_by text,
+  ADD COLUMN origin text NOT NULL DEFAULT 'manual' CHECK (origin IN ('ai', 'manual')),
+  ADD COLUMN created_by text,   -- la personne qui a ajouté la ligne à la main
+  ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(),
+  ADD CONSTRAINT item_owner_fk FOREIGN KEY (org_id, owner_id) REFERENCES app_user (org_id, id),
+  ADD CONSTRAINT item_done_by_fk FOREIGN KEY (org_id, done_by) REFERENCES app_user (org_id, id),
+  ADD CONSTRAINT item_created_by_fk FOREIGN KEY (org_id, created_by) REFERENCES app_user (org_id, id),
+  ADD CONSTRAINT item_done_check CHECK ((done_at IS NULL) = (done_by IS NULL)),
+  ADD CONSTRAINT item_done_action CHECK (done_at IS NULL OR kind = 'action');
+
+-- Partage d'une ligne : qui l'a partagée et quand, pour l'onglet « Partagé avec moi ».
+ALTER TABLE item_share
+  ADD COLUMN shared_by text NOT NULL,
+  ADD COLUMN shared_at timestamptz NOT NULL DEFAULT now(),
+  ADD CONSTRAINT item_share_by_fk FOREIGN KEY (org_id, shared_by) REFERENCES app_user (org_id, id);
+
+-- L'auteur d'un partage est la personne connectée, quoi que dise la requête.
+-- Sans identité (préparation de la base), la valeur fournie est gardée.
+CREATE FUNCTION authz.stamp_share() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  NEW.shared_by := coalesce(authz.uid(), NEW.shared_by);
+  NEW.shared_at := now();
+  RETURN NEW;
+END $$;
+CREATE TRIGGER stamp BEFORE INSERT ON item_share FOR EACH ROW EXECUTE FUNCTION authz.stamp_share();
+
 -- ---------------------------------------------------------------------------
 -- Voix : un nom de locuteur de la transcription, rattaché ou non à une personne.
 -- Rattachée à l'arrivée seulement si le nom correspond exactement à une seule personne

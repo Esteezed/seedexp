@@ -33,8 +33,8 @@ export async function createReportFixture(superuser: Sql): Promise<ReportFixture
   const sharedWithQuote = await item('Élément partagé avec citation');
   const notShared = await item('Élément non partagé');
   await superuser`
-    INSERT INTO item_share (org_id, item_id, user_id, include_quote) VALUES
-      ('org-tilleul', ${sharedWithoutQuote}, 'u-105', false),
-      ('org-tilleul', ${sharedWithQuote}, 'u-106', true)`;
+    INSERT INTO item_share (org_id, item_id, user_id, include_quote, shared_by) VALUES
+      ('org-tilleul', ${sharedWithoutQuote}, 'u-105', false, 'u-102'),
+      ('org-tilleul', ${sharedWithQuote}, 'u-106', true, 'u-102')`;
   return { meetingId: 'm-001', topicId: topic!.id, sharedWithoutQuote, sharedWithQuote, notShared };
 }
