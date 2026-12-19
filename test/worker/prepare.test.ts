@@ -6,7 +6,9 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { Db } from '../../api/db.ts';
 import { loadDataDirectory } from '../../api/ingest/load-data.ts';
 import { loadContextFromDb, loadContextsFromData, voiceLetter, type MeetingContext } from '../../worker/context.ts';
-import { GLOSSARY_FULL_LIMIT, meetingLocalDate, oneLine, prepare, type ModelSettings } from '../../worker/prepare.ts';
+import {
+  CALENDAR_DAYS, GLOSSARY_FULL_LIMIT, meetingLocalDate, oneLine, prepare, type ModelSettings,
+} from '../../worker/prepare.ts';
 import { PROMPT_VERSION } from '../../worker/prompt.ts';
 import { createTestDatabase, type TestDb } from '../setup/database.ts';
 
@@ -80,6 +82,21 @@ describe('message envoyé au modèle', () => {
     expect(meetingLocalDate(c)).toBe('2026-10-05');
     expect(user).toContain('Date : lundi 5 octobre 2026 (2026-10-05), 09:30, heure de Paris');
     expect(user).toContain("Secteur de l'organisation : Conseil");
+  });
+
+  test('calendrier : le jour de la réunion et les six semaines suivantes, chaque jour avec sa date', async () => {
+    const c = await contextOf('m-001');
+    const { user } = prepare(c, SETTINGS);
+    const block = user.slice(user.indexOf('<calendrier>'), user.indexOf('</calendrier>')).split('\n').slice(1, -1);
+    expect(block[0]).toBe('jour | date');
+    const days = block.slice(1);
+    expect(days).toHaveLength(1 + CALENDAR_DAYS);
+    expect(days[0]).toBe('lundi 5 octobre 2026 | 2026-10-05 (jour de la réunion)');
+    expect(days).toContain('vendredi 9 octobre 2026 | 2026-10-09');
+    // Passage au mois suivant et à l'heure d'hiver sans décalage d'un jour
+    expect(days).toContain('dimanche 25 octobre 2026 | 2026-10-25');
+    expect(days).toContain('lundi 2 novembre 2026 | 2026-11-02');
+    expect(days.at(-1)).toBe('lundi 16 novembre 2026 | 2026-11-16');
   });
 
   test('une donnée ne peut ni fermer une balise, ni ajouter une ligne', async () => {

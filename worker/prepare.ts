@@ -79,6 +79,23 @@ function meetingDateLine(context: MeetingContext): string {
   return `${day} (${meetingLocalDate(context)}), ${time}, heure de Paris`;
 }
 
+/** Jours donnés au modèle après celui de la réunion : il y lit la date d'un jour prononcé au lieu de la calculer. */
+export const CALENDAR_DAYS = 42;
+
+/** Le jour de la réunion puis les CALENDAR_DAYS suivants : « mardi 6 octobre 2026 | 2026-10-06 ». */
+function calendarLines(context: MeetingContext): string[] {
+  const [year, month, day] = meetingLocalDate(context).split('-').map(Number) as [number, number, number];
+  const label = new Intl.DateTimeFormat('fr-FR', {
+    timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  });
+  return Array.from({ length: CALENDAR_DAYS + 1 }, (_, i) => {
+    // Calcul en UTC sur la date locale : ni changement d'heure, ni fuseau ne décalent le jour
+    const date = new Date(Date.UTC(year, month - 1, day + i));
+    const iso = date.toISOString().slice(0, 10);
+    return `${label.format(date)} | ${iso}${i === 0 ? ' (jour de la réunion)' : ''}`;
+  });
+}
+
 function presenceText(person: ContextPerson): string {
   switch (person.presence) {
     case 'owner':
@@ -115,6 +132,11 @@ export function buildUserMessage(context: MeetingContext, glossary: GlossaryEntr
     `Durée prévue : ${context.durationMinutes} minutes`,
     `Secteur de l'organisation : ${oneLine(context.sector)}`,
     '</reunion>',
+    '',
+    '<calendrier>',
+    'jour | date',
+    ...calendarLines(context),
+    '</calendrier>',
     '',
     '<personnes>',
     'référence | nom | fonction | rôle dans la réunion',
