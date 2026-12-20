@@ -1,12 +1,12 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Session } from '../session/session';
-import { ackLabel, dayMonth, ofName, shortDay, whenChanged } from '../shared/format';
+import { ackLabel, dayMonth, nameList, ofName, shortDay, whenChanged } from '../shared/format';
 import { Button } from '../ui/button';
 import { Choice } from '../ui/choice';
 import type { MessageTone } from '../ui/state-card';
 import { ItemMark } from '../ui/item-mark';
 import { ItemForm } from './item-form';
-import type { Correction, Item } from './meeting-api';
+import type { Correction, Item, LineShare } from './meeting-api';
 import { MeetingStore } from './meeting-store';
 import { OwnerQuestion } from './owner-question';
 
@@ -35,6 +35,9 @@ const WEB_LINK = /^https?:\/\/\S+$/i;
       </div>
 
       @if (signature(); as text) {
+        <p class="aside-line">{{ text }}</p>
+      }
+      @if (sharedWith(); as text) {
         <p class="aside-line">{{ text }}</p>
       }
       @if (item().note?.missing_ref; as ref) {
@@ -75,7 +78,13 @@ const WEB_LINK = /^https?:\/\/\S+$/i;
         } @else if (store.canEdit()) {
           <div class="commands">
             <button appButton="discreet" type="button" (click)="editing.set(true)">Corriger</button>
+            <button appButton="discreet" type="button" (click)="store.startSharing(item().id)">Partager</button>
             <button appButton="discreet" type="button" class="quiet" (click)="reject()">Retirer</button>
+            @for (share of item().shares; track share.user.id) {
+              <button appButton="discreet" type="button" class="quiet" (click)="unshare(share)">
+                Ne plus partager avec {{ share.user.name ?? 'cette personne' }}
+              </button>
+            }
           </div>
         }
       }
@@ -255,6 +264,30 @@ export class ReportRow {
     if (item.corrected) parts.push(`Corrigé par ${item.corrected.by?.name ?? 'une personne'}, le ${dayMonth(item.corrected.at)}`);
     return parts.length === 0 ? null : `${parts.join('. ')}.`;
   });
+
+  /** « Partagée avec Hugo Lemaire, avec le contexte et la citation. » Visible des personnes présentes. */
+  protected readonly sharedWith = computed(() => {
+    const shares = this.item().shares;
+    if (shares.length === 0) return null;
+    const names = nameList(shares.map((s) => s.user.name ?? 'une personne'));
+    const quoted = shares.every((s) => s.include_quote) ? ', avec le contexte et la citation' : '';
+    return `Partagée avec ${names}${quoted}.`;
+  });
+
+  /** Retirer un partage : effet immédiat. « Annuler » le remet tel qu'il était. */
+  protected async unshare(share: LineShare): Promise<void> {
+    const item = this.item();
+    const name = share.user.name ?? 'Cette personne';
+    try {
+      await this.store.unshareLine(item, share.user.id);
+      this.store.showToast({
+        text: `${name} ne voit plus cette ligne.`,
+        undo: () => this.store.shareLine(item, share.user.id, share.include_quote),
+      });
+    } catch {
+      this.store.showToast({ text: 'Le retrait n’a pas abouti. Réessayez.' });
+    }
+  }
 
   protected isLink(text: string): boolean {
     return WEB_LINK.test(text);

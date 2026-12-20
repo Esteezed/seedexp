@@ -207,7 +207,16 @@ describe('compte rendu', () => {
   test('la personne à qui toute la réunion est partagée lit le même compte rendu', async () => {
     const owner = await get('u-102', '/api/meetings/m-001/report');
     const shared = await get('u-101', '/api/meetings/m-001/report');
-    expect(shared.json).toEqual(owner.json);
+    // Le même contenu. Seuls les partages de lignes diffèrent : la règle de item_share ne les
+    // montre qu'aux personnes présentes, une personne qui lit seulement n'en voit aucun.
+    type Report = { topics: { items: { shares: unknown[] }[] }[] };
+    const withoutShares = (report: Report) => ({
+      ...report,
+      topics: report.topics.map((t) => ({ ...t, items: t.items.map((item) => ({ ...item, shares: null })) })),
+    });
+    expect(withoutShares(shared.json)).toEqual(withoutShares(owner.json));
+    expect(owner.json.topics.flatMap((t: Report['topics'][number]) => t.items).some((i: { shares: unknown[] }) => i.shares.length > 0)).toBe(true);
+    expect(shared.json.topics.flatMap((t: Report['topics'][number]) => t.items).every((i: { shares: unknown[] }) => i.shares.length === 0)).toBe(true);
   });
 
   test('la liste résume chaque réunion : sujets avec au moins une ligne, décisions et actions', async () => {

@@ -72,7 +72,14 @@ export type Item = {
   corrected: Signed | null;
   evidence: { turn_idx: number | null; quote: string; speaker: string | null; start: number | null }[];
   note: { missing_ref: string | null; note: string | null } | null;
+  /** Avec qui la ligne est partagée. Seules les personnes présentes le voient. */
+  shares: LineShare[];
 };
+
+export type LineShare = { user: Person; include_quote: boolean; by: Person | null; at: string };
+
+/** Un collègue de la même organisation, à qui partager : sa fonction et son e-mail aident à choisir. */
+export type Colleague = { id: string; name: string; title: string; email: string };
 
 export type Topic = {
   id: number;
@@ -175,6 +182,31 @@ export class MeetingApi {
 
   retry(meetingId: string) {
     return firstValueFrom(this.#http.post<{ status: 'pending' }>(`/api/meetings/${encodeURIComponent(meetingId)}/retry`, {}));
+  }
+
+  /** Une ligne par son lien : avec sa réunion seulement si la personne peut la lire. 404 sinon. */
+  item(id: number) {
+    return firstValueFrom(this.#http.get<{ id: number; meeting: { id: string } | null }>(`/api/items/${id}`));
+  }
+
+  colleagues() {
+    return firstValueFrom(this.#http.get<{ colleagues: Colleague[] }>('/api/colleagues'));
+  }
+
+  shareLines(meetingId: string, body: { item_ids: number[]; user_ids: string[]; include_quote: boolean }) {
+    return firstValueFrom(this.#http.post<{ shared: number }>(`/api/meetings/${encodeURIComponent(meetingId)}/shares`, body));
+  }
+
+  unshareLine(itemId: number, userId: string) {
+    return firstValueFrom(this.#http.delete<void>(`/api/items/${itemId}/shares/${encodeURIComponent(userId)}`));
+  }
+
+  shareMeeting(meetingId: string, userIds: string[]) {
+    return firstValueFrom(this.#http.post<{ shared: number }>(`/api/meetings/${encodeURIComponent(meetingId)}/access`, { user_ids: userIds }));
+  }
+
+  unshareMeeting(meetingId: string, userId: string) {
+    return firstValueFrom(this.#http.delete<void>(`/api/meetings/${encodeURIComponent(meetingId)}/access/${encodeURIComponent(userId)}`));
   }
 
   async #write(request: Observable<Item>): Promise<Item> {

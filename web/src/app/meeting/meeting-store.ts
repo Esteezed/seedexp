@@ -131,6 +131,7 @@ export class MeetingStore {
     this.id.set(id);
     this.state.set('loading');
     this.focus.set(null);
+    this.stopSharing();
     try {
       const [meeting, transcript, report] = await Promise.all([
         this.#api.meeting(id), this.#api.transcript(id), this.#api.report(id),
@@ -270,6 +271,79 @@ export class MeetingStore {
     } catch (error) {
       return { error: errorCode(error) ?? 'erreur' };
     }
+  }
+
+  // --- Partage ------------------------------------------------------------------------
+
+  /** La page est en mode partage : une case par ligne, le panneau à la place de la transcription. */
+  readonly sharing = signal(false);
+  readonly picked = signal<ReadonlySet<number>>(new Set());
+  /** Les lignes cochées, dans l'ordre du compte rendu. */
+  readonly pickedItems = computed(() => this.synthesis().flatMap((t) => t.items).filter((i) => this.picked().has(i.id)));
+
+  startSharing(itemId?: number): void {
+    this.focus.set(null);
+    this.picked.set(new Set(itemId === undefined ? [] : [itemId]));
+    this.sharing.set(true);
+  }
+
+  stopSharing(): void {
+    this.sharing.set(false);
+    this.picked.set(new Set());
+  }
+
+  togglePick(id: number): void {
+    this.picked.update((picked) => {
+      const next = new Set(picked);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
+
+  /** La case d'un sujet coche ou décoche toutes ses lignes. */
+  pickTopic(topic: Topic, on: boolean): void {
+    this.picked.update((picked) => {
+      const next = new Set(picked);
+      for (const item of topic.items) {
+        if (on) next.add(item.id);
+        else next.delete(item.id);
+      }
+      return next;
+    });
+  }
+
+  /** Partage les lignes cochées, puis relit le compte rendu : chaque ligne dit avec qui. */
+  async shareLines(userIds: string[], includeQuote: boolean): Promise<void> {
+    const id = this.id();
+    if (id === null) return;
+    await this.#api.shareLines(id, { item_ids: [...this.picked()], user_ids: userIds, include_quote: includeQuote });
+    await this.reloadReport();
+  }
+
+  async shareLine(item: Item, userId: string, includeQuote: boolean): Promise<void> {
+    const id = this.id();
+    if (id === null) return;
+    await this.#api.shareLines(id, { item_ids: [item.id], user_ids: [userId], include_quote: includeQuote });
+    await this.reloadReport();
+  }
+
+  async unshareLine(item: Item, userId: string): Promise<void> {
+    await this.#api.unshareLine(item.id, userId);
+    await this.reloadReport();
+  }
+
+  async shareMeeting(userIds: string[]): Promise<void> {
+    const id = this.id();
+    if (id === null) return;
+    await this.#api.shareMeeting(id, userIds);
+    await this.reloadMeeting();
+  }
+
+  async unshareMeeting(userId: string): Promise<void> {
+    const id = this.id();
+    if (id === null) return;
+    await this.#api.unshareMeeting(id, userId);
+    await this.reloadMeeting();
   }
 
   async associateVoice(answer: VoiceAnswer): Promise<void> {

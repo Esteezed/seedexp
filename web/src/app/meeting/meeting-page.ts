@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NotFound } from '../not-found';
 import { meetingWhen } from '../shared/format';
@@ -7,9 +7,12 @@ import { StateCard } from '../ui/state-card';
 import { Toast } from '../ui/toast';
 import { AnalysisState } from './analysis-state';
 import { ItemForm } from './item-form';
+import type { Topic } from './meeting-api';
 import { MeetingStore } from './meeting-store';
+import { PickRow } from './pick-row';
 import { ReportRow } from './report-row';
 import { SetAsideList } from './set-aside-list';
+import { SharePanel } from './share-panel';
 import { Timeline } from './timeline';
 import { Transcript } from './transcript';
 import { VoiceQuestion } from './voice-question';
@@ -28,8 +31,8 @@ const SOURCES: Record<string, string> = {
 @Component({
   selector: 'app-meeting-page',
   imports: [
-    RouterLink, NotFound, Button, StateCard, Toast, AnalysisState, ItemForm, ReportRow, SetAsideList, Timeline,
-    Transcript, VoiceQuestion,
+    RouterLink, NotFound, Button, StateCard, Toast, AnalysisState, ItemForm, PickRow, ReportRow, SetAsideList, SharePanel,
+    Timeline, Transcript, VoiceQuestion,
   ],
   providers: [MeetingStore],
   template: `
@@ -48,27 +51,54 @@ const SOURCES: Record<string, string> = {
       }
       @case ('ready') {
         @if (store.meeting(); as meeting) {
-          <header class="top dark">
+          <header class="top dark" [class.sharing]="store.sharing()">
             <div class="bar">
               <a routerLink="/" class="back">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
                 Réunions
               </a>
+              @if (store.canEdit() && !store.sharing()) {
+                <button appButton="primary" type="button" id="share-start" (click)="startSharing()">Partager</button>
+              }
             </div>
             <h1>{{ meeting.title }}</h1>
             @if (meeting.short_title) {
               <p class="short">{{ meeting.short_title }}</p>
             }
-            <p class="meta">{{ summary() }}</p>
-            <app-analysis-state (writeByHand)="writeByHand()" />
-            @if (store.turns().length > 0) {
-              <app-timeline />
+            @if (store.sharing()) {
+              <p class="meta">{{ when() }}</p>
+            } @else {
+              <p class="meta">{{ summary() }}</p>
+              <app-analysis-state (writeByHand)="writeByHand()" />
+              @if (store.turns().length > 0) {
+                <app-timeline />
+              }
             }
           </header>
 
-          <div class="body">
+          <div class="body" [class.sharing]="store.sharing()">
             <div class="report">
+              @if (store.sharing()) {
+                <h2 class="visually-hidden">Lignes à partager</h2>
+                @for (topic of store.synthesis(); track topic.id) {
+                  <section class="topic pick-topic" [attr.aria-labelledby]="'topic-' + topic.id">
+                    <div class="topic-head">
+                      <input type="checkbox" [checked]="topicState(topic) === 'all'" [indeterminate]="topicState(topic) === 'some'"
+                        [attr.aria-label]="'Toutes les lignes de « ' + topic.title + ' »'" (change)="store.pickTopic(topic, $any($event.target).checked)" />
+                      <h2 [id]="'topic-' + topic.id">{{ topic.title }}</h2>
+                    </div>
+                    @if (topic.context) {
+                      <p class="context">{{ topic.context }}</p>
+                    }
+                    @for (item of topic.items; track item.id) {
+                      <app-pick-row [item]="item" />
+                    }
+                  </section>
+                } @empty {
+                  <p class="nothing">Ce compte rendu n’a encore aucune ligne à partager.</p>
+                }
+              } @else {
               @if (blockedVisible()) {
                 <app-state-card class="card" where="Visible par vous seulement" title="Un partage a été bloqué" titleId="blocked-title">
                   <svg cardIcon width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
@@ -162,13 +192,23 @@ const SOURCES: Record<string, string> = {
                   <p class="footnote small">{{ text }}</p>
                 }
               }
+              }
             </div>
 
-            <aside class="transcript" aria-label="Transcription">
-              <div class="sticky" #scroller>
-                <app-transcript [scroller]="wide() ? scroller : null" />
-              </div>
-            </aside>
+            @if (store.sharing()) {
+              <aside class="share" aria-labelledby="share-title" (keydown.escape)="stopSharing()">
+                <app-share-panel (closed)="stopSharing()" />
+              </aside>
+              @if (store.picked().size > 0) {
+                <button appButton="primary" type="button" class="jump" (click)="toPanel()">Partager ({{ store.picked().size }})</button>
+              }
+            } @else {
+              <aside class="transcript" aria-label="Transcription">
+                <div class="sticky" #scroller>
+                  <app-transcript [scroller]="wide() ? scroller : null" />
+                </div>
+              </aside>
+            }
           </div>
 
           <app-toast [text]="store.toast()?.text ?? null" [undoable]="!!store.toast()?.undo" (undo)="undo()" (closed)="store.closeToast()" />
@@ -331,6 +371,73 @@ const SOURCES: Record<string, string> = {
       margin-top: 6px;
       font-size: 13px;
     }
+    .body.sharing .report {
+      flex-basis: 560px;
+    }
+    .topic-head {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .topic-head input {
+      flex: 0 0 20px;
+      margin: 0;
+    }
+    .pick-topic h2 {
+      margin-bottom: 0;
+      font-size: 24px;
+      letter-spacing: -0.4px;
+    }
+    /* En mode partage, l'en-tête se resserre : ni déroulé, ni bouton (maquette du partage) */
+    .top.sharing {
+      padding-bottom: 34px;
+    }
+    .top.sharing h1 {
+      margin-top: 12px;
+    }
+    .top.sharing .short {
+      margin-top: 10px;
+    }
+    .top.sharing .meta {
+      margin-top: 12px;
+    }
+    .pick-topic .context {
+      margin: 8px 0 12px;
+      max-width: 64ch;
+    }
+    .pick-topic {
+      margin-top: 36px;
+    }
+    .pick-topic .topic-head:has(+ app-pick-row) {
+      margin-bottom: 12px;
+    }
+    .nothing {
+      margin-top: 36px;
+      color: var(--text-2);
+    }
+    .share {
+      flex: 1 1 440px;
+      min-width: 0;
+      box-sizing: border-box;
+      background: var(--card);
+      border-left: 1px solid var(--rule);
+    }
+    /* Sur téléphone, le panneau passe sous le compte rendu : ce bouton y mène (cadrage, point 4) */
+    .jump {
+      position: fixed;
+      z-index: 10;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      min-height: 52px;
+      padding: 0 28px;
+      box-shadow: 0 10px 28px rgba(8, 9, 18, 0.22);
+    }
+    @media (min-width: 1080px) {
+      .jump {
+        display: none;
+      }
+    }
     .transcript {
       flex: 1 1 380px;
       min-width: 0;
@@ -361,8 +468,11 @@ export class MeetingPage {
 
   /** L'identifiant de la réunion, lu dans l'adresse (/reunions/:id). */
   readonly id = input.required<string>();
+  /** ?ligne=12 : arrivée par un lien de partage, la ligne est ouverte avec sa citation. */
+  readonly ligne = input<string>();
 
   readonly #dismissed = signal(false);
+  #openedLine: number | null = null;
   /** Sur grand écran, la transcription défile à part et suit la ligne ouverte. */
   protected readonly wide = signal(typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches);
 
@@ -371,6 +481,17 @@ export class MeetingPage {
       const id = this.id();
       this.#dismissed.set(sessionStorage.getItem(`releve:partage-bloque:${id}`) === 'vu');
       void this.store.load(id);
+    });
+    effect(() => {
+      const line = Number(this.ligne());
+      if (this.store.state() !== 'ready' || !Number.isInteger(line) || line <= 0 || this.#openedLine === line) return;
+      if (!this.store.visibleItems().some((i) => i.id === line)) return;
+      // Une seule fois : relire le compte rendu après une correction ne doit pas refermer la ligne
+      this.#openedLine = line;
+      untracked(() => {
+        this.store.selectItem(line);
+        setTimeout(() => document.getElementById(`item-${line}`)?.scrollIntoView({ block: 'center' }));
+      });
     });
     effect(() => {
       const title = this.store.meeting()?.title;
@@ -408,6 +529,42 @@ export class MeetingPage {
       : '';
     return `Analyse : ${job.model}, prompt ${job.prompt_version ?? '?'}${source}${tokens}.`;
   });
+
+  /** « Mardi 20 octobre 2026, 10 h, 4 minutes » : en mode partage, sans les noms (maquette). */
+  protected readonly when = computed(() => {
+    const meeting = this.store.meeting();
+    return meeting === null ? '' : meetingWhen(meeting.started_at, meeting.duration_minutes);
+  });
+
+  /** La case d'un sujet : toutes ses lignes cochées, une partie, ou aucune. */
+  protected topicState(topic: Topic): 'all' | 'some' | 'none' {
+    const picked = topic.items.filter((i) => this.store.picked().has(i.id)).length;
+    return picked === 0 ? 'none' : picked === topic.items.length ? 'all' : 'some';
+  }
+
+  protected startSharing(): void {
+    this.store.startSharing();
+    this.#focusShare();
+  }
+
+  /** Sur grand écran, le panneau est à côté : on y va. Sur téléphone, on coche d'abord. */
+  #focusShare(): void {
+    setTimeout(() => {
+      if (this.wide()) document.getElementById('share-title')?.focus();
+      else (document.querySelector('.pick-topic input') as HTMLElement | null)?.focus();
+    });
+  }
+
+  protected stopSharing(): void {
+    this.store.stopSharing();
+    setTimeout(() => document.getElementById('share-start')?.focus());
+  }
+
+  protected toPanel(): void {
+    const title = document.getElementById('share-title');
+    title?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    title?.focus({ preventScroll: true });
+  }
 
   protected reload(): void {
     void this.store.load(this.id());
