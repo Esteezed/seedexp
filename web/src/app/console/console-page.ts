@@ -87,9 +87,12 @@ const STALE_MS = 15_000;
               </div>
               <div class="tile">
                 <p class="label">Qualité mesurée</p>
-                @if (u.eval; as e) {
+                @if (u.current_eval; as e) {
                   <p class="value">{{ percent(e.precision) }} <span class="unit">précision</span></p>
-                  <p class="sub">Rappel {{ percent(e.recall) }}, échéances justes {{ e.dues_ok }} sur {{ e.dues_total }}. Prompt {{ e.prompt_version }}, {{ measured(e.measured_at) }}.</p>
+                  <p class="sub">Rappel {{ percent(e.recall) }}, échéances justes {{ e.dues_ok }} sur {{ e.dues_total }}. Comptes rendus actuels, {{ e.meetings }} {{ e.meetings > 1 ? 'réunions corrigées' : 'réunion corrigée' }} sur {{ corrigeCount() }}.</p>
+                } @else if (u.eval; as e) {
+                  <p class="value">{{ percent(e.precision) }} <span class="unit">précision</span></p>
+                  <p class="sub">Rappel {{ percent(e.recall) }}, échéances justes {{ e.dues_ok }} sur {{ e.dues_total }}. Rapport de <code>npm run eval</code>, prompt {{ e.prompt_version }}, {{ measured(e.measured_at) }}.</p>
                 } @else {
                   <p class="value">Pas mesurée</p>
                   <p class="sub">Aucun rapport de <code>npm run eval</code>.</p>
@@ -142,10 +145,10 @@ const STALE_MS = 15_000;
                     </tr>
                   </thead>
                   <tbody>
-                    @for (run of u.runs; track run.model + run.prompt_version; let first = $first) {
+                    @for (run of u.runs; track run.profile + run.prompt_version; let first = $first) {
                       <tr>
                         <th scope="row">
-                          {{ run.label }}<span class="cell-note">prompt {{ run.prompt_version }}{{ run.model === u.current_model ? ', modèle choisi' : '' }}</span>
+                          {{ run.label }}<span class="cell-note">prompt {{ run.prompt_version }}{{ run.profile === u.current_model ? ', modèle choisi' : '' }}</span>
                         </th>
                         <td class="num">{{ run.analyses }}</td>
                         <td class="num">{{ tokens(run.tokens_in) }}</td>
@@ -163,7 +166,7 @@ const STALE_MS = 15_000;
                           <td class="num">{{ percent(e.recall) }}<span class="cell-note">{{ first ? '' : points(e.recall, u.runs[0]!.eval?.recall) }}</span></td>
                           <td class="num">{{ e.dues_ok }} sur {{ e.dues_total }}</td>
                         } @else {
-                          <td colspan="3" class="missing">Pas encore mesuré : aucune réunion à corrigé analysée</td>
+                          <td colspan="3" class="missing">Pas encore mesuré : aucune réunion corrigée n’est analysée avec ce réglage</td>
                         }
                       </tr>
                     } @empty {
@@ -175,6 +178,31 @@ const STALE_MS = 15_000;
               @if (u.runs.length === 1) {
                 <p class="sub after-table">Choisissez un autre modèle et relancez : sa ligne viendra se comparer à celle-ci.</p>
               }
+              <div class="defs">
+                <h3 id="defs-title">Lire ces mesures</h3>
+                <dl aria-labelledby="defs-title">
+                  <div>
+                    <dt>Précision</dt>
+                    <dd>Parmi les éléments proposés par le modèle, la part qui est dans le corrigé. Le reste est en trop : une personne doit l’écarter.</dd>
+                  </div>
+                  <div>
+                    <dt>Rappel</dt>
+                    <dd>Parmi les éléments du corrigé, la part que le modèle a trouvée. Le reste est oublié : une personne doit l’ajouter.</dd>
+                  </div>
+                  <div>
+                    <dt>Échéances justes</dt>
+                    <dd>Parmi les actions trouvées dont le corrigé fixe l’échéance, celles qui ont exactement la bonne date. Quand le corrigé n’en prévoit pas, le modèle ne doit pas en inventer.</dd>
+                  </div>
+                  <div>
+                    <dt>Élément trouvé</dt>
+                    <dd>Même type (action ou décision), même responsable pour une action, et au moins une ligne de preuve en commun avec le corrigé. Le titre ne compte pas.</dd>
+                  </div>
+                </dl>
+                <p class="sub">
+                  Mesuré sur les {{ corrigeCount() }} réunions corrigées à la main, qui ne servent jamais à régler le prompt. « × 4,7 » veut dire
+                  4,7 fois la première ligne ; « +8 pts », 8 points de pourcentage de plus.
+                </p>
+              </div>
             </section>
 
             <section class="block" aria-labelledby="orgs-title">
@@ -266,7 +294,7 @@ const STALE_MS = 15_000;
                           @if (m.eval; as e) {
                             {{ percent(e.precision) }}, {{ percent(e.recall) }}
                           } @else {
-                            <span class="soft">pas de corrigé</span>
+                            <span class="soft">{{ evalMissingText(m) }}</span>
                           }
                         </td>
                       </tr>
@@ -292,7 +320,7 @@ const STALE_MS = 15_000;
                         }
                       </td>
                       <td class="num">{{ eurosColumn(u.totals.cost_eur) }}</td>
-                      <td class="num">{{ u.eval ? percent(u.eval.precision) + ', ' + percent(u.eval.recall) : '' }}</td>
+                      <td class="num">{{ u.current_eval ? percent(u.current_eval.precision) + ', ' + percent(u.current_eval.recall) : '' }}</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -604,6 +632,32 @@ const STALE_MS = 15_000;
       max-width: 820px;
       color: var(--text-2);
     }
+    .defs {
+      margin-top: 24px;
+      max-width: 820px;
+    }
+    .defs h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .defs dl {
+      display: grid;
+      gap: 8px;
+      margin: 0 0 8px;
+    }
+    .defs dt {
+      display: inline;
+      font-weight: 600;
+    }
+    .defs dt::after {
+      content: ' : ';
+    }
+    .defs dd {
+      display: inline;
+      margin: 0;
+      color: var(--text-2);
+    }
     .model-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
@@ -721,16 +775,28 @@ export class ConsolePage implements OnInit {
     const model = u.models.find((m) => m.id === u.current_model);
     if (!model) return '';
     if (u.worker?.source !== 'mistral') return 'Sans clé, la relance relit les réponses enregistrées : rien n’est payé.';
+    const reuse = ' Une réunion déjà analysée avec ce réglage reprend sa réponse, sans nouvel appel.';
+    const run = u.runs.find((r) => r.profile === model.id && r.analyses > 0);
+    if (run) {
+      const cost = (run.cost_eur / run.analyses) * u.totals.meetings;
+      const call = run.avg_call_ms === null ? '' : `, environ ${seconds(run.avg_call_ms)} par appel`;
+      return `Avec ${model.label}, environ ${euros(cost)} pour ${u.totals.meetings} réunions${call}, d’après ses analyses déjà faites.${reuse}`;
+    }
     const cost = (u.totals.tokens_in * model.input_eur_per_million + u.totals.tokens_out * model.output_eur_per_million) / 1_000_000;
-    const reasoning = model.reasoning_effort === 'none' ? '' : ' Son raisonnement ajoute des tokens écrits.';
-    return `Avec ${model.label}, environ ${euros(cost)}, d’après les tokens de la dernière analyse.${reasoning}`
-      + ' Une réunion déjà analysée par ce modèle reprend sa réponse, sans nouvel appel.';
+    const reasoning = model.reasoning_effort === 'none' ? '' : ' Son raisonnement ajoute des tokens écrits, donc du coût et de l’attente.';
+    return `Avec ${model.label}, au moins ${euros(cost)}, d’après les tokens de la dernière analyse.${reasoning}${reuse}`;
   });
 
   protected modelDetail(m: ModelOption): string {
     const price = `${this.euroPerMillion(m.input_eur_per_million)} lus, ${this.euroPerMillion(m.output_eur_per_million)} écrits par million de tokens`;
     if (!m.available) return `${price}. Indisponible sans clé : aucune réponse enregistrée pour ce modèle.`;
-    return `${price}. Raisonnement ${EFFORT[m.reasoning_effort] ?? m.reasoning_effort}.`;
+    const notes = [price];
+    if (m.reasoning_effort === 'none') notes.push('Sans raisonnement');
+    if (m.reasoning_effort === null) notes.push('Raisonnement réglé par Mistral');
+    if (m.preview) notes.push('Préversion publique, encore susceptible de changer');
+    const run = this.usage()?.runs.find((r) => r.profile === m.id && r.avg_call_ms !== null);
+    if (run) notes.push(`Mesuré ici : ${seconds(run.avg_call_ms!)} par appel`);
+    return `${notes.join('. ')}.`;
   }
 
   protected async choose(model: string): Promise<void> {
@@ -828,8 +894,9 @@ export class ConsolePage implements OnInit {
   protected readonly durationText = computed(() => {
     const t = this.usage()?.totals;
     if (!t) return '';
-    if (t.avg_call_ms !== null && t.avg_analysis_ms !== null) return `Mesurée à l’enregistrement. Ici, ${seconds(t.avg_analysis_ms)} par analyse, réponse relue.`;
-    return 'Toute l’analyse : appel, validation et enregistrement.';
+    if (t.avg_call_ms === null || t.avg_analysis_ms === null) return 'Toute l’analyse : appel, validation et enregistrement.';
+    if (this.usage()?.worker?.source === 'mistral') return `Appels faits en direct à Mistral. Toute l’analyse ici : ${seconds(t.avg_analysis_ms)} en moyenne.`;
+    return `Mesurée à l’enregistrement. Ici, ${seconds(t.avg_analysis_ms)} par analyse, réponse relue.`;
   });
 
   /** Les réunions sous leur organisation : une colonne de moins dans le tableau. */
@@ -840,7 +907,11 @@ export class ConsolePage implements OnInit {
   });
 
   /** Le modèle et la version du prompt des analyses, tous s'il y en a plusieurs. */
-  protected readonly models = computed(() => distinct(this.usage()?.meetings.map((m) => m.model)));
+  protected readonly models = computed(() => {
+    const u = this.usage();
+    return distinct(u?.meetings.map((m) => u.models.find((p) => p.id === m.profile)?.label ?? m.model));
+  });
+  protected readonly corrigeCount = computed(() => (this.usage()?.meetings ?? []).filter((m) => m.has_corrige).length);
   protected readonly prompts = computed(() => distinct(this.usage()?.meetings.map((m) => m.prompt_version)));
 
   protected readonly maxTokensIn = computed(() => Math.max(1, ...(this.usage()?.meetings ?? []).map((m) => m.tokens_in ?? 0)));
@@ -862,6 +933,12 @@ export class ConsolePage implements OnInit {
       case 'failed': return m.error_code ? `Échec : ${m.error_code}` : 'Échec';
       default: return 'Pas d’analyse';
     }
+  }
+
+  /** Pourquoi une réunion n'a pas de mesure de qualité. */
+  protected evalMissingText(m: MeetingUsage): string {
+    if (!m.has_corrige) return 'pas de corrigé';
+    return m.status === 'done' ? 'non mesurée' : 'à la fin de l’analyse';
   }
 
   protected missingText(m: MeetingUsage): string {
@@ -888,4 +965,3 @@ function distinct(values: (string | null)[] | undefined): string {
   return unique.length === 0 ? 'pas encore' : unique.join(', ');
 }
 
-const EFFORT: Record<string, string> = { none: 'aucun', low: 'bas', medium: 'moyen', high: 'élevé' };

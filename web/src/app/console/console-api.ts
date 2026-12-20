@@ -15,6 +15,7 @@ export type MeetingUsage = {
   attempts: number;
   error_code: string | null;
   model: string | null;
+  profile: string | null;
   prompt_version: string | null;
   response_source: 'mistral' | 'replay' | 'stored' | null;
   tokens_in: number | null;
@@ -25,13 +26,16 @@ export type MeetingUsage = {
   turns: number;
   cost_eur: number | null;
   paid_eur: number;
+  has_corrige: boolean;
   eval: EvalScore | null;
 };
 
 export type ModelOption = {
   id: string;
+  model: string;
   label: string;
-  reasoning_effort: string;
+  reasoning_effort: 'none' | 'low' | 'medium' | 'high' | null;
+  preview: boolean;
   input_eur_per_million: number;
   output_eur_per_million: number;
   card: string;
@@ -39,6 +43,7 @@ export type ModelOption = {
 };
 
 export type RunUsage = {
+  profile: string;
   model: string;
   label: string;
   prompt_version: string;
@@ -75,6 +80,7 @@ export type Usage = {
   };
   orgs: { id: string; name: string; meetings: number; done: number; tokens_in: number; tokens_out: number; cost_eur: number }[];
   meetings: MeetingUsage[];
+  current_eval: (EvalScore & { meetings: number }) | null;
   eval: (EvalScore & { report: string; measured_at: string; model: string; prompt_version: string }) | null;
 };
 
