@@ -1,4 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { clock } from '../shared/format';
 import type { Item } from './meeting-api';
 import { MeetingStore } from './meeting-store';
 
@@ -12,11 +13,13 @@ const LAST_LABEL = 26;
  * parole, large comme sa durée, colorée si elle est reprise dans le compte rendu. Au-dessus,
  * un losange par décision et un rond par action, à l'endroit de leur citation. SVG calculé
  * depuis start et end, sans bibliothèque : il reste lisible avec les 1 142 prises de m-004.
+ * Une légende visible dit ce que sont les barres ; au survol, une barre dit qui parle et quand,
+ * et un clic montre ce passage dans la transcription.
  */
 @Component({
   selector: 'app-timeline',
   template: `
-    <section class="timeline" aria-label="Déroulé de la réunion : en bleu clair, les passages repris dans le compte rendu">
+    <section class="timeline" aria-label="Déroulé de la réunion">
       <div class="markers">
         @for (marker of markers(); track marker.item.id) {
           <button
@@ -42,11 +45,20 @@ const LAST_LABEL = 26;
           </button>
         }
       </div>
-      <svg class="bars" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
-        @for (bar of bars(); track bar.idx) {
-          <rect [attr.x]="bar.x" y="0" [attr.width]="bar.width" height="40" [attr.rx]="bar.rx" [attr.fill]="bar.fill" />
+      <!-- Au survol seulement : la légende ci-dessous dit l'essentiel au clavier et au toucher -->
+      <div class="bars-wrap" (mousemove)="hover($event)" (mouseleave)="hovered.set(null)" (click)="read()">
+        <svg class="bars" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
+          @for (bar of bars(); track bar.idx) {
+            <rect [attr.x]="bar.x" y="0" [attr.width]="bar.width" height="40" [attr.rx]="bar.rx" [attr.fill]="bar.fill" />
+          }
+        </svg>
+        @if (hovered(); as tip) {
+          <div class="tip" aria-hidden="true" [style.left.%]="tip.left" [class.end]="tip.left > 70">
+            <strong>{{ tip.name }}</strong>, {{ tip.time }}
+            <span>{{ tip.cited ? 'Repris dans le compte rendu' : 'Pas repris dans le compte rendu' }}. Cliquer pour lire ce passage.</span>
+          </div>
         }
-      </svg>
+      </div>
       <div class="labels" aria-hidden="true">
         @for (label of labels(); track label.id) {
           <span
@@ -57,6 +69,17 @@ const LAST_LABEL = 26;
           >{{ label.title }}</span>
         }
       </div>
+      <p class="legend">
+        <span>Une barre par prise de parole, large comme sa durée.</span>
+        <span class="key"><i class="swatch cited" aria-hidden="true"></i>Repris dans le compte rendu</span>
+        <span class="key"><i class="swatch" aria-hidden="true"></i>Pas repris</span>
+        <span class="key">
+          <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l7 7-7 7-7-7z" fill="#4d86ff" /></svg>Décision
+        </span>
+        <span class="key">
+          <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="#fafafa" stroke-width="2" fill="#080912" /></svg>Action
+        </span>
+      </p>
     </section>
   `,
   styles: `
@@ -82,11 +105,61 @@ const LAST_LABEL = 26;
       align-items: flex-end;
       justify-content: center;
     }
+    .bars-wrap {
+      position: relative;
+      margin-top: 6px;
+      cursor: pointer;
+    }
     .bars {
       display: block;
       width: 100%;
       height: 40px;
-      margin-top: 6px;
+    }
+    .tip {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      z-index: 2;
+      transform: translateX(-12px);
+      width: max-content;
+      max-width: 280px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--light);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+      pointer-events: none;
+      box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
+    }
+    .tip.end {
+      transform: translateX(calc(-100% + 12px));
+    }
+    .tip span {
+      display: block;
+      color: var(--text-2);
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 18px;
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: var(--dark-text-2);
+    }
+    .key {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .swatch {
+      width: 14px;
+      height: 10px;
+      border-radius: 2px;
+      background: #2c3047;
+    }
+    .swatch.cited {
+      background: var(--accent-on-dark);
     }
     .labels {
       position: relative;
@@ -165,6 +238,46 @@ export class Timeline {
     }
     return labels;
   });
+
+  /** La prise de parole sous la souris, avec ce qu'il faut pour l'infobulle. */
+  protected readonly hovered = signal<{ idx: number; left: number; name: string; time: string; cited: boolean } | null>(null);
+
+  protected hover(event: MouseEvent): void {
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const at = ((event.clientX - box.left) / box.width) * this.#total();
+    const turn = this.#turnAt(at);
+    if (turn === undefined) {
+      this.hovered.set(null);
+      return;
+    }
+    if (this.hovered()?.idx === turn.idx) return;
+    this.hovered.set({
+      idx: turn.idx,
+      left: (turn.start / this.#total()) * 100,
+      name: this.store.speakerName(turn.speaker),
+      time: clock(turn.start),
+      cited: this.store.citedTurns().has(turn.idx),
+    });
+  }
+
+  protected read(): void {
+    const tip = this.hovered();
+    if (tip !== null) this.store.showTurns([tip.idx]);
+  }
+
+  /** Les prises de parole sont rangées par début : recherche par moitiés, 11 pas pour m-004. */
+  #turnAt(at: number) {
+    const turns = this.store.turns();
+    let low = 0;
+    let high = turns.length - 1;
+    while (low < high) {
+      const mid = Math.ceil((low + high) / 2);
+      if (turns[mid]!.start <= at) low = mid;
+      else high = mid - 1;
+    }
+    const turn = turns[low];
+    return turn !== undefined && turn.start <= at && at <= turn.end ? turn : undefined;
+  }
 
   protected open(item: Item): void {
     if (this.store.selectedItemId() !== item.id) this.store.selectItem(item.id);

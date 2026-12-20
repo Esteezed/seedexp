@@ -8,7 +8,7 @@ import { Component, computed, input } from '@angular/core';
 @Component({
   selector: 'app-bars',
   template: `
-    <div class="wrap" [class.dark]="dark()">
+    <div class="wrap" [class.dark]="dark()" [attr.title]="summary()">
       <svg [attr.viewBox]="'0 0 1000 ' + height()" preserveAspectRatio="none" aria-hidden="true" [style.height.px]="height()">
         <path [attr.d]="paths().plain" [attr.fill]="dark() ? '#343953' : '#d5d8e2'" />
         @if (!dark()) {
@@ -65,6 +65,14 @@ export class Bars {
   readonly sweep = input(false);
 
   protected readonly height = computed(() => (this.dark() ? 36 : 28));
+
+  /** Au survol, en clair : « 22 prises de parole, dont 18 reprises dans le compte rendu ». */
+  protected readonly summary = computed(() => {
+    const turns = this.timeline();
+    if (this.dark()) return `${turns.length} prises de parole, en cours d’analyse`;
+    const cited = turns.filter(([, , isCited]) => isCited).length;
+    return `${turns.length} prises de parole, dont ${cited} reprise${cited > 1 ? 's' : ''} dans le compte rendu`;
+  });
 
   protected readonly paths = computed(() => {
     const turns = this.timeline();
