@@ -25,10 +25,12 @@ export type MeetingCard = {
 export type MeetingList = { page: number; page_size: number; total: number; meetings: MeetingCard[]; arriving: MeetingCard[] };
 
 /** Une ligne hors de sa réunion. Le sujet et la réunion ne viennent que si la personne peut les lire. */
-export type Line = Pick<Item, 'id' | 'kind' | 'title' | 'state' | 'owner' | 'due_text' | 'due_date' | 'done' | 'version'> & {
+export type Line = Pick<Item, 'id' | 'kind' | 'title' | 'state' | 'owner' | 'owner_label' | 'due_text' | 'due_date' | 'done' | 'version'> & {
   topic: { id: number; title: string; context: string } | null;
   meeting?: { id: string; title: string; short_title: string | null; started_at: string } | null;
   shared?: { by: Person | null; at: string; include_quote: boolean };
+  /** « Partagé avec moi » : la citation, si la case a été cochée au partage. */
+  evidence?: { quote: string }[];
   /** « Mes actions » : je peux la marquer prise en compte (je peux écrire dans sa réunion). */
   can_ack?: boolean;
 };

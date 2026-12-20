@@ -1,8 +1,8 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MeetingApi } from '../meeting/meeting-api';
 import { Session } from '../session/session';
-import { firstName, longDate, meetingLink, shortDate, shortDay } from '../shared/format';
+import { firstName, lineText, longDate, meetingLink, shortDate, shortDay } from '../shared/format';
 import { Button } from '../ui/button';
 import { Toast } from '../ui/toast';
 import { Arriving } from './arriving';
@@ -120,7 +120,7 @@ const TOAST_MS = 10_000;
           @case ('shared') {
             <div class="lines">
               @for (line of shared(); track line.id) {
-                <app-home-line [line]="line" [sideWidth]="260">
+                <app-home-line [line]="line" [sideWidth]="260" [text]="lineText(line)">
                   Partagé par {{ line.shared?.by?.name ?? 'une personne' }}, {{ sharedOn(line) }}
                   <br />{{ line.topic ? line.topic.title : 'Seule cette ligne vous a été partagée' }}
                 </app-home-line>
@@ -316,6 +316,8 @@ export class HomePage {
 
   protected readonly tabs = TABS;
   protected readonly tab = signal<Tab>('meetings');
+  /** ?onglet=partage : un lien de partage ouvert par la personne qui a reçu les lignes. */
+  readonly onglet = input<string>();
   protected readonly query = signal('');
   protected readonly page = signal(1);
   protected readonly state = signal<'loading' | 'ready' | 'unreachable'>('loading');
@@ -325,6 +327,9 @@ export class HomePage {
   protected readonly toast = signal<{ text: string; undo?: () => Promise<void> } | null>(null);
 
   constructor() {
+    effect(() => {
+      if (this.onglet() === 'partage') this.tab.set('shared');
+    });
     inject(DestroyRef).onDestroy(() => {
       clearTimeout(this.#searchTimer);
       clearTimeout(this.#pollTimer);
@@ -441,6 +446,11 @@ export class HomePage {
 
   protected link(title: string, startedAt: string): string {
     return meetingLink(title, startedAt);
+  }
+
+  /** La phrase telle qu'elle a été partagée : avec le responsable et l'échéance pour une action. */
+  protected lineText(line: Line): string {
+    return lineText(line);
   }
 
   protected sharedOn(line: Line): string {
