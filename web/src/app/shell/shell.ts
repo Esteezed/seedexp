@@ -10,7 +10,7 @@ import { Button } from '../ui/button';
 
 /**
  * Cadre commun : barre latérale sombre et en-tête (maquette accueil.html).
- * Le glossaire rejoindra la barre avec l’étape 9.
+ * En bas de la barre, la console de l'opérateur, visible sans personne choisie.
  */
 @Component({
   selector: 'app-shell',
@@ -30,6 +30,10 @@ import { Button } from '../ui/button';
           </button>
         }
         <div class="spacer"></div>
+        <a class="link" routerLink="/console" aria-label="Console Seedext" [class.current]="console()" [attr.aria-current]="console() ? 'page' : null">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true"><path d="M4.2 17.5a8.5 8.5 0 1 1 15.6 0" /><path d="M12 14l3.8-4.2" /><circle cx="12" cy="14" r="1.3" /></svg>
+        </a>
         @if (session.me(); as me) {
           <button type="button" class="user" [attr.aria-label]="'Changer d’utilisateur, actuellement ' + me.name" (click)="openPicker()">
             {{ userInitials() }}
@@ -46,7 +50,9 @@ import { Button } from '../ui/button';
           </header>
         }
         <main [class.bare]="ownHeader()">
-          @if (session.unreachable()) {
+          @if (console()) {
+            <router-outlet />
+          } @else if (session.unreachable()) {
             <p class="unreachable" role="alert">Le serveur ne répond pas.</p>
             <button appButton="secondary" type="button" (click)="session.load()">Réessayer</button>
           } @else if (session.me() === null) {
@@ -190,8 +196,12 @@ export class Shell implements OnInit {
     { initialValue: this.#router.url },
   );
   protected readonly home = computed(() => this.#url().split(/[?#]/)[0] === '/');
-  /** L'Accueil et la page Réunion ont leur propre en-tête sombre (maquettes) : le cadre n'en met pas. */
-  protected readonly ownHeader = computed(() => !!this.session.me() && (this.home() || this.#url().startsWith('/reunions/')));
+  /** La console de l'opérateur ne dépend pas de la personne choisie : Seedext n'est pas un client. */
+  protected readonly console = computed(() => /^\/console(?:[/?#]|$)/.test(this.#url()));
+  /** L'Accueil, la page Réunion et la console ont leur propre en-tête sombre : le cadre n'en met pas. */
+  protected readonly ownHeader = computed(
+    () => this.console() || (!!this.session.me() && (this.home() || this.#url().startsWith('/reunions/'))),
+  );
 
   protected readonly userInitials = computed(() => initials(this.session.me()?.name ?? ''));
   protected readonly greeting = computed(() => {
