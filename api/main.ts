@@ -1,4 +1,5 @@
 // Démarrage de l'API. Connexion en app_login seulement : jamais en superutilisateur.
+import { dirname, join } from 'node:path';
 import { z } from 'zod';
 import { readEnv } from '../shared/env.ts';
 import { errorCode, log } from '../shared/log.ts';
@@ -28,7 +29,12 @@ const env = readEnv(
 const db = new Db(connect(env.DATABASE_URL, 'releve-api'));
 const app = await createApp({
   db, ingestKey: env.INGEST_KEY, sessionSecret: env.SESSION_SECRET, demoToday: env.DEMO_TODAY,
-  ops: { snapshotFile: env.OPS_SNAPSHOT_FILE, evalDir: env.EVAL_DIR, recordingsDir: env.REPLAY_DIR },
+  // Les demandes au worker vivent à côté de son instantané, dans le volume partagé
+  ops: {
+    snapshotFile: env.OPS_SNAPSHOT_FILE, evalDir: env.EVAL_DIR, recordingsDir: env.REPLAY_DIR,
+    modelFile: join(dirname(env.OPS_SNAPSHOT_FILE), 'modele.json'),
+    relaunchFile: join(dirname(env.OPS_SNAPSHOT_FILE), 'relance.json'),
+  },
 });
 app.enableShutdownHooks();
 await app.listen({ port: env.PORT, host: '0.0.0.0' });

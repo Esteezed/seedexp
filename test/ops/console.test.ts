@@ -44,7 +44,7 @@ beforeAll(async () => {
   await writeSnapshot(db.worker, snapshotFile, 'replay');
   app = await createApp({
     db: new Db(db.login), ingestKey: INGEST_KEY, sessionSecret: SESSION_SECRET,
-    ops: { snapshotFile, evalDir, recordingsDir },
+    ops: { snapshotFile, evalDir, recordingsDir, modelFile: join(snapshotFile, '..', 'modele.json'), relaunchFile: join(snapshotFile, '..', 'relance.json') },
   });
 });
 afterAll(async () => {
@@ -131,12 +131,14 @@ describe('ce que la console montre', () => {
     expect(usage.totals.paid_eur).toBeCloseTo(byId['m-010'].cost_eur, 6);
   });
 
-  test('le score d’évaluation du dernier rapport, seulement pour les réunions qui ont un corrigé', async () => {
+  test('le score du dernier rapport, pour une analyse finie du même modèle et du même prompt qui a un corrigé', async () => {
     const usage = (await call(app, 'GET', '/api/ops/usage', { cookie: await operator() })).json;
     const byId = Object.fromEntries(usage.meetings.map((m: { id: string }) => [m.id, m]));
     expect(byId['m-003'].eval).toMatchObject({ precision: expect.any(Number), recall: expect.any(Number) });
     expect(byId['m-010'].eval).not.toBeNull();
-    expect(byId['m-011'].eval).not.toBeNull();
+    // Pas encore analysée : un score n'appartient qu'à une analyse, d'un modèle donné
+    expect(byId['m-011'].status).toBe('pending');
+    expect(byId['m-011'].eval).toBeNull();
     expect(byId['m-001'].eval).toBeNull();
     expect(usage.eval).toMatchObject({ prompt_version: expect.any(String), precision: expect.any(Number) });
   });
@@ -152,7 +154,10 @@ describe('ce que la console montre', () => {
 test('sans instantané du worker, la console le dit au lieu d’inventer', async () => {
   const empty = await createApp({
     db: new Db(db.login), ingestKey: INGEST_KEY, sessionSecret: SESSION_SECRET,
-    ops: { snapshotFile: join(tmpdir(), 'absent', 'instantane.json'), evalDir, recordingsDir },
+    ops: {
+      snapshotFile: join(tmpdir(), 'absent', 'instantane.json'), evalDir, recordingsDir,
+      modelFile: join(tmpdir(), 'absent', 'modele.json'), relaunchFile: join(tmpdir(), 'absent', 'relance.json'),
+    },
   });
   try {
     const opened = await call(empty, 'POST', '/api/ops/session');

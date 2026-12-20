@@ -1,9 +1,11 @@
 // Ce que la console de l'opérateur lit, hors de la base : l'instantané du worker, les réponses
-// enregistrées (pour la durée de l'appel d'origine) et le dernier rapport de `npm run eval`.
+// enregistrées (pour la durée de l'appel d'origine), le dernier rapport de `npm run eval`, et
+// les demandes qu'elle laisse au worker (modèle choisi, relance).
 // On n'en garde que des chiffres : jamais la réponse du modèle, jamais un titre.
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { z } from 'zod';
+import { DEFAULT_MODEL, modelProfile } from '../../shared/models.ts';
 import { opsSnapshotSchema, type OpsSnapshot } from '../../shared/ops-snapshot.ts';
 
 /** L'instantané, ou null s'il manque ou ne se lit pas : la console le dit au lieu d'inventer. */
@@ -82,4 +84,29 @@ export function loadEvalSummary(dir: string): EvalSummary | null {
     prompt_version: model[2]!.trim(),
     meetings,
   };
+}
+
+const choiceSchema = z.object({ model: z.string() });
+
+/** Le modèle choisi dans la console, s'il est au catalogue. Sinon le modèle de départ. */
+export function loadModelChoice(file: string): string {
+  try {
+    const { model } = choiceSchema.parse(JSON.parse(readFileSync(file, 'utf8')));
+    return modelProfile(model)?.id ?? DEFAULT_MODEL;
+  } catch {
+    return DEFAULT_MODEL;
+  }
+}
+
+/** Une relance demandée, que le worker n'a pas encore prise. */
+export function relaunchPending(file: string): boolean {
+  return existsSync(file);
+}
+
+/** Écrit une demande pour le worker d'un coup : il ne lit jamais un fichier à moitié écrit. */
+export function writeRequest(file: string, data: unknown): void {
+  mkdirSync(dirname(file), { recursive: true });
+  const partial = `${file}.${process.pid}.tmp`;
+  writeFileSync(partial, JSON.stringify(data));
+  renameSync(partial, file);
 }

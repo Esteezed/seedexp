@@ -4,10 +4,16 @@
 // Comme le sélecteur, la démo n'a pas de vraie authentification : n'importe qui peut ouvrir la
 // session opérateur. En production, la console vivrait hors de l'application des clients.
 import type { CookieSerializeOptions } from '@fastify/cookie';
-import { Controller, Delete, Get, HttpCode, Inject, NotFoundException, Post, Req, Res } from '@nestjs/common';
+import {
+  BadRequestException, Body, ConflictException, Controller, Delete, Get, HttpCode, Inject, NotFoundException, Post, Req, Res,
+} from '@nestjs/common';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { z } from 'zod';
+import { DEFAULT_MODEL, MODELS } from '../../shared/models.ts';
 import { OPS } from '../tokens.ts';
-import { loadEvalSummary, loadRecordings, loadSnapshot } from './sources.ts';
+import {
+  loadEvalSummary, loadModelChoice, loadRecordings, loadSnapshot, relaunchPending, writeRequest,
+} from './sources.ts';
 import { buildUsage, type Usage } from './usage.ts';
 
 export type OpsConfig = {
@@ -17,7 +23,14 @@ export type OpsConfig = {
   evalDir: string;
   /** Réponses enregistrées de Mistral : la durée de l'appel d'origine. */
   recordingsDir: string;
+  /** Le modèle choisi, que le worker relit à chaque analyse. */
+  modelFile: string;
+  /** Une relance demandée, que le worker prend puis efface. */
+  relaunchFile: string;
 };
+
+const modelIds = MODELS.map((m) => m.id) as [string, ...string[]];
+const modelBodySchema = z.strictObject({ model: z.enum(modelIds) });
 
 export const OPS_COOKIE = 'releve_ops';
 const OPERATOR = 'seedext';
@@ -55,6 +68,34 @@ export class OpsController {
       loadSnapshot(this.config.snapshotFile),
       loadRecordings(this.config.recordingsDir),
       loadEvalSummary(this.config.evalDir),
+      { currentModel: loadModelChoice(this.config.modelFile), relaunchPending: relaunchPending(this.config.relaunchFile) },
     );
+  }
+
+  /**
+   * Le modèle des analyses suivantes. Sans clé, le worker relit les réponses enregistrées, qui
+   * n'existent que pour le modèle de départ : un autre modèle échouerait, il est refusé.
+   */
+  @Post('model')
+  @HttpCode(200)
+  chooseModel(@Req() request: FastifyRequest, @Body() body: unknown) {
+    if (!isOperator(request)) throw new NotFoundException({ error: 'introuvable' });
+    const parsed = modelBodySchema.safeParse(body);
+    if (!parsed.success) throw new BadRequestException({ error: 'modele_inconnu' });
+    const { model } = parsed.data;
+    if (model !== DEFAULT_MODEL && loadSnapshot(this.config.snapshotFile)?.source !== 'mistral') {
+      throw new ConflictException({ error: 'cle_absente' });
+    }
+    writeRequest(this.config.modelFile, { model, chosen_at: new Date().toISOString() });
+    return { model };
+  }
+
+  /** Relancer l'analyse des réunions avec le modèle choisi. Le worker crée les analyses. */
+  @Post('relaunch')
+  @HttpCode(202)
+  relaunch(@Req() request: FastifyRequest) {
+    if (!isOperator(request)) throw new NotFoundException({ error: 'introuvable' });
+    writeRequest(this.config.relaunchFile, { requested_at: new Date().toISOString() });
+    return { requested: true };
   }
 }

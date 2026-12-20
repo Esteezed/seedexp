@@ -27,6 +27,8 @@ export type AppDeps = {
 
 export const DEFAULT_OPS: OpsConfig = {
   snapshotFile: '/var/lib/releve/ops/instantane.json',
+  modelFile: '/var/lib/releve/ops/modele.json',
+  relaunchFile: '/var/lib/releve/ops/relance.json',
   evalDir: 'eval/resultats',
   recordingsDir: 'fixtures/mistral',
 };

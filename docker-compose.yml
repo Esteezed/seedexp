@@ -35,9 +35,10 @@ services:
       DEMO_TODAY: ${DEMO_TODAY:-2026-11-13}
       LOAD_DATA_ON_START: "true"
       DATA_DIR: /app/data
-    # L'instantané du worker, lu par la console de l'opérateur
+    # L'instantané du worker, lu par la console de l'opérateur, qui y laisse ses demandes
+    # au worker : le modèle choisi, une relance
     volumes:
-      - ops:/var/lib/releve/ops:ro
+      - ops:/var/lib/releve/ops
     depends_on:
       db:
         condition: service_healthy
