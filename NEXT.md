@@ -14,6 +14,7 @@
 ## Choisir le modèle par client
 
 - **Un aiguilleur de modèle.** Seedext attribuerait à chaque client un modèle selon ses habitudes (réunions longues, techniques, juridiques) et ses retours : les lignes que ses équipes corrigent, écartent ou ajoutent. Beaucoup de corrections : modèle supérieur. Presque aucune : on essaie moins cher. La console mesure déjà coût, attente et qualité par réglage.
+- **Le prompt compte autant que le modèle.** Le plus gros gain mesuré vient de la validation, pas du modèle. Avant de payer un modèle 16 fois plus cher, essayer un autre prompt ou du code avec Small 4, réglés sur d'autres réunions que les trois de mesure. L'aiguilleur choisirait un modèle et son prompt, pas un modèle seul.
 - **Un jeu d'évaluation plus fourni, par domaine.** Trois réunions suffisent pour la démo, pas pour décider. Il en faudrait des dizaines, corrigées par des gens du métier : beaucoup de travail, et l'accord des clients.
 
 ## Avant une vraie mise en service
