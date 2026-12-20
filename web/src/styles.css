@@ -1,0 +1,204 @@
+/* Styles globaux. Toutes les valeurs viennent des maquettes (docs/maquettes/) :
+   le tableau du point 7 du cadrage et « Ce qui se clique » (etats-particuliers.html). */
+@import '@angular/cdk/overlay-prebuilt.css';
+
+/* Polices commitées (licence OFL à côté) : rien n'est chargé depuis un autre site. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('./fonts/inter-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 500 600;
+  font-display: swap;
+  src: url('./fonts/archivo-latin.woff2') format('woff2');
+}
+
+:root {
+  /* Le sombre, c'est la matière brute. Le clair, c'est le compte rendu, prêt à lire. */
+  --dark: #080912;
+  --dark-surface: #121524;
+  --dark-surface-2: #1a1d2b;
+  --dark-border: #262a3f;
+  --dark-text-2: #b4b6c2;
+  --accent-on-dark: #9cffff;
+  --light: #fafafa;
+  --card: #ffffff;
+  --transcript: #eef0f5;
+  --primary: #0655ff;
+  --primary-hover: #0344cc;
+  --primary-pressed: #02308f;
+  --link: #0344cc;
+  --selected: #e9f0ff;
+  --hover: #f3f6fd;
+  --pressed: #dfe8fb;
+  --text: #101216;
+  --text-2: #55565f;
+  --rule: #e3e5ea;
+  --border: #d9dce4;
+  --control-border: #b9bcc8;
+  --footer: #f5f6fa;
+  --error: #b3261e;
+  --success: #146c38;
+}
+
+body {
+  margin: 0;
+  background: var(--light);
+  color: var(--text);
+  font-family: Inter, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: Archivo, sans-serif;
+  font-weight: 500;
+}
+
+a {
+  color: var(--primary);
+}
+a:hover {
+  color: var(--link);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.dark :focus-visible {
+  outline-color: var(--accent-on-dark);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Boutons : appButton="primary | secondary | discreet". Un seul composant par type. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: Inter, sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.btn-primary {
+  background: var(--primary);
+  color: #ffffff;
+}
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+.btn-primary:active {
+  background: var(--primary-pressed);
+}
+.btn-secondary {
+  border-color: var(--control-border);
+  background: var(--card);
+  color: var(--text);
+}
+.btn-secondary:hover {
+  border-color: var(--text);
+  background: var(--hover);
+}
+.btn-secondary:active {
+  background: var(--pressed);
+}
+.btn-discreet {
+  padding: 0 14px;
+  background: transparent;
+  color: var(--link);
+}
+.btn-discreet:hover {
+  background: var(--selected);
+}
+.btn-discreet:active {
+  background: #d3e1ff;
+}
+
+/* Action secondaire sur fond sombre : même bouton, entouré de clair */
+.dark .btn-secondary {
+  border-color: #5a5e74;
+  background: transparent;
+  color: var(--light);
+}
+.dark .btn-secondary:hover {
+  border-color: var(--accent-on-dark);
+  background: var(--dark-surface-2);
+}
+
+/* Champs de saisie (maquette « Corriger sans quitter la page ») */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.field > span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.field input,
+.field select {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+.field input:hover,
+.field select:hover {
+  border-color: var(--primary);
+}
+
+/* Case à cocher : la même partout (partage, sujet, contexte et citation) */
+input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+/* Fenêtres (Angular CDK) */
+.cdk-overlay-dark-backdrop {
+  background: rgba(8, 9, 18, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

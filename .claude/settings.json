@@ -4,6 +4,7 @@
       "Edit(/db/acces.sql)",
       "Edit(/db/empreintes.txt)",
       "Edit(/eval/attendu/**)",
+      "Edit(/test/authz/**)",
       "Read(/.env)",
       "Bash(npm run empreintes *)"
     ],

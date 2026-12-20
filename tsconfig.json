@@ -1,0 +1,22 @@
+{
+  // Code serveur (API, worker, partagé), scripts et tests. L'interface a le sien : web/tsconfig.json.
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["es2023"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    // NestJS : décorateurs historiques. Les dépendances sont injectées par @Inject explicite.
+    "experimentalDecorators": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["api", "worker", "shared", "scripts", "test", "vitest.config.ts"]
+}

@@ -1,0 +1,51 @@
+{
+  "name": "releve",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.3"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "empreintes": "node scripts/empreintes.mjs",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "build": "npm run build:server && npm run build:web",
+    "build:server": "tsc -p tsconfig.build.json",
+    "build:web": "ng build",
+    "start:api": "node dist/server/api/main.js",
+    "start:worker": "node dist/server/worker/main.js",
+    "record": "node --env-file-if-exists=.env scripts/record.ts",
+    "eval": "node --env-file-if-exists=.env scripts/eval.ts"
+  },
+  "dependencies": {
+    "@angular/cdk": "~22.3",
+    "@angular/common": "~22.3",
+    "@angular/compiler": "~22.3",
+    "@angular/core": "~22.3",
+    "@angular/forms": "~22.3",
+    "@angular/platform-browser": "~22.3",
+    "@angular/router": "~22.3",
+    "@fastify/cookie": "^11.1.6",
+    "@mistralai/mistralai": "^4.2.0",
+    "@nestjs/common": "^12.7.3",
+    "@nestjs/core": "^12.7.3",
+    "@nestjs/platform-fastify": "^12.7.3",
+    "postgres": "^4.3.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@angular/build": "~22.3",
+    "@angular/cli": "~22.3",
+    "@angular/compiler-cli": "~22.3",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}
