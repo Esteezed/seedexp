@@ -162,7 +162,8 @@ Quatre services Docker :
 
 ## Laissé de côté
 
-- Le lien « Modifiée depuis » entre une décision et celle qu'elle change dans une autre réunion, « J'ai relu » et le glossaire. Ils étaient prévus au cadrage, puis écartés pour finir le reste : voir [NEXT.md](NEXT.md).
+- « J'ai relu » et l'écran du glossaire. Ils étaient prévus au cadrage, puis écartés pour finir le reste : voir [NEXT.md](NEXT.md).
+- Le lien « Modifiée depuis » entre une décision et celle qu'elle change dans une autre réunion. Prévu au cadrage, il relève du suivi de projet : hors du périmètre.
 - « Prise en compte » depuis « Partagé avec moi ». La base ne laisse modifier une ligne qu'aux personnes qui écrivent dans la réunion : il faudrait une règle d'accès de plus, voir [NEXT.md](NEXT.md).
 - L'envoi réel d'un e-mail, hors du brief : « Envoyer par e-mail » partage vraiment, puis montre le message qui partirait.
 
