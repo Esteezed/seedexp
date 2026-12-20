@@ -194,6 +194,13 @@ CREATE TABLE job (
   tokens_in int,
   tokens_out int,
   duration_ms int,
+  -- Qualité mesurée par le worker, pour les réunions qui ont un corrigé (eval/attendu/) :
+  -- des compteurs seulement, lus par la console de l'opérateur pour comparer les modèles
+  eval_found int,
+  eval_missed int,
+  eval_extra int,
+  eval_dues_ok int,
+  eval_dues_total int,
   created_at timestamptz NOT NULL DEFAULT now(),
   finished_at timestamptz,
   FOREIGN KEY (org_id, meeting_id) REFERENCES meeting (org_id, id),
@@ -219,6 +226,9 @@ CREATE POLICY c ON job FOR INSERT
 GRANT INSERT (org_id, meeting_id) ON job TO app_api;
 GRANT SELECT, INSERT ON job TO app_ingest;
 GRANT SELECT, UPDATE ON job TO app_worker;
+-- « Relancer l'analyse » de la console de l'opérateur (démo) : le worker demande une nouvelle
+-- analyse de chaque réunion. Seulement la réunion et son organisation, comme « Réessayer ».
+GRANT INSERT (org_id, meeting_id) ON job TO app_worker;
 
 -- ---------------------------------------------------------------------------
 -- Réponse brute du modèle, gardée pour ne jamais repayer le même appel.

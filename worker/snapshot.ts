@@ -14,9 +14,11 @@ export async function readSnapshot(sql: Sql, source: OpsSnapshot['source']): Pro
            (SELECT count(*) FROM turn t WHERE t.meeting_id = m.id)::int AS turns
     FROM meeting m ORDER BY m.id`;
   const jobs = await sql`
-    SELECT id, meeting_id, status, stage, attempts, error_code, model, prompt_version, response_source,
-           tokens_in, tokens_out, duration_ms
-    FROM job ORDER BY id`;
+    SELECT j.id, j.meeting_id, j.status, j.stage, j.attempts, j.error_code, j.model, j.prompt_version,
+           j.response_source, j.tokens_in, j.tokens_out, j.duration_ms,
+           (SELECT e.duration_ms FROM extraction e WHERE e.job_id = j.id ORDER BY e.id DESC LIMIT 1) AS call_ms,
+           j.eval_found, j.eval_missed, j.eval_extra, j.eval_dues_ok, j.eval_dues_total
+    FROM job j ORDER BY j.id`;
   // Le schéma strict refuse toute colonne en trop
   return opsSnapshotSchema.parse({
     version: 1,

@@ -5,7 +5,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   compareMeeting, corrigeSchema, flattenItems, summarize, type Corrige, type ExtractedItem,
-} from '../../scripts/eval-compare.ts';
+} from '../../worker/eval-compare.ts';
 import type { ValidExtraction } from '../../worker/validate.ts';
 
 const corrige = (items: unknown[], notExpected: unknown[] = []): Corrige =>

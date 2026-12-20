@@ -6,7 +6,7 @@
 // - tout élément extrait absent du corrigé est une erreur ; not_expected sert seulement à la nommer.
 // Code pur, sans accès aux fichiers : testé sur des corrigés inventés.
 import { z } from 'zod';
-import type { ValidExtraction, ValidItem } from '../worker/validate.ts';
+import type { ValidExtraction, ValidItem } from './validate.ts';
 
 const lines = z.array(z.number().int().min(0));
 
@@ -199,4 +199,20 @@ export function compareMeeting(corrige: Corrige, items: ExtractedItem[]): Meetin
 export function summarize(comparisons: MeetingComparison[]): Counts {
   const sum = (key: 'found' | 'missed' | 'extra') => comparisons.reduce((n, c) => n + c.counts[key], 0);
   return counts(sum('found'), sum('missed'), sum('extra'));
+}
+
+/** Échéances justes parmi les éléments trouvés qui en ont une à vérifier. */
+export function dueStats(comparison: MeetingComparison): { ok: number; total: number } {
+  const checked = comparison.found.filter((f) => f.dueOk !== null);
+  return { ok: checked.filter((f) => f.dueOk).length, total: checked.length };
+}
+
+/** Ce que le worker garde d'une mesure sur le job : des compteurs, aucun titre (règle 10). */
+export type EvalCounts = { found: number; missed: number; extra: number; dues_ok: number; dues_total: number };
+
+export function evalCounts(corrige: Corrige, extraction: ValidExtraction): EvalCounts {
+  const comparison = compareMeeting(corrige, flattenItems(extraction));
+  const due = dueStats(comparison);
+  const { found, missed, extra } = comparison.counts;
+  return { found, missed, extra, dues_ok: due.ok, dues_total: due.total };
 }

@@ -17,7 +17,9 @@ RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY --from=build /app/dist/server ./dist/server
 COPY data ./data
 COPY fixtures ./fixtures
-# Console de l'opérateur : le dernier rapport de `npm run eval`, et le dossier de l'instantané du worker
+# Console de l'opérateur : le dernier rapport de `npm run eval`, les corrigés que le worker
+# mesure à chaque analyse, et le dossier de l'instantané et des demandes au worker
 COPY eval/resultats ./eval/resultats
+COPY eval/attendu ./eval/attendu
 RUN mkdir -p /var/lib/releve/ops && chown node:node /var/lib/releve/ops
 USER node

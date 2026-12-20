@@ -4,14 +4,15 @@
 import type { Sql } from 'postgres';
 import { errorCode, log } from '../shared/log.ts';
 import { loadContextFromDb } from './context.ts';
+import type { EvalCounts } from './eval-compare.ts';
 import type { Extractor } from './extractor.ts';
 import {
   claimJob, DEFAULT_TIMINGS, failJob, JobError, LeaseLost, recoverStaleJobs, renewLease, setStage,
   type JobTimings, type Lease,
 } from './jobs.ts';
-import { prepare, type PreparedInput } from './prepare.ts';
+import { prepare, type ModelSettings, type PreparedInput } from './prepare.ts';
 import { saveExtraction } from './save.ts';
-import { parseResponse, validateExtraction, type Envelope } from './validate.ts';
+import { parseResponse, validateExtraction, type Envelope, type ValidExtraction } from './validate.ts';
 
 export type WorkerDeps = {
   sql: Sql;
@@ -21,6 +22,10 @@ export type WorkerDeps = {
   timings: JobTimings;
   /** Fréquence de renouvellement du bail pendant le travail. */
   heartbeatMs: number;
+  /** Réglages de l'appel, relus à chaque analyse : le modèle choisi dans la console. Par défaut, ceux de l'extracteur. */
+  settings?: () => ModelSettings;
+  /** Qualité contre le corrigé, pour les réunions qui en ont un (console de l'opérateur). */
+  scoreMeeting?: (meetingId: string, extraction: ValidExtraction) => EvalCounts | null;
 };
 
 export const defaultDeps = (sql: Sql, extractor: Extractor): WorkerDeps => ({
@@ -104,12 +109,13 @@ export async function runJob(deps: WorkerDeps, lease: Lease): Promise<RunOutcome
     }
     const context = await loadContextFromDb(deps.sql, lease.meetingId);
     if (!context) throw new JobError('reunion_introuvable', false);
-    const input = prepare(context, deps.extractor.settings);
+    const input = prepare(context, deps.settings?.() ?? deps.extractor.settings);
     const obtained = await obtainResponse(deps, lease, input, controller.signal);
     if (controller.signal.aborted) throw new LeaseLost();
 
     await setStage(deps.sql, lease, 'validation');
     const extraction = validateExtraction(obtained.envelope, context, input.glossary);
+    const evaluation = deps.scoreMeeting?.(lease.meetingId, extraction) ?? null;
     const durationMs = Date.now() - started;
     const saved = await saveExtraction(deps.sql, lease, context, extraction, {
       model: input.settings.model,
@@ -118,6 +124,7 @@ export async function runJob(deps: WorkerDeps, lease: Lease): Promise<RunOutcome
       tokensIn: obtained.tokensIn,
       tokensOut: obtained.tokensOut,
       durationMs,
+      evaluation,
     });
     log.info({
       event: 'analyse_terminee', ...ids, duration_ms: durationMs, count: saved.inserted,

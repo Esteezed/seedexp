@@ -3,6 +3,7 @@
 // Tout ce qui vient de la réunion est une donnée non fiable (règle 6) : on la nettoie pour
 // qu'elle ne puisse pas fermer une balise ni ajouter une ligne, et on la place entre balises.
 import { createHash } from 'node:crypto';
+import type { ReasoningEffort } from '../shared/models.ts';
 import type { ContextPerson, GlossaryEntry, MeetingContext } from './context.ts';
 import { OUTPUT_JSON_SCHEMA } from './output-schema.ts';
 import { PROMPT_VERSION, SYSTEM_PROMPT } from './prompt.ts';
@@ -16,7 +17,7 @@ export type ModelSettings = {
   model: string;
   temperature: number;
   maxTokens: number;
-  reasoningEffort: 'none' | 'high';
+  reasoningEffort: ReasoningEffort;
 };
 
 export type PreparedInput = {

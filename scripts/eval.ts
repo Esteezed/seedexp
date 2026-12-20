@@ -6,7 +6,7 @@
 //   npm run eval -- --enregistrees   relit les réponses enregistrées même si une clé est là
 //
 // La réponse passe par la même préparation et la même validation que dans le worker, puis les
-// éléments de tous les sujets sont mis à plat et comparés au corrigé (scripts/eval-compare.ts).
+// éléments de tous les sujets sont mis à plat et comparés au corrigé (worker/eval-compare.ts).
 // Le rapport, daté, avec le modèle et la version du prompt, est affiché puis écrit dans
 // eval/resultats/. Il cite les titres : c'est son rôle, et il ne sert qu'à mesurer, pas à
 // ajuster le prompt. Ce n'est pas un journal de l'application.
@@ -23,9 +23,9 @@ import { prepare, type PreparedInput } from '../worker/prepare.ts';
 import { PROMPT_VERSION } from '../worker/prompt.ts';
 import { parseResponse, validateExtraction, type Envelope } from '../worker/validate.ts';
 import {
-  compareMeeting, corrigeSchema, flattenItems, ownerText, summarize,
+  compareMeeting, corrigeSchema, dueStats, flattenItems, ownerText, summarize,
   type Corrige, type Counts, type ExpectedItem, type MeetingComparison,
-} from './eval-compare.ts';
+} from '../worker/eval-compare.ts';
 
 /** Les trois réunions qui servent à mesurer (cadrage, point 8). */
 const EVAL_MEETINGS = ['m-003', 'm-010', 'm-011'];
@@ -125,11 +125,6 @@ function expectedOwner(e: ExpectedItem): string {
   if (e.kind === 'decision') return '';
   if (e.state === 'to_clarify') return `, à clarifier entre ${[...(e.owner_candidates ?? [])].sort().join(', ')}`;
   return `, ${e.owner ?? 'personne'}`;
-}
-
-function dueStats(comparison: MeetingComparison): { ok: number; total: number } {
-  const checked = comparison.found.filter((f) => f.dueOk !== null);
-  return { ok: checked.filter((f) => f.dueOk).length, total: checked.length };
 }
 
 function countsRow(name: string, counts: Counts, optional: string, due: { ok: number; total: number }): string {

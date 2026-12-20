@@ -194,6 +194,30 @@ describe('une analyse réussie', () => {
     const [meeting] = await db.superuser`SELECT short_title FROM meeting WHERE id = ${MEETING}`;
     expect(meeting!.short_title).toBe('Écrit à la main');
   });
+
+  test('le modèle vient du choix de l’opérateur, la qualité mesurée est gardée sur le job', async () => {
+    const fake = new FakeExtractor([reply()]);
+    const scored: string[] = [];
+    const id = (await db.superuser<[{ id: number }]>`SELECT id FROM job WHERE meeting_id = ${MEETING}`)[0].id;
+    expect(await workOnce(deps(fake, {
+      settings: () => ({ ...fake.settings, model: 'modele-choisi' }),
+      scoreMeeting: (meetingId, extraction) => {
+        expect(extraction.topics.length).toBeGreaterThan(0);
+        scored.push(meetingId);
+        return meetingId === MEETING ? { found: 2, missed: 1, extra: 0, dues_ok: 1, dues_total: 1 } : null;
+      },
+    }))).toBe('done');
+    expect(scored).toEqual([MEETING]);
+    expect(await jobRow(id)).toMatchObject({
+      model: 'modele-choisi', eval_found: 2, eval_missed: 1, eval_extra: 0, eval_dues_ok: 1, eval_dues_total: 1,
+    });
+  });
+
+  test('sans corrigé, aucune mesure : les colonnes restent vides', async () => {
+    const id = (await db.superuser<[{ id: number }]>`SELECT id FROM job WHERE meeting_id = ${MEETING}`)[0].id;
+    await workOnce(deps(new FakeExtractor([reply()])));
+    expect(await jobRow(id)).toMatchObject({ eval_found: null, eval_dues_total: null });
+  });
 });
 
 describe('quand appelle-t-on le modèle ?', () => {

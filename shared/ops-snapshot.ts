@@ -28,6 +28,14 @@ export const snapshotJobSchema = z.strictObject({
   tokens_out: z.number().int().nullable(),
   /** Toute l'analyse : appel au modèle, validation et enregistrement. */
   duration_ms: z.number().int().nullable(),
+  /** L'appel au modèle seul, quand il a eu lieu pour ce job. */
+  call_ms: z.number().int().nullable(),
+  /** Qualité contre le corrigé : des compteurs, pour les seules réunions qui en ont un. */
+  eval_found: z.number().int().nullable(),
+  eval_missed: z.number().int().nullable(),
+  eval_extra: z.number().int().nullable(),
+  eval_dues_ok: z.number().int().nullable(),
+  eval_dues_total: z.number().int().nullable(),
 });
 
 export const snapshotOrgSchema = z.strictObject({ id: z.string(), name: z.string() });
