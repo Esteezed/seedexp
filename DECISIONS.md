@@ -32,4 +32,4 @@ Pour finir le reste, deux points du cadrage sont écartés : « J'ai relu » et 
 
 ## Mesurer sans ajuster
 
-`npm run eval` compare l'extraction à des corrigés fixés avant (m-003, m-010, m-011), par type, responsable et lignes citées, pas par titre. Le prompt n'est jamais ajusté sur ces trois réunions. Premier résultat : 60 % de précision et de rappel. L'écart venait surtout de la validation : le modèle écrivait des noms en clair au lieu de P1, P2. Une fois la validation corrigée, sur les mêmes réponses : 85 %. Le prompt v2 garde 85 % et donne 9 échéances justes sur 11.
+`npm run eval` compare l'extraction à des corrigés fixés avant (m-003, m-010, m-011), par type, responsable et lignes citées, pas par titre. Le prompt n'est jamais ajusté sur ces trois réunions. Premier résultat : 40 % d'éléments en trop et 40 % d'oubliés. L'écart venait surtout de la validation : le modèle écrivait des noms en clair au lieu de P1, P2. Une fois la validation corrigée, sur les mêmes réponses : 15 % de chaque. Le prompt v2 garde 15 % et donne 9 échéances justes sur 11.

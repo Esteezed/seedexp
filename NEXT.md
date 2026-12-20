@@ -8,8 +8,8 @@
 ## Ce que la mesure montre
 
 - **Échéances : 9 justes sur 11.** Les deux fausses, dans m-011, étaient dites par un jour ou un rendez-vous à venir, et le modèle ne les a pas converties. Le code, qui connaît la date de la réunion, pourrait faire ce calcul.
-- **Rappel de 71 % sur m-011.** Deux actions dites dans les mêmes phrases ont été fondues en une. Une autre, au responsable incertain, a été attribuée au lieu d'être marquée « à clarifier ».
-- **Large 4 contre Small 4**, un essai en direct. En raisonnement élevé, Large 4 trouve tout, pour 16 fois le coût et 11 fois l'attente. Rappelé, Small 4 passe de 85 % à 77 % de précision : un passage ne suffit pas pour conclure.
+- **29 % d'oubliés sur m-011.** Deux actions dites dans les mêmes phrases ont été fondues en une. Une autre, au responsable incertain, a été attribuée au lieu d'être marquée « à clarifier ».
+- **Large 4 contre Small 4**, un essai en direct. En raisonnement élevé, Large 4 trouve tout, pour 16 fois le coût et 11 fois l'attente. Relancé, Small 4 passe de 15 % à 23 % d'éléments en trop : un passage ne suffit pas pour conclure.
 
 ## Choisir le modèle par client
 
