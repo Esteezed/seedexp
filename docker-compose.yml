@@ -35,6 +35,9 @@ services:
       DEMO_TODAY: ${DEMO_TODAY:-2026-11-13}
       LOAD_DATA_ON_START: "true"
       DATA_DIR: /app/data
+    # L'instantané du worker, lu par la console de l'opérateur
+    volumes:
+      - ops:/var/lib/releve/ops:ro
     depends_on:
       db:
         condition: service_healthy
@@ -50,6 +53,10 @@ services:
       # Sans clé : réponses enregistrées de fixtures/mistral/, aucun appel payant
       MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
       SIMULATE_FAILURE: ${SIMULATE_FAILURE:-}
+      # Instantané de la file pour la console de l'opérateur : identifiants, statuts, tokens, durées
+      OPS_SNAPSHOT_FILE: /var/lib/releve/ops/instantane.json
+    volumes:
+      - ops:/var/lib/releve/ops
     depends_on:
       db:
         condition: service_healthy
@@ -66,3 +73,4 @@ services:
 
 volumes:
   db-data:
+  ops:

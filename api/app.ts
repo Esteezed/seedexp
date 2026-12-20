@@ -7,9 +7,10 @@ import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fa
 import type { Db } from './db.ts';
 import { ErrorFilter } from './errors.filter.ts';
 import { IngestController } from './ingest/ingest.controller.ts';
+import { OpsController, type OpsConfig } from './ops/ops.controller.ts';
 import { ReadController } from './read/read.controller.ts';
 import { SessionController } from './session/session.controller.ts';
-import { DB, DEMO_TODAY, INGEST_KEY } from './tokens.ts';
+import { DB, DEMO_TODAY, INGEST_KEY, OPS } from './tokens.ts';
 import { ShareController } from './write/share.controller.ts';
 import { WriteController } from './write/write.controller.ts';
 
@@ -20,6 +21,14 @@ export type AppDeps = {
   sessionSecret: string;
   /** Date de référence fixe de la démo, affichée dans l'en-tête (AAAA-MM-JJ). */
   demoToday?: string;
+  /** Console de l'opérateur : où lire l'instantané du worker, les rapports d'évaluation et les réponses enregistrées. */
+  ops?: OpsConfig;
+};
+
+export const DEFAULT_OPS: OpsConfig = {
+  snapshotFile: '/var/lib/releve/ops/instantane.json',
+  evalDir: 'eval/resultats',
+  recordingsDir: 'fixtures/mistral',
 };
 
 export const DEFAULT_DEMO_TODAY = '2026-11-13';
@@ -29,11 +38,12 @@ class AppModule {
   static register(deps: AppDeps): DynamicModule {
     return {
       module: AppModule,
-      controllers: [IngestController, SessionController, ReadController, WriteController, ShareController],
+      controllers: [IngestController, SessionController, ReadController, WriteController, ShareController, OpsController],
       providers: [
         { provide: DB, useValue: deps.db },
         { provide: INGEST_KEY, useValue: deps.ingestKey },
         { provide: DEMO_TODAY, useValue: deps.demoToday ?? DEFAULT_DEMO_TODAY },
+        { provide: OPS, useValue: deps.ops ?? DEFAULT_OPS },
       ],
     };
   }

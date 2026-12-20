@@ -4,6 +4,5 @@ dist
 .git
 .claude
 docs
-eval/resultats
 .env
 .env.*
