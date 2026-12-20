@@ -52,24 +52,31 @@ const SOURCES: Record<string, string> = {
       @case ('ready') {
         @if (store.meeting(); as meeting) {
           <header class="top dark" [class.sharing]="store.sharing()">
-            <div class="bar">
-              <a routerLink="/" class="back">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-                Réunions
-              </a>
+            <a routerLink="/" class="back">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+              Réunions
+            </a>
+            <div class="title-row">
+              <div class="titles">
+                <h1>{{ meeting.title }}</h1>
+                @if (meeting.short_title) {
+                  <p class="short">{{ meeting.short_title }}</p>
+                }
+                <p class="meta">{{ store.sharing() ? when() : summary() }}</p>
+              </div>
+              <!-- L'action de la page : bien visible, à hauteur du titre -->
               @if (store.canEdit() && !store.sharing()) {
-                <button appButton="primary" type="button" id="share-start" (click)="startSharing()">Partager</button>
+                <button appButton="primary" type="button" class="share-start" id="share-start" (click)="startSharing()">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 15V4" /><path d="M7.5 8.5L12 4l4.5 4.5" /><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+                  </svg>
+                  Partager
+                </button>
               }
             </div>
-            <h1>{{ meeting.title }}</h1>
-            @if (meeting.short_title) {
-              <p class="short">{{ meeting.short_title }}</p>
-            }
-            @if (store.sharing()) {
-              <p class="meta">{{ when() }}</p>
-            } @else {
-              <p class="meta">{{ summary() }}</p>
+            @if (!store.sharing()) {
               <app-analysis-state (writeByHand)="writeByHand()" />
               @if (store.turns().length > 0) {
                 <app-timeline />
@@ -81,10 +88,24 @@ const SOURCES: Record<string, string> = {
             <div class="report">
               @if (store.sharing()) {
                 <h2 class="visually-hidden">Lignes à partager</h2>
+                @if (store.shareAll()) {
+                  <div class="all-note dark" role="note">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.8" />
+                    </svg>
+                    <div class="all-text">
+                      <p class="all-title">Tout le compte rendu est sélectionné</p>
+                      <p>Toutes ces lignes et la transcription complète, en lecture seule. Rien ne peut en être retiré.</p>
+                    </div>
+                    <button appButton="secondary" type="button" (click)="store.shareAll.set(false)">Choisir des lignes</button>
+                  </div>
+                }
                 @for (topic of store.synthesis(); track topic.id) {
                   <section class="topic pick-topic" [attr.aria-labelledby]="'topic-' + topic.id">
                     <div class="topic-head">
-                      <input type="checkbox" [checked]="topicState(topic) === 'all'" [indeterminate]="topicState(topic) === 'some'"
+                      <input type="checkbox" [checked]="store.shareAll() || topicState(topic) === 'all'"
+                        [indeterminate]="!store.shareAll() && topicState(topic) === 'some'" [disabled]="store.shareAll()"
                         [attr.aria-label]="'Toutes les lignes de « ' + topic.title + ' »'" (change)="store.pickTopic(topic, $any($event.target).checked)" />
                       <h2 [id]="'topic-' + topic.id">{{ topic.title }}</h2>
                     </div>
@@ -199,7 +220,9 @@ const SOURCES: Record<string, string> = {
               <aside class="share" aria-labelledby="share-title" (keydown.escape)="stopSharing()">
                 <app-share-panel (closed)="stopSharing()" />
               </aside>
-              @if (store.picked().size > 0) {
+              @if (store.shareAll()) {
+                <button appButton="primary" type="button" class="jump" (click)="toPanel()">Partager tout</button>
+              } @else if (store.picked().size > 0) {
                 <button appButton="primary" type="button" class="jump" (click)="toPanel()">Partager ({{ store.picked().size }})</button>
               }
             } @else {
@@ -235,15 +258,33 @@ const SOURCES: Record<string, string> = {
       padding: 28px clamp(20px, 4.5vw, 72px) 30px;
       border-left: 1px solid var(--dark-surface-2);
     }
-    .bar {
+    .title-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      align-items: flex-start;
+      gap: 0 32px;
+    }
+    .titles {
+      flex: 1 1 480px;
+      min-width: 0;
+    }
+    .share-start {
+      flex: none;
+      margin-top: 22px;
+      min-height: 52px;
+      padding: 0 28px 0 22px;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(6, 85, 255, 0.4);
+    }
+    .share-start:hover {
+      box-shadow: 0 12px 34px rgba(6, 85, 255, 0.55);
     }
     .back {
       display: inline-flex;
+      vertical-align: top;
       align-items: center;
       gap: 8px;
       min-height: 44px;
@@ -410,6 +451,40 @@ const SOURCES: Record<string, string> = {
     }
     .pick-topic .topic-head:has(+ app-pick-row) {
       margin-bottom: 12px;
+    }
+    /* « Partager tout le compte rendu » : ce qui sera visible, et comment revenir aux lignes */
+    .all-note {
+      position: sticky;
+      top: 12px;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      margin-top: 32px;
+      padding: 14px 16px 14px 18px;
+      border-radius: 16px;
+      background: var(--dark);
+      color: var(--light);
+      box-shadow: 0 12px 32px rgba(8, 9, 18, 0.18);
+    }
+    .all-note svg {
+      flex: none;
+      color: var(--accent-on-dark);
+    }
+    .all-text {
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+    .all-note p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--dark-text-2);
+    }
+    .all-note .all-title {
+      font-family: Archivo, sans-serif;
+      font-size: 18px;
+      color: var(--light);
     }
     .nothing {
       margin-top: 36px;

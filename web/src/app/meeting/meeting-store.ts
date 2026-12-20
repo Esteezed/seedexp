@@ -278,17 +278,21 @@ export class MeetingStore {
   /** La page est en mode partage : une case par ligne, le panneau à la place de la transcription. */
   readonly sharing = signal(false);
   readonly picked = signal<ReadonlySet<number>>(new Set());
+  /** Le propriétaire a choisi « Partager tout le compte rendu » : toutes les lignes, la transcription comprise. */
+  readonly shareAll = signal(false);
   /** Les lignes cochées, dans l'ordre du compte rendu. */
   readonly pickedItems = computed(() => this.synthesis().flatMap((t) => t.items).filter((i) => this.picked().has(i.id)));
 
   startSharing(itemId?: number): void {
     this.focus.set(null);
     this.picked.set(new Set(itemId === undefined ? [] : [itemId]));
+    this.shareAll.set(false);
     this.sharing.set(true);
   }
 
   stopSharing(): void {
     this.sharing.set(false);
+    this.shareAll.set(false);
     this.picked.set(new Set());
   }
 

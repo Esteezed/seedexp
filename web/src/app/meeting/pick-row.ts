@@ -12,8 +12,8 @@ import { MeetingStore } from './meeting-store';
   selector: 'app-pick-row',
   imports: [ItemMark],
   template: `
-    <label class="pick" [class.on]="checked()">
-      <input type="checkbox" [checked]="checked()" (change)="store.togglePick(item().id)" />
+    <label class="pick" [class.on]="checked()" [class.all]="store.shareAll()">
+      <input type="checkbox" [checked]="checked()" [disabled]="store.shareAll()" (change)="store.togglePick(item().id)" />
       <span class="mark">
         <app-item-mark [kind]="item().kind" [done]="item().done !== null" [label]="markLabel()" />
       </span>
@@ -40,6 +40,13 @@ import { MeetingStore } from './meeting-store';
       background: var(--hover);
     }
     .pick.on {
+      background: var(--selected);
+    }
+    /* Tout le compte rendu est choisi : la ligne est comprise, et ne se décoche pas */
+    .pick.all {
+      cursor: default;
+    }
+    .pick.all:hover {
       background: var(--selected);
     }
     input {
@@ -84,7 +91,7 @@ export class PickRow {
   protected readonly store = inject(MeetingStore);
   readonly item = input.required<Item>();
 
-  protected readonly checked = computed(() => this.store.picked().has(this.item().id));
+  protected readonly checked = computed(() => this.store.shareAll() || this.store.picked().has(this.item().id));
   protected readonly text = computed(() => lineText(this.item()));
   protected readonly markLabel = computed(() => (this.item().done ? 'Action prise en compte' : 'Action'));
   protected readonly sharedWith = computed(() => {

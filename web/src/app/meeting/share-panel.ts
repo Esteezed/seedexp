@@ -7,7 +7,7 @@ import { MeetingApi, errorCode, type Colleague, type Item } from './meeting-api'
 import { MeetingStore } from './meeting-store';
 
 type Message = { text: string; tone: MessageTone };
-type Email = { to: string; subject: string; link: string };
+type Email = { to: string; subject: string; link: string; read: string };
 
 const ERRORS: Record<string, string> = {
   destinataire_a_deja_acces: 'Une de ces personnes lit déjà la réunion : elle voit déjà ces lignes.',
@@ -32,7 +32,7 @@ const ERRORS: Record<string, string> = {
         </svg>
       </button>
     </div>
-    @if (count() === 0) {
+    @if (!all() && count() === 0) {
       <p class="hint">Cochez les lignes à partager.</p>
     }
 
@@ -54,7 +54,7 @@ const ERRORS: Record<string, string> = {
     <div class="combo">
       <input type="text" role="combobox" aria-autocomplete="list" aria-controls="share-colleagues" aria-labelledby="share-to"
         [attr.aria-expanded]="listOpen()" [attr.aria-activedescendant]="activeId()" [placeholder]="placeholder()"
-        [value]="query()" (input)="typed($any($event.target).value)" (focus)="openList()" (blur)="listOpen.set(false)"
+        [value]="query()" (input)="typed($any($event.target).value)" (focus)="openList()" (click)="openList()" (blur)="listOpen.set(false)"
         (keydown)="key($event)" autocomplete="off" />
       @if (listOpen()) {
         <ul id="share-colleagues" role="listbox" aria-label="Collègues">
@@ -71,14 +71,20 @@ const ERRORS: Record<string, string> = {
       }
     </div>
 
-    <label class="check">
-      <input type="checkbox" [checked]="includeQuote()" (change)="includeQuote.set($any($event.target).checked)" />
-      <span>Inclure le sujet, son contexte et la citation</span>
-    </label>
+    @if (!all()) {
+      <label class="check">
+        <input type="checkbox" [checked]="includeQuote()" (change)="includeQuote.set($any($event.target).checked)" />
+        <span>Inclure le sujet, son contexte et la citation</span>
+      </label>
+    }
 
     <p class="label preview-label">{{ previewTitle() }}</p>
     <div class="preview dark">
-      @if (count() === 0) {
+      @if (all()) {
+        <p class="line">Le titre « {{ store.meeting()?.title }} » et la date de la réunion</p>
+        <p class="line">{{ allLines() }}</p>
+        <p class="line">La transcription complète et le déroulé</p>
+      } @else if (count() === 0) {
         <p class="empty">Aucune ligne cochée.</p>
       } @else if (includeQuote()) {
         @for (group of groups(); track group.key) {
@@ -100,9 +106,7 @@ const ERRORS: Record<string, string> = {
           <p class="line">{{ text(item) }}</p>
         }
       }
-      <p class="foot">Partagé par {{ myName() }}. {{ includeQuote()
-        ? 'Ni le titre de la réunion, ni le reste de la transcription ne sont visibles.'
-        : 'Ni la réunion, ni la transcription ne sont visibles.' }}</p>
+      <p class="foot">Partagé par {{ myName() }}. {{ footnote() }}</p>
     </div>
 
     <div class="buttons">
@@ -119,15 +123,20 @@ const ERRORS: Record<string, string> = {
           <p class="demo">Démo : aucun e-mail n’est envoyé. Voici le message qui partirait.</p>
           <p><span class="key">À</span> {{ e.to }}</p>
           <p><span class="key">Objet</span> {{ e.subject }}</p>
-          <p class="body">{{ e.subject }}. Pour les lire : <a [href]="e.link">{{ e.link }}</a></p>
+          <p class="body">{{ e.subject }}. {{ e.read }} : <a [href]="e.link">{{ e.link }}</a></p>
         </div>
       }
     </div>
 
     @if (store.meeting()?.is_owner) {
       <div class="owner">
-        <p>Vous êtes propriétaire de cette réunion : vous pouvez aussi en partager tout le compte rendu, transcription comprise.</p>
-        <button type="button" class="text-btn" [disabled]="busy()" (click)="shareMeeting()">Partager tout le compte rendu</button>
+        @if (all()) {
+          <p>Vous partagez tout le compte rendu. Pour ne partager que certaines lignes, revenez au choix ligne par ligne.</p>
+          <button type="button" class="text-btn" (click)="chooseAll(false)">Partager seulement des lignes</button>
+        } @else {
+          <p>Vous êtes propriétaire de cette réunion : vous pouvez aussi en partager tout le compte rendu, transcription comprise.</p>
+          <button type="button" class="text-btn" (click)="chooseAll(true)">Partager tout le compte rendu</button>
+        }
         @if (readers().length > 0) {
           <p class="sub">Tout le compte rendu est partagé, en lecture seule, avec :</p>
           @for (reader of readers(); track reader.id) {
@@ -460,8 +469,19 @@ export class SharePanel {
 
   protected readonly picked = this.store.pickedItems;
   protected readonly count = computed(() => this.picked().length);
+  /** Tout le compte rendu est choisi (propriétaire seulement) : les cases ne comptent plus. */
+  protected readonly all = this.store.shareAll;
+  protected readonly allLines = computed(() => {
+    const n = this.store.synthesis().flatMap((t) => t.items).length;
+    if (n === 0) return 'Le compte rendu, même sans ligne';
+    if (n === 1) return 'La ligne du compte rendu, avec son sujet et sa citation';
+    return `Les ${lineCount(n)} du compte rendu, avec leurs sujets et leurs citations`;
+  });
   protected readonly myName = computed(() => this.#session.me()?.name ?? '');
-  protected readonly heading = computed(() => (this.count() === 0 ? 'Partager des lignes' : `Partager ${lineCount(this.count())}`));
+  protected readonly heading = computed(() => {
+    if (this.all()) return 'Partager tout le compte rendu';
+    return this.count() === 0 ? 'Partager des lignes' : `Partager ${lineCount(this.count())}`;
+  });
   protected readonly placeholder = computed(() => {
     const org = this.#session.me()?.org_name;
     return org ? `Ajouter un collègue ${ofOrg(org)}` : 'Ajouter un collègue';
@@ -489,6 +509,21 @@ export class SharePanel {
     if (names.length === 0) return 'Ce que vos collègues verront';
     return `Ce que ${firstNames(names)} ${names.length === 1 ? 'verra' : 'verront'}`;
   });
+  /**
+   * Ce que le collègue ne verra pas. Une seule phrase, avec ou sans la case : la citation, quand
+   * elle est incluse, se voit dans l'aperçu au-dessus.
+   */
+  protected readonly footnote = computed(() => {
+    const names = this.recipients().map((r) => r.name);
+    if (this.all()) {
+      const who = names.length === 0 ? 'Vos collègues' : firstNames(names);
+      return `En lecture seule : ${who} ${names.length === 1 ? 'pourra' : 'pourront'} tout lire, sans rien corriger.`;
+    }
+    const who = names.length === 0 ? 'Vos collègues' : firstNames(names);
+    const verb = names.length === 1 ? 'ne verra' : 'ne verront';
+    return `${who} ${verb} rien d’autre : ni le titre de la réunion, ni la transcription complète.`;
+  });
+
   protected readonly shareLabel = computed(() => {
     const names = this.recipients().map((r) => r.name);
     if (names.length === 0) return 'Partager';
@@ -544,10 +579,12 @@ export class SharePanel {
     }
   }
 
+  /** La liste se referme après un choix : elle ne cache pas la suite du panneau. Taper la rouvre. */
   protected add(colleague: Colleague): void {
     this.recipients.update((list) => [...list, colleague]);
     this.query.set('');
     this.active.set(0);
+    this.listOpen.set(false);
     this.message.set(null);
   }
 
@@ -562,13 +599,20 @@ export class SharePanel {
   }
 
   #link(): string {
+    if (this.all()) return `${location.origin}/reunions/${encodeURIComponent(this.store.id() ?? '')}`;
     return `${location.origin}/lignes/${this.picked().map((i) => i.id).join(',')}`;
   }
 
-  /** Partage les lignes cochées avec les destinataires. false si rien n'a été partagé. */
+  protected chooseAll(on: boolean): void {
+    this.store.shareAll.set(on);
+    this.message.set(null);
+    this.email.set(null);
+  }
+
+  /** Partage les lignes cochées, ou tout le compte rendu, avec les destinataires. false si rien n'a été partagé. */
   async #shareLines(): Promise<boolean> {
     this.email.set(null);
-    if (this.count() === 0) {
+    if (!this.all() && this.count() === 0) {
       this.#say('Cochez d’abord au moins une ligne.', 'error');
       return false;
     }
@@ -578,7 +622,9 @@ export class SharePanel {
     }
     this.busy.set(true);
     try {
-      await this.store.shareLines(this.recipients().map((r) => r.id), this.includeQuote());
+      const ids = this.recipients().map((r) => r.id);
+      if (this.all()) await this.store.shareMeeting(ids);
+      else await this.store.shareLines(ids, this.includeQuote());
       return true;
     } catch (error) {
       this.#say(ERRORS[errorCode(error) ?? ''] ?? 'Le partage n’a pas abouti. Réessayez.', 'error');
@@ -588,10 +634,11 @@ export class SharePanel {
     }
   }
 
-  /** « 2 lignes partagées avec Hugo Lemaire. » */
+  /** « 2 lignes partagées avec Hugo Lemaire. », « Tout le compte rendu est partagé avec Hugo Lemaire. » */
   #sharedText(): string {
-    const n = this.count();
     const names = nameList(this.recipients().map((r) => r.name));
+    if (this.all()) return `Tout le compte rendu est partagé avec ${names}, en lecture seule.`;
+    const n = this.count();
     return `${lineCount(n)} ${n === 1 ? 'partagée' : 'partagées'} avec ${names}.`;
   }
 
@@ -602,11 +649,17 @@ export class SharePanel {
     const where = recipients.length === 1 ? 'son onglet' : 'leur onglet';
     if (kind === 'email') {
       this.#say(this.#sharedText(), 'success');
+      // Ni le texte du compte rendu, ni le titre de la réunion : seulement le lien (cadrage, point 4)
       this.email.set({
         to: recipients.map((r) => r.email).join(', '),
-        subject: `${this.myName()} vous a partagé ${lineCount(n)} d’un compte rendu`,
+        subject: this.all()
+          ? `${this.myName()} vous a partagé un compte rendu`
+          : `${this.myName()} vous a partagé ${lineCount(n)} d’un compte rendu`,
         link: this.#link(),
+        read: this.all() ? 'Pour le lire' : n === 1 ? 'Pour la lire' : 'Pour les lire',
       });
+    } else if (this.all()) {
+      this.#say(`${this.#sharedText()} La réunion apparaît dans ${where} « Réunions ».`, 'success');
     } else {
       this.#say(`${this.#sharedText()} ${n === 1 ? 'Elle apparaît' : 'Elles apparaissent'} dans ${where} « Partagé avec moi ».`, 'success');
     }
@@ -615,7 +668,7 @@ export class SharePanel {
 
   /** On transmet un lien, jamais le texte. Sans partage, il mène à une page introuvable. */
   protected async copyLink(): Promise<void> {
-    if (this.count() === 0) {
+    if (!this.all() && this.count() === 0) {
       this.email.set(null);
       this.#say('Cochez d’abord au moins une ligne.', 'error');
       return;
@@ -626,32 +679,18 @@ export class SharePanel {
     const link = this.#link();
     try {
       await navigator.clipboard.writeText(link);
-      this.#say(`${shared}Lien copié : il n’ouvre ces lignes qu’aux personnes à qui elles sont partagées.`, withRecipients ? 'success' : 'neutral');
+      this.#say(`${shared}Lien copié : ${this.#opensFor()}`, withRecipients ? 'success' : 'neutral');
     } catch {
-      this.#say(`${shared}Copiez ce lien : ${link}. Il n’ouvre ces lignes qu’aux personnes à qui elles sont partagées.`, 'neutral');
+      this.#say(`${shared}Copiez ce lien : ${link}. ${this.#opensFor()}`, 'neutral');
     }
     this.email.set(null);
     this.recipients.set([]);
   }
 
-  protected async shareMeeting(): Promise<void> {
-    this.email.set(null);
-    const recipients = this.recipients();
-    if (recipients.length === 0) {
-      this.#say('Choisissez d’abord à qui partager tout le compte rendu.', 'error');
-      return;
-    }
-    this.busy.set(true);
-    try {
-      await this.store.shareMeeting(recipients.map((r) => r.id));
-      const names = nameList(recipients.map((r) => r.name));
-      this.#say(`Tout le compte rendu est partagé avec ${names}, en lecture seule, transcription comprise.`, 'success');
-      this.recipients.set([]);
-    } catch (error) {
-      this.#say(ERRORS[errorCode(error) ?? ''] ?? 'Le partage n’a pas abouti. Réessayez.', 'error');
-    } finally {
-      this.busy.set(false);
-    }
+  #opensFor(): string {
+    return this.all()
+      ? 'il n’ouvre la réunion qu’aux personnes qui y ont accès.'
+      : 'il n’ouvre ces lignes qu’aux personnes à qui elles sont partagées.';
   }
 
   protected async unshareMeeting(reader: { id: string; name: string }): Promise<void> {
