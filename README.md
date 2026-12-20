@@ -107,13 +107,16 @@ Comment c'est tenu à part :
 
 C'est un outil de démo : mesurer ce que rapporte un modèle plus grand, et ce qu'il coûte.
 
-- « Modèle des analyses » propose Mistral Small 4, le modèle par défaut, et Mistral Large 4.
-- **Sans clé**, seul Small 4 est disponible : aucune réponse de Large 4 n'est enregistrée. « Relancer les 12 analyses » relit les réponses enregistrées et ne paie rien.
-- **Avec une clé** dans `.env`, choisissez Large 4 puis relancez. Chaque réunion part en appel réel, payant. La console affiche une estimation avant : environ 0,07 € pour les 12 réunions d'après les tokens de Small 4, plus les tokens du raisonnement de Large 4.
+- « Modèle des analyses » propose cinq réglages, du moins cher au plus cher :
+  - Mistral Small 4, le modèle par défaut, sans raisonnement ;
+  - Mistral 5 Flash, en préversion publique chez Mistral, avec son raisonnement par défaut ;
+  - Mistral Large 4, en raisonnement faible, moyen ou élevé. Plus il raisonne, plus il écrit de tokens : c'est plus cher et plus lent.
+- **Sans clé**, seul Small 4 est disponible : aucune réponse des autres n'est enregistrée. « Relancer les 12 analyses » relit les réponses enregistrées et ne paie rien.
+- **Avec une clé** dans `.env`, choisissez un autre réglage puis relancez. Chaque réunion part en appel réel, payant. La console affiche une estimation avant, tirée des analyses déjà faites avec ce réglage, ou à défaut des tokens de la dernière analyse.
 - La relance remplace les lignes proposées par le modèle. Elle garde celles qu'une personne a corrigées, ajoutées, partagées ou reliées (règle 8).
-- Une réunion déjà analysée par un modèle, avec le même prompt, reprend sa réponse sans nouvel appel. Revenir à Small 4 ne coûte rien.
+- Une réunion déjà analysée avec le même réglage et le même prompt reprend sa réponse sans nouvel appel. Revenir à un réglage déjà essayé ne coûte rien.
 
-« Comparer les modèles » garde une ligne par modèle et version du prompt : analyses, tokens, coût, durée moyenne de l'appel, précision, rappel et échéances justes. Le worker mesure la qualité à la fin de chaque analyse de m-003, m-010 et m-011, contre leurs corrigés de `eval/attendu/`. Les écarts se lisent par rapport à la première ligne, par exemple « × 4,7 » pour le coût ou « +8 pts » pour le rappel.
+« Comparer les modèles » garde une ligne par réglage et version du prompt : analyses, tokens, coût, durée moyenne de l'appel, précision, rappel et échéances justes. Le worker mesure la qualité à la fin de chaque analyse de m-003, m-010 et m-011, contre leurs corrigés de `eval/attendu/`. Les écarts se lisent par rapport à la première ligne, par exemple « × 4,7 » pour le coût ou « +8 pts » pour le rappel. Sous le tableau, « Lire ces mesures » définit la précision, le rappel et les échéances justes.
 
 ## Vérifier
 
