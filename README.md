@@ -29,7 +29,7 @@ docker compose down -v
 | Hugo Lemaire, Cabinet Tilleul | Propriétaire des quatre réunions de la mission Albane. Accueil, « Mes actions » où il marque ses actions « prises en compte », recherche. Sur une réunion : corriger une ligne, en ajouter une, voir la citation dans la transcription |
 | Inès Benali, Cabinet Tilleul | Participante des mêmes réunions. Ne voit pas « Point juridique » (m-010), une réunion de l'autre organisation qui la cite pourtant dans ses partages |
 | Bruno Lacroix, Trois Rivières | Propriétaire de m-010 : seul à voir que ce partage n'a pas été appliqué |
-| Camille Roussel, Cabinet Tilleul | Administratrice. Lit en lecture seule les réunions qu'on lui a partagées, et ne voit pas l'entretien RH (m-005) : le rôle admin n'ouvre aucun contenu |
+| Camille Roussel, Cabinet Tilleul | Administratrice. Lit en lecture seule les réunions qu'on lui a partagées, et ne voit pas l'entretien RH (m-005) : le rôle admin n'ouvre aucun contenu. Propriétaire du « Comité de direction » (m-006) : « Partager » des lignes à Hugo, avec l'aperçu exact de ce qu'il verra, puis les retrouver chez lui sous « Partagé avec moi » |
 | Fatou Diallo, Trois Rivières | m-012, un enregistrement importé où les voix sont à associer à des personnes |
 
 Le choix de la personne est gardé dans un cookie. Pour voir deux personnes à la fois, par exemple deux corrections simultanées de la même ligne, ouvrez la seconde dans une fenêtre de navigation privée.
@@ -102,8 +102,10 @@ Quatre services Docker :
 
 ## Pas encore fait
 
-- Le partage depuis la page Réunion (sélection, aperçu, lien à copier, retrait). Les règles d'accès et leurs tests existent, pas l'écran : l'onglet « Partagé avec moi » reste donc vide dans la démo.
 - Le lien « Modifiée depuis » entre deux décisions, « J'ai relu » et le glossaire.
+- L'envoi réel d'un e-mail : « Envoyer par e-mail » partage vraiment, puis montre le message qui partirait (hors périmètre du brief).
+
+L'onglet « Partagé avec moi » est vide au premier lancement : aucune ligne n'est partagée dans les données fournies.
 
 ## Pour en savoir plus
 
