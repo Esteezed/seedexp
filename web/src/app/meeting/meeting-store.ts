@@ -65,6 +65,10 @@ export class MeetingStore {
       .map((t) => ({ ...t, items: t.items.filter((i) => i.state !== 'rejected') }))
       .filter((t) => t.items.length > 0));
 
+  /** Les lignes retirées par une personne, repliées en bas du compte rendu, d'où on peut les remettre. */
+  readonly removedItems = computed(() =>
+    this.report().topics.flatMap((t) => t.items).filter((i) => i.state === 'rejected'));
+
   /** « Aussi abordé » : les autres sujets, quand ils ont un fait utile. */
   readonly alsoDiscussed = computed(() =>
     this.report().topics.filter((t) => t.context.trim() !== '' && t.items.every((i) => i.state === 'rejected')));
@@ -225,6 +229,20 @@ export class MeetingStore {
     } catch (error) {
       if (error instanceof Conflict) this.#replace(error.current);
       return false;
+    }
+  }
+
+  /** « Remettre » une ligne retirée. false si quelqu'un est passé entre-temps : la ligne est relue. */
+  async restore(item: Item): Promise<boolean> {
+    try {
+      this.#replace(await this.#api.restore(item.id, item.version));
+      return true;
+    } catch (error) {
+      if (error instanceof Conflict) {
+        this.#replace(error.current);
+        return false;
+      }
+      throw error;
     }
   }
 

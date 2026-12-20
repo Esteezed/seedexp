@@ -201,6 +201,47 @@ describe('revenir en arrière', () => {
   });
 });
 
+describe('remettre une ligne retirée', () => {
+  test('une autre personne présente la remet, plus tard : nouvelle correction, signée', async () => {
+    const id = await aiItem();
+    await as(INES).patch(`/api/items/${id}`, { version: 1, state: 'rejected' });
+    const back = await as(THEO).post(`/api/items/${id}/restore`, { version: 2 });
+    expect(back.status).toBe(200);
+    expect(back.json).toMatchObject({ state: 'proposed', version: 3, corrected: { by: { id: THEO } } });
+  });
+
+  test('une ligne à clarifier retrouve sa question', async () => {
+    const id = await aiItem({ state: 'to_clarify', ownerCandidates: [THEO, INES] });
+    await as(INES).patch(`/api/items/${id}`, { version: 1, state: 'rejected' });
+    const back = await as(INES).post(`/api/items/${id}/restore`, { version: 2 });
+    expect(back.json).toMatchObject({ state: 'to_clarify', owner_candidates: [{ id: THEO }, { id: INES }] });
+  });
+
+  test('si quelqu’un est passé entre-temps, rien n’est remis', async () => {
+    const id = await aiItem();
+    await as(INES).patch(`/api/items/${id}`, { version: 1, state: 'rejected' });
+    await as(THEO).post(`/api/items/${id}/restore`, { version: 2 });
+    const result = await as(INES).post(`/api/items/${id}/restore`, { version: 2 });
+    expect(result.status).toBe(409);
+    expect(result.json).toMatchObject({ error: 'version_changee', current: { state: 'proposed' } });
+  });
+
+  test('une ligne qui n’est pas retirée ne se remet pas', async () => {
+    const id = await aiItem();
+    const result = await as(INES).post(`/api/items/${id}/restore`, { version: 1 });
+    expect(result.status).toBe(400);
+    expect(result.json).toEqual({ error: 'ligne_non_retiree' });
+  });
+
+  test('lecture seule ou autre organisation : 404', async () => {
+    const id = await aiItem();
+    await as(INES).patch(`/api/items/${id}`, { version: 1, state: 'rejected' });
+    for (const user of [SHARED, OTHER_ORG]) {
+      expect((await as(user).post(`/api/items/${id}/restore`, { version: 2 })).json, user).toEqual(NOT_FOUND);
+    }
+  });
+});
+
 describe('« Prise en compte »', () => {
   test('le responsable la marque, ce n’est pas une correction, et il peut revenir en arrière', async () => {
     const id = await aiItem({ ownerId: THEO });

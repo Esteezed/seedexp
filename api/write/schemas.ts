@@ -23,7 +23,7 @@ const version = id;
 /**
  * « Corriger » et « Retirer ». Le numéro de version lu est obligatoire : s'il a changé, rien n'est
  * écrasé. L'état « à clarifier » n'est jamais choisi par le client : il disparaît quand une
- * personne est désignée. Remettre une ligne retirée passe par « Annuler ».
+ * personne est désignée. Remettre une ligne retirée a sa propre route, qui relit l'état d'avant.
  */
 export const correctionSchema = z
   .strictObject({
@@ -37,7 +37,7 @@ export const correctionSchema = z
   .refine((body) => Object.keys(body).length > 1);
 export type Correction = z.infer<typeof correctionSchema>;
 
-/** « Annuler » : revient sur sa propre dernière correction, avec le numéro qu'elle a renvoyé. */
+/** « Annuler » et « Remettre » : seulement le numéro de version lu. */
 export const undoSchema = z.strictObject({ version });
 
 export const doneSchema = z.strictObject({ done: z.boolean() });

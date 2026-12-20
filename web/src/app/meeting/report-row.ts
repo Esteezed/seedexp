@@ -285,7 +285,10 @@ export class ReportRow {
         return;
       }
       this.store.selectItem(null);
-      this.store.showToast({ text: 'Ligne retirée.', undo: () => this.#undo(result.saved) });
+      this.store.showToast({
+        text: 'Ligne retirée. Elle reste en bas, sous « Retirées du compte rendu ».',
+        undo: () => this.#undo(result.saved),
+      });
     } catch {
       this.store.showToast({ text: 'L’enregistrement n’a pas abouti. Réessayez.' });
     }

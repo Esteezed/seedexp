@@ -6,7 +6,7 @@ import type { Db } from '../db.ts';
 import { itemIdFrom, meetingIdFrom } from '../read/common.ts';
 import { CurrentUser } from '../session/session.ts';
 import { DB } from '../tokens.ts';
-import { addItem, correctItem, setDone, setNote, undoCorrection } from './items.ts';
+import { addItem, correctItem, restoreItem, setDone, setNote, undoCorrection } from './items.ts';
 import { associateVoice, retryAnalysis } from './meeting.ts';
 import { addItemSchema, correctionSchema, doneSchema, noteSchema, parseBody, undoSchema, voiceSchema } from './schemas.ts';
 
@@ -19,6 +19,14 @@ export class WriteController {
     const id = itemIdFrom(raw);
     const correction = parseBody(correctionSchema, body);
     return this.db.withUser(userId, (tx) => correctItem(tx, id, correction));
+  }
+
+  @Post('items/:id/restore')
+  @HttpCode(200)
+  restore(@CurrentUser() userId: string, @Param('id') raw: string, @Body() body: unknown) {
+    const id = itemIdFrom(raw);
+    const { version } = parseBody(undoSchema, body);
+    return this.db.withUser(userId, (tx) => restoreItem(tx, id, version));
   }
 
   @Post('items/:id/undo')

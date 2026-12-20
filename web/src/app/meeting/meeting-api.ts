@@ -153,6 +153,10 @@ export class MeetingApi {
     return this.#write(this.#http.post<Item>(`/api/items/${id}/undo`, { version }));
   }
 
+  restore(id: number, version: number) {
+    return this.#write(this.#http.post<Item>(`/api/items/${id}/restore`, { version }));
+  }
+
   setDone(id: number, done: boolean) {
     return this.#write(this.#http.put<Item>(`/api/items/${id}/done`, { done }));
   }

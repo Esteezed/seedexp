@@ -106,6 +106,25 @@ export async function undoCorrection(tx: TransactionSql, id: number, version: nu
 }
 
 /**
+ * « Remettre » une ligne retirée, par n'importe quelle personne présente et à tout moment, pas
+ * seulement par « Annuler » juste après. C'est une nouvelle correction, signée par la base. La
+ * ligne retrouve l'état qu'elle avait avant d'être retirée, lu dans l'historique : une ligne
+ * « à clarifier » retrouve sa question, sauf si un responsable a été désigné entre-temps.
+ */
+export async function restoreItem(tx: TransactionSql, id: number, version: number): Promise<PageItem> {
+  const current = await lockWritable(tx, id);
+  if (current.version !== version) return conflict(tx, 'version_changee', id);
+  if (current.state !== 'rejected') throw badRequest('ligne_non_retiree');
+  const [before] = await tx<{ state: string }[]>`
+    SELECT before->>'state' AS state FROM revision
+    WHERE kind = 'item' AND target_id = ${id} AND before->>'state' <> 'rejected'
+    ORDER BY id DESC LIMIT 1`;
+  const state = before?.state === 'to_clarify' && current.owner_id === null ? 'to_clarify' : 'proposed';
+  await tx`UPDATE item SET state = ${state} WHERE id = ${id}`;
+  return reload(tx, id);
+}
+
+/**
  * « Prise en compte » : le responsable de l'action dit qu'il l'a notée. Ce n'est ni un avancement
  * (Relevé n'est pas un outil de suivi), ni une correction. Jamais le modèle (règle 5), et personne
  * à la place du responsable : la comparaison se fait avec l'identité de la transaction.
