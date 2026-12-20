@@ -99,6 +99,18 @@ const SOURCES: Record<string, string> = {
                   @for (item of topic.items; track item.id) {
                     <app-report-row [item]="item" />
                   }
+                  <!-- Corriger se fait sur la ligne ; ajouter, en bas du sujet ou depuis la transcription -->
+                  @if (store.canEdit()) {
+                    @if (addingTo() === topic.id) {
+                      <app-item-form mode="add" [topicId]="topic.id" (closed)="topicAddClosed($event.saved !== null)" />
+                    } @else {
+                      <button appButton="discreet" type="button" class="add-line" (click)="addingTo.set(topic.id)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                          stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                        Ajouter une décision ou une action
+                      </button>
+                    }
+                  }
                 </section>
               }
 
@@ -267,6 +279,10 @@ const SOURCES: Record<string, string> = {
       max-width: 66ch;
       color: #3c3c46;
     }
+    .add-line {
+      margin: 10px 0 0 -12px;
+      gap: 8px;
+    }
     .free {
       margin-top: 44px;
     }
@@ -405,6 +421,14 @@ export class MeetingPage {
   protected writeByHand(): void {
     this.store.addingFree.set(true);
     queueMicrotask(() => document.getElementById('free-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }
+
+  /** Le sujet où le formulaire d'ajout est ouvert, en bas de ses lignes. */
+  protected readonly addingTo = signal<number | null>(null);
+
+  protected topicAddClosed(saved: boolean): void {
+    this.addingTo.set(null);
+    if (saved) this.store.showToast({ text: 'Ligne ajoutée au compte rendu.' });
   }
 
   protected freeClosed(saved: boolean): void {

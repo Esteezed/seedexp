@@ -72,12 +72,9 @@ const WEB_LINK = /^https?:\/\/\S+$/i;
           </form>
         } @else if (editing()) {
           <app-item-form mode="correct" [item]="item()" (closed)="corrected($event)" />
-        } @else if (completing()) {
-          <app-item-form mode="add" [topicId]="item().topic_id" [defaultKind]="item().kind" (closed)="completed($event.saved)" />
         } @else if (store.canEdit()) {
           <div class="commands">
             <button appButton="discreet" type="button" (click)="editing.set(true)">Corriger</button>
-            <button appButton="discreet" type="button" (click)="completing.set(true)">Compléter</button>
             <button appButton="discreet" type="button" class="quiet" (click)="reject()">Retirer</button>
           </div>
         }
@@ -225,7 +222,6 @@ export class ReportRow {
   readonly item = input.required<Item>();
 
   protected readonly editing = signal(false);
-  protected readonly completing = signal(false);
   protected readonly deferred = signal(false);
   protected readonly conflict = signal<Conflict | null>(null);
   protected readonly version = signal<'theirs' | 'mine' | null>(null);
@@ -309,11 +305,6 @@ export class ReportRow {
     }
     const saved = event.saved;
     this.store.showToast({ text: `Ligne corrigée, signée ${saved.corrected?.by?.name ?? ''}.`, undo: () => this.#undo(saved) });
-  }
-
-  protected completed(saved: Item | null): void {
-    this.completing.set(false);
-    if (saved !== null) this.store.showToast({ text: 'Ligne ajoutée au compte rendu.' });
   }
 
   async #undo(saved: Item): Promise<void> {
