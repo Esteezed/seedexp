@@ -4,7 +4,7 @@ import { firstNames, groupBy, initials, lineCount, lineText, nameList, ofOrg } f
 import { Button } from '../ui/button';
 import { Choice } from '../ui/choice';
 import type { MessageTone } from '../ui/state-card';
-import { MeetingApi, errorCode, type Colleague, type Item } from './meeting-api';
+import { MeetingApi, errorCode, type Colleague, type Item, type LineShare } from './meeting-api';
 import { MeetingStore } from './meeting-store';
 
 type Message = { text: string; tone: MessageTone };
@@ -145,6 +145,23 @@ const ERRORS: Record<string, string> = {
           <div class="reader">
             <span>{{ reader.name }}</span>
             <button appButton="discreet" type="button" (click)="unshareMeeting(reader)">Ne plus partager</button>
+          </div>
+        }
+      </div>
+    }
+
+    @if (store.canEdit() && lineShares().length > 0) {
+      <div class="owner">
+        <p>Lignes partagées seules :</p>
+        @for (entry of lineShares(); track entry.item.id + '-' + entry.share.user.id) {
+          <div class="reader line-share">
+            <span class="share-text">
+              <span class="share-title">{{ entry.item.title }}</span>
+              <span class="share-who">avec {{ entry.share.user.name ?? 'une personne' }}</span>
+            </span>
+            <button appButton="discreet" type="button" [attr.aria-label]="unshareLineLabel(entry)" (click)="unshareLine(entry)">
+              Ne plus partager
+            </button>
           </div>
         }
       </div>
@@ -424,6 +441,21 @@ const ERRORS: Record<string, string> = {
       gap: 8px;
       color: var(--text);
     }
+    .line-share {
+      padding: 6px 0;
+    }
+    .line-share + .line-share {
+      border-top: 1px solid var(--rule);
+    }
+    .share-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .share-who {
+      font-size: 14px;
+      color: var(--text-2);
+    }
     @media (max-width: 700px) {
       :host {
         padding: 32px 20px 48px;
@@ -529,6 +561,9 @@ export class SharePanel {
 
   /** Les personnes à qui tout le compte rendu est partagé. */
   protected readonly readers = computed(() => (this.store.meeting()?.people ?? []).filter((p) => p.level === 'shared'));
+  /** Chaque ligne partagée seule, une fois par personne : le retrait se fait ligne par ligne. */
+  protected readonly lineShares = computed(() =>
+    this.store.report().topics.flatMap((t) => t.items).flatMap((item) => item.shares.map((share) => ({ item, share }))));
 
   protected text(item: Item): string {
     return lineText(item);
@@ -679,6 +714,21 @@ export class SharePanel {
     return this.all()
       ? 'il n’ouvre la réunion qu’aux personnes qui y ont accès.'
       : 'il n’ouvre ces lignes qu’aux personnes à qui elles sont partagées.';
+  }
+
+  protected unshareLineLabel(entry: { item: Item; share: LineShare }): string {
+    return `Ne plus partager « ${entry.item.title} » avec ${entry.share.user.name ?? 'cette personne'}`;
+  }
+
+  protected async unshareLine(entry: { item: Item; share: LineShare }): Promise<void> {
+    this.email.set(null);
+    const who = entry.share.user.name ?? 'Cette personne';
+    try {
+      await this.store.unshareLine(entry.item, entry.share.user.id);
+      this.#say(`${who} ne voit plus cette ligne.`, 'success');
+    } catch {
+      this.#say('Le retrait n’a pas abouti. Réessayez.', 'error');
+    }
   }
 
   protected async unshareMeeting(reader: { id: string; name: string }): Promise<void> {
