@@ -26,13 +26,37 @@ docker compose down -v
 
 | Personne | Ce qu'elle montre |
 |---|---|
-| Hugo Lemaire, Cabinet Tilleul | Propriétaire des quatre réunions de la mission Albane. Accueil, « Mes actions » où il marque ses actions « prises en compte », recherche. Sur une réunion : corriger une ligne, en ajouter une, voir la citation dans la transcription |
+| Hugo Lemaire, Cabinet Tilleul | Propriétaire des quatre réunions de la mission Albane. L'Accueil, la recherche, « Mes actions ». Sur une réunion : relire, corriger, ajouter, retirer une ligne, voir sa citation dans la transcription |
 | Inès Benali, Cabinet Tilleul | Participante des mêmes réunions. Ne voit pas « Point juridique » (m-010), une réunion de l'autre organisation qui la cite pourtant dans ses partages |
 | Bruno Lacroix, Trois Rivières | Propriétaire de m-010 : seul à voir que ce partage n'a pas été appliqué |
-| Camille Roussel, Cabinet Tilleul | Administratrice. Lit en lecture seule les réunions qu'on lui a partagées, et ne voit pas l'entretien RH (m-005) : le rôle admin n'ouvre aucun contenu. Propriétaire du « Comité de direction » (m-006) : « Partager » des lignes à Hugo, avec l'aperçu exact de ce qu'il verra, puis les retrouver chez lui sous « Partagé avec moi » |
+| Camille Roussel, Cabinet Tilleul | Administratrice. Lit en lecture seule les réunions qu'on lui a partagées, et ne voit pas l'entretien RH (m-005) : le rôle admin n'ouvre aucun contenu. Propriétaire du « Comité de direction » (m-006), d'où elle partage |
 | Fatou Diallo, Trois Rivières | m-012, un enregistrement importé où les voix sont à associer à des personnes |
 
 Le choix de la personne est gardé dans un cookie. Pour voir deux personnes à la fois, par exemple deux corrections simultanées de la même ligne, ouvrez la seconde dans une fenêtre de navigation privée.
+
+### Une réunion
+
+- Le compte rendu est rangé par sujet. Chaque décision et chaque action cite les lignes de la transcription qui la justifient : un clic les montre.
+- Les barres du haut dessinent la réunion, une barre par prise de parole. Une légende les explique, et le survol d'une barre dit qui parle, quand, et si ce passage est repris dans le compte rendu.
+- « Corriger » une ligne, ou « Ajouter une décision ou une action » en bas d'un sujet. Une ligne corrigée ou ajoutée à la main n'est plus jamais touchée par une nouvelle analyse.
+- « Retirer » une ligne la range en bas, sous « Retirées du compte rendu ». Toute personne présente peut la « Remettre dans le compte rendu ».
+- Le responsable d'une action la marque « prise en compte » : il dit qu'il l'a notée, ce n'est pas un suivi de projet. Le modèle ne coche jamais rien.
+
+### L'Accueil
+
+Trois onglets : « Réunions », « Mes actions » et « Partagé avec moi ». La pastille d'un onglet compte ce qui attend : les actions pas encore prises en compte, les lignes reçues. La recherche porte sur les trois.
+
+### Partager
+
+Connectez-vous comme Camille Roussel et ouvrez le « Comité de direction » (m-006), puis « Partager ».
+
+- Cochez des lignes, ou un sujet entier, et choisissez des collègues de la même organisation. Hugo Lemaire, par exemple : il n'était pas à cette réunion.
+- L'aperçu montre exactement ce qu'ils verront. Par défaut, les lignes seules, sans le titre de la réunion ni la transcription. « Inclure le sujet, son contexte et la citation » ajoute les passages qui les justifient.
+- « Envoyer par e-mail » partage, puis affiche le message qui partirait : aucun e-mail n'est envoyé. « Copier le lien » donne une adresse `/lignes/…`, qui n'ouvre rien à qui n'y a pas accès.
+- Chaque ligne indique ensuite avec qui elle est partagée, et « Ne plus partager avec … » retire l'accès.
+- La propriétaire peut aussi « Partager tout le compte rendu » : toute la réunion, en lecture seule. Les lecteurs sont listés et peuvent être retirés.
+
+Connectez-vous ensuite comme Hugo Lemaire : les lignes sont sous « Partagé avec moi », avec pour chaque action où en est sa prise en compte.
 
 ## Le modèle : réponses enregistrées ou Mistral
 
@@ -100,10 +124,10 @@ Quatre services Docker :
 | `docs/` | Le cadrage (`PROMPT_DEPART.md`), les maquettes, le journal des erreurs de l'agent, les idées écartées |
 | `CLAUDE.md`, `.claude/settings.json` | Les consignes et les garde-fous donnés à l'agent de code |
 
-## Pas encore fait
+## Laissé de côté
 
-- Le lien « Modifiée depuis » entre deux décisions, « J'ai relu » et le glossaire.
-- L'envoi réel d'un e-mail : « Envoyer par e-mail » partage vraiment, puis montre le message qui partirait (hors périmètre du brief).
+- Le lien « Modifiée depuis » entre une décision et celle qu'elle change dans une autre réunion, « J'ai relu » et le glossaire. Ils étaient prévus au cadrage, puis écartés pour finir le reste : voir [NEXT.md](NEXT.md).
+- L'envoi réel d'un e-mail, hors du brief : « Envoyer par e-mail » partage vraiment, puis montre le message qui partirait.
 
 L'onglet « Partagé avec moi » est vide au premier lancement : aucune ligne n'est partagée dans les données fournies.
 
