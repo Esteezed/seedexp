@@ -10,6 +10,7 @@ import { errorCode, log } from '../shared/log.ts';
 import { MistralExtractor, RECORDINGS_DIR, ReplayExtractor, type Extractor } from './extractor.ts';
 import { DEFAULT_TIMINGS } from './jobs.ts';
 import { workOnce, type WorkerDeps } from './process.ts';
+import { writeSnapshot } from './snapshot.ts';
 
 const env = readEnv(
   z.object({
@@ -22,6 +23,9 @@ const env = readEnv(
     REPLAY_DELAY_MS: z.coerce.number().int().min(0).default(3000),
     // Réunions dont la première analyse échoue, séparées par des virgules : SIMULATE_FAILURE=m-007
     SIMULATE_FAILURE: z.string().default(''),
+    // Instantané de la console de l'opérateur, sans contenu de réunion. Vide : pas d'instantané.
+    OPS_SNAPSHOT_FILE: z.string().default(''),
+    OPS_SNAPSHOT_MS: z.coerce.number().int().positive().default(2000),
   }),
   process.env,
 );
@@ -58,8 +62,21 @@ async function slot(): Promise<void> {
   }
 }
 
+/** Toutes les deux secondes : la console voit la file avancer, et sait que le worker tourne. */
+async function snapshots(): Promise<void> {
+  while (!stopping && env.OPS_SNAPSHOT_FILE !== '') {
+    try {
+      await writeSnapshot(sql, env.OPS_SNAPSHOT_FILE, extractor.source);
+    } catch (error) {
+      log.warn({ event: 'instantane_erreur', code: errorCode(error) });
+    }
+    await sleep(env.OPS_SNAPSHOT_MS);
+  }
+}
+
 log.info({ event: 'worker_pret', code: extractor.source, count: env.WORKER_CONCURRENCY });
 const slots = Array.from({ length: env.WORKER_CONCURRENCY }, () => slot());
+void snapshots();
 
 // Arrêt : on termine les analyses en cours si elles finissent vite. Sinon leur bail expire
 // et un autre worker les reprend : rien n'est perdu.
