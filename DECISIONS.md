@@ -28,7 +28,7 @@ Une synthèse par sujet : le contexte, puis les décisions et les actions. Pas d
 
 ## Une tranche étroite
 
-Pour finir le reste, trois points du cadrage sont écartés : le lien « Modifiée depuis » entre deux réunions, « J'ai relu » et l'écran du glossaire. Voir [NEXT.md](NEXT.md).
+Pour finir le reste, deux points du cadrage sont écartés : « J'ai relu » et l'écran du glossaire. Voir [NEXT.md](NEXT.md). Le lien « Modifiée depuis » entre deux réunions est retiré : c'est du suivi de projet, hors du périmètre.
 
 ## Mesurer sans ajuster
 
