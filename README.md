@@ -56,7 +56,7 @@ Connectez-vous comme Camille Roussel et ouvrez le « Comité de direction » (m-
 - Chaque ligne indique ensuite avec qui elle est partagée, et « Ne plus partager avec … » retire l'accès.
 - La propriétaire choisit aussi, en haut du panneau, de partager « Tout le compte rendu » : toute la réunion, en lecture seule. Les lecteurs sont listés en bas du panneau et peuvent être retirés.
 
-Connectez-vous ensuite comme Hugo Lemaire : les lignes sont sous « Partagé avec moi », avec pour chaque action où en est sa prise en compte.
+Connectez-vous ensuite comme Hugo Lemaire : les lignes sont sous « Partagé avec moi », rangées par sujet, avec pour chaque action où en est sa prise en compte.
 
 ## Le modèle : réponses enregistrées ou Mistral
 

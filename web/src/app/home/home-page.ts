@@ -2,7 +2,7 @@ import { Component, DestroyRef, computed, effect, inject, input, signal } from '
 import { RouterLink } from '@angular/router';
 import { MeetingApi } from '../meeting/meeting-api';
 import { Session } from '../session/session';
-import { ackLabel, firstName, lineText, longDate, meetingLink, shortDate, shortDay } from '../shared/format';
+import { dayMonth, firstName, lineText, longDate, meetingLink, shortDate, shortDay } from '../shared/format';
 import { Button } from '../ui/button';
 import { Toast } from '../ui/toast';
 import { Arriving } from './arriving';
@@ -101,16 +101,26 @@ const TOAST_MS = 10_000;
             <div class="lines">
               @for (line of actions(); track line.id) {
                 <app-home-line [line]="line" [pressable]="line.can_ack === true" (toggled)="toggleDone(line)">
-                  <span class="due" [class.late]="late(line)">{{ dueLabel(line) }}</span>
-                  @if (line.topic) {
-                    <br />{{ line.topic.title }}
-                  }
-                  <br />
-                  @if (line.meeting; as meeting) {
-                    <a [routerLink]="['/reunions', meeting.id]">{{ link(meeting.title, meeting.started_at) }}</a>
-                  } @else {
-                    Seule cette ligne vous a été partagée
-                  }
+                  <dl class="facts">
+                    <div>
+                      <dt>Échéance</dt>
+                      <dd class="due" [class.late]="late(line)">{{ dueLabel(line) }}</dd>
+                    </div>
+                    @if (line.topic) {
+                      <div>
+                        <dt>Sujet</dt>
+                        <dd>{{ line.topic.title }}</dd>
+                      </div>
+                    }
+                    <div>
+                      <dt>Réunion</dt>
+                      @if (line.meeting; as meeting) {
+                        <dd><a [routerLink]="['/reunions', meeting.id]">{{ link(meeting.title, meeting.started_at) }}</a></dd>
+                      } @else {
+                        <dd>Non visible : seule cette ligne vous a été partagée</dd>
+                      }
+                    </div>
+                  </dl>
                 </app-home-line>
               } @empty {
                 <p class="soft">{{ searching() ? 'Aucune de vos actions ne contient ces mots.' : 'Aucune action ne vous est attribuée.' }}</p>
@@ -119,15 +129,38 @@ const TOAST_MS = 10_000;
           }
           @case ('shared') {
             <div class="lines">
-              @for (line of shared(); track line.id) {
-                <app-home-line [line]="line" [sideWidth]="260" [text]="lineText(line)">
-                  Partagé par {{ line.shared?.by?.name ?? 'une personne' }}, {{ sharedOn(line) }}
-                  <br />{{ line.topic ? line.topic.title : 'Seule cette ligne vous a été partagée' }}
-                  @if (line.kind === 'action') {
-                    <!-- Seul le responsable la marque ; ici, on lit où elle en est, en toutes lettres -->
-                    <br /><span class="ack" [class.done]="line.done !== null">{{ ackText(line) }}</span>
+              <!-- Rangées par sujet : le sujet et son contexte une seule fois, puis ses lignes -->
+              @for (group of sharedGroups(); track group.key) {
+                <section class="group" [attr.aria-labelledby]="'group-' + group.key">
+                  @if (group.topic; as topic) {
+                    <p class="eyebrow">Sujet</p>
+                    <h2 class="group-title" [id]="'group-' + group.key">{{ topic.title }}</h2>
+                    @if (topic.context) {
+                      <p class="group-context">{{ topic.context }}</p>
+                    }
+                  } @else {
+                    <p class="eyebrow">Sans sujet</p>
+                    <h2 class="group-title" [id]="'group-' + group.key">Lignes partagées seules</h2>
+                    <p class="group-context">Ni leur sujet, ni la citation ne vous ont été partagés.</p>
                   }
-                </app-home-line>
+                  @for (line of group.lines; track line.id) {
+                    <app-home-line [line]="line" [sideWidth]="260" [text]="lineText(line)" [showContext]="false">
+                      <dl class="facts">
+                        <div>
+                          <dt>Partagé par</dt>
+                          <dd>{{ line.shared?.by?.name ?? 'une personne' }}, {{ sharedOn(line) }}</dd>
+                        </div>
+                        @if (line.kind === 'action') {
+                          <!-- Seul le responsable la marque ; ici, on lit où elle en est, en toutes lettres -->
+                          <div>
+                            <dt>Prise en compte</dt>
+                            <dd class="ack" [class.done]="line.done !== null">{{ ackText(line) }}</dd>
+                          </div>
+                        }
+                      </dl>
+                    </app-home-line>
+                  }
+                </section>
               } @empty {
                 <p class="soft">{{ searching() ? 'Aucune ligne partagée ne contient ces mots.' : 'Aucune ligne ne vous a été partagée.' }}</p>
               }
@@ -287,14 +320,52 @@ const TOAST_MS = 10_000;
     .soft {
       color: var(--text-2);
     }
+    /* La colonne de droite d'une ligne : chaque information a son libellé */
+    .facts {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .facts dt {
+      font-size: 12px;
+      line-height: 1.4;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+    .facts dd {
+      margin: 0;
+      color: #3c3c46;
+    }
     .due {
       font-weight: 500;
     }
-    .due.late {
+    .facts .due.late {
       color: var(--error);
     }
-    .ack.done {
+    .facts .ack.done {
       color: var(--text);
+    }
+    .group + .group {
+      margin-top: 40px;
+    }
+    .eyebrow {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+    .group-title {
+      margin: 2px 0 0;
+      font-size: 22px;
+      line-height: 1.25;
+      letter-spacing: -0.3px;
+    }
+    .group-context {
+      margin: 6px 0 14px;
+      max-width: 64ch;
+      font-size: 15px;
+      color: #3c3c46;
     }
     .pager {
       display: flex;
@@ -460,10 +531,23 @@ export class HomePage {
     return lineText(line);
   }
 
-  /** « Prise en compte par Antoine Perrin le 12 octobre. » ou « Pas encore prise en compte ». */
+  /** Sous le libellé « Prise en compte » : « Par Antoine Perrin, le 12 octobre » ou « Pas encore ». */
   protected ackText(line: Line): string {
-    return ackLabel(line.done, false);
+    if (line.done === null) return 'Pas encore';
+    return line.done.by?.name ? `Par ${line.done.by.name}, le ${dayMonth(line.done.at)}` : `Le ${dayMonth(line.done.at)}`;
   }
+
+  /** « Partagé avec moi » par sujet, dans l'ordre des partages ; les lignes sans sujet visible ensemble. */
+  protected readonly sharedGroups = computed(() => {
+    const groups = new Map<string, { key: string; topic: { title: string; context: string } | null; lines: Line[] }>();
+    for (const line of this.shared()) {
+      const key = line.topic ? `t${line.topic.id}` : 'seules';
+      const group = groups.get(key) ?? { key, topic: line.topic, lines: [] };
+      group.lines.push(line);
+      groups.set(key, group);
+    }
+    return [...groups.values()];
+  });
 
   protected sharedOn(line: Line): string {
     return line.shared ? shortDate(line.shared.at) : '';

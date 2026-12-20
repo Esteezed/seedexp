@@ -19,7 +19,7 @@ import type { Line } from './home-api';
       <div class="body">
         <div class="main">
           <p class="title" [class.decision]="line().kind === 'decision'">{{ text() ?? line().title }}</p>
-          @if (line().topic?.context; as context) {
+          @if (showContext() && line().topic?.context; as context) {
             <p class="context">{{ context }}</p>
           }
           @for (evidence of line().evidence ?? []; track $index) {
@@ -104,6 +104,8 @@ export class HomeLine {
   readonly pressable = input(false);
   /** Largeur de la colonne de droite : 210 px pour « Mes actions », 260 pour « Partagé avec moi » (maquettes). */
   readonly sideWidth = input(210);
+  /** « Partagé avec moi » range les lignes par sujet : le contexte est dit une fois, en tête du groupe. */
+  readonly showContext = input(true);
   /** Le texte de la ligne, s'il diffère du titre (« Partagé avec moi » : la phrase telle que partagée). */
   readonly text = input<string | null>(null);
   readonly toggled = output();
