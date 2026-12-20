@@ -68,6 +68,7 @@ Connectez-vous ensuite comme Hugo Lemaire : les lignes sont sous « Partagé ave
 
 - sur une base vide, le démarrage analyse les 12 réunions, soit 12 appels ;
 - ensuite, un appel par réunion qui arrive ;
+- dans la [console de Seedext](#changer-de-modèle), « Relancer les 12 analyses » refait 12 appels avec le modèle choisi, sauf pour une réunion déjà analysée par ce modèle ;
 - ouvrir une page, corriger ou cocher n'appelle jamais le modèle.
 
 Compose lit `.env` tout seul : une clé laissée dans `.env` sert aussi à `docker compose up`.
@@ -90,16 +91,29 @@ Les tokens sont à la charge de Seedext. La console lui montre ce que coûte et 
 
 - Le coût des analyses en euros, et ce qu'il serait pour 1 000 heures de réunion au même prix.
 - Le modèle, la version du prompt, l'état de la file : prêtes, en cours, en attente, en échec, tentatives.
-- Les tokens lus et écrits, la durée moyenne de l'appel au modèle, la qualité mesurée par `npm run eval`.
+- Les tokens lus et écrits, la durée moyenne de l'appel au modèle, la qualité mesurée sur les réunions qui ont un corrigé.
 - Le détail par organisation et par réunion. Aucun contenu de réunion : des identifiants, des statuts, des tokens et des durées.
 
-Les prix sont ceux de la fiche du modèle chez Mistral, relevés le 20 décembre 2026 (`api/ops/usage.ts`). Avec les réponses enregistrées, le coût affiché est celui de l'appel qui les a produites : ce lancement ne paie rien.
+Les prix sont ceux des fiches des modèles chez Mistral, relevés le 20 décembre 2026 (`shared/models.ts`). Avec les réponses enregistrées, le coût affiché est celui de l'appel qui les a produites : ce lancement ne paie rien.
 
 Comment c'est tenu à part :
 
 - Le worker écrit toutes les deux secondes un instantané de ces seules métadonnées dans un volume partagé avec l'API. L'API le sert sur `/api/ops/usage`. Aucune règle d'accès de la base n'a changé.
+- Le choix du modèle et la demande de relance passent par deux petits fichiers de ce volume : l'API les écrit, le worker les lit. L'API ne touche pas la base pour la console. Le worker crée lui-même les jobs de la relance, avec le seul droit d'insérer dans la file (`db/schema.sql`).
 - « Ouvrir la console » pose un cookie d'opérateur, sans vraie authentification, comme le choix de la personne. Sans lui, l'API répond 404. Une personne cliente, administratrice comprise, n'y a pas accès, et ce cookie n'ouvre aucune réunion.
 - En production, la console sortirait de l'application cliente, derrière l'authentification de Seedext.
+
+### Changer de modèle
+
+C'est un outil de démo : mesurer ce que rapporte un modèle plus grand, et ce qu'il coûte.
+
+- « Modèle des analyses » propose Mistral Small 4, le modèle par défaut, et Mistral Large 4.
+- **Sans clé**, seul Small 4 est disponible : aucune réponse de Large 4 n'est enregistrée. « Relancer les 12 analyses » relit les réponses enregistrées et ne paie rien.
+- **Avec une clé** dans `.env`, choisissez Large 4 puis relancez. Chaque réunion part en appel réel, payant. La console affiche une estimation avant : environ 0,07 € pour les 12 réunions d'après les tokens de Small 4, plus les tokens du raisonnement de Large 4.
+- La relance remplace les lignes proposées par le modèle. Elle garde celles qu'une personne a corrigées, ajoutées, partagées ou reliées (règle 8).
+- Une réunion déjà analysée par un modèle, avec le même prompt, reprend sa réponse sans nouvel appel. Revenir à Small 4 ne coûte rien.
+
+« Comparer les modèles » garde une ligne par modèle et version du prompt : analyses, tokens, coût, durée moyenne de l'appel, précision, rappel et échéances justes. Le worker mesure la qualité à la fin de chaque analyse de m-003, m-010 et m-011, contre leurs corrigés de `eval/attendu/`. Les écarts se lisent par rapport à la première ligne, par exemple « × 4,7 » pour le coût ou « +8 pts » pour le rappel.
 
 ## Vérifier
 
@@ -146,6 +160,7 @@ Quatre services Docker :
 ## Laissé de côté
 
 - Le lien « Modifiée depuis » entre une décision et celle qu'elle change dans une autre réunion, « J'ai relu » et le glossaire. Ils étaient prévus au cadrage, puis écartés pour finir le reste : voir [NEXT.md](NEXT.md).
+- « Prise en compte » depuis « Partagé avec moi ». La base ne laisse modifier une ligne qu'aux personnes qui écrivent dans la réunion : il faudrait une règle d'accès de plus, voir [NEXT.md](NEXT.md).
 - L'envoi réel d'un e-mail, hors du brief : « Envoyer par e-mail » partage vraiment, puis montre le message qui partirait.
 
 L'onglet « Partagé avec moi » est vide au premier lancement : aucune ligne n'est partagée dans les données fournies.
