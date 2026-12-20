@@ -1,7 +1,17 @@
 # Empreintes des fichiers protégés. Écrites par « npm run empreintes », jamais à la main.
 # protege: db/acces.sql
 # protege: eval/attendu/**
+# protege: test/authz/**
 2b620169bd1cae4f4b4c3d993f4fdcbef6dd636f314e2c6fbdce678e8e603498  db/acces.sql
 0ba1d571d72d72770e33404a746265fcc0f6a8a178061352798a324f64add0ae  eval/attendu/m-003.json
 dd0f32f561ecfac5d121625676ba200a10cc938f63f0752f3d1f8aa1c99052b0  eval/attendu/m-010.json
 4c9ebb4d7dc8e449e0b17873f5c953ccc9b66515d49b34068186cd412ef5e69b  eval/attendu/m-011.json
+03f13a1d15c5b8b749218a62e5b9667f05b5f99e79a77591fb54b92be5f5331b  test/authz/access-snapshot.ts
+0a96eb3c362f9e86e33d0b89d4ba9fe7f76320c59443db74e0bc5670a7a260f3  test/authz/as-role.ts
+2558a7ba2b7cd788ef419d095d79b1e89a4eb1cabf0d69094116779e818846c0  test/authz/blocked-share.test.ts
+f818401cd1884a95f8fb019d0b4e1624c130f481326b2e0ec7cd56bda03af65f  test/authz/matrix.test.ts
+7300388f041f3c68d4b76cb8bd443e4485664dc07e8f2932aff4a6140b1f7cda  test/authz/new-tables.test.ts
+c3cbff0af0c382e467042eadc16ba1c5ff61cad18935ad402dbe361e18c42c84  test/authz/rights.test.ts
+9777df6f82f98c9595725ba11869cd20f90d6c36e06dad0f7586187c9b54b129  test/authz/roles.test.ts
+5c72db41856317f67382d5ed41e0408ccee0619d099d400c678a72dee3a8ce78  test/authz/structure.test.ts
+ad4e91bcfc7b4afaa8e2fb516155b3a56d585287f452133a693a01a47c9342db  test/authz/with-user.test.ts
