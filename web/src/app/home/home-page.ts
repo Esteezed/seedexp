@@ -2,7 +2,7 @@ import { Component, DestroyRef, computed, effect, inject, input, signal } from '
 import { RouterLink } from '@angular/router';
 import { MeetingApi } from '../meeting/meeting-api';
 import { Session } from '../session/session';
-import { firstName, lineText, longDate, meetingLink, shortDate, shortDay } from '../shared/format';
+import { ackLabel, firstName, lineText, longDate, meetingLink, shortDate, shortDay } from '../shared/format';
 import { Button } from '../ui/button';
 import { Toast } from '../ui/toast';
 import { Arriving } from './arriving';
@@ -123,6 +123,10 @@ const TOAST_MS = 10_000;
                 <app-home-line [line]="line" [sideWidth]="260" [text]="lineText(line)">
                   Partagé par {{ line.shared?.by?.name ?? 'une personne' }}, {{ sharedOn(line) }}
                   <br />{{ line.topic ? line.topic.title : 'Seule cette ligne vous a été partagée' }}
+                  @if (line.kind === 'action') {
+                    <!-- Seul le responsable la marque ; ici, on lit où elle en est, en toutes lettres -->
+                    <br /><span class="ack" [class.done]="line.done !== null">{{ ackText(line) }}</span>
+                  }
                 </app-home-line>
               } @empty {
                 <p class="soft">{{ searching() ? 'Aucune ligne partagée ne contient ces mots.' : 'Aucune ligne ne vous a été partagée.' }}</p>
@@ -289,6 +293,9 @@ const TOAST_MS = 10_000;
     .due.late {
       color: var(--error);
     }
+    .ack.done {
+      color: var(--text);
+    }
     .pager {
       display: flex;
       flex-wrap: wrap;
@@ -451,6 +458,11 @@ export class HomePage {
   /** La phrase telle qu'elle a été partagée : avec le responsable et l'échéance pour une action. */
   protected lineText(line: Line): string {
     return lineText(line);
+  }
+
+  /** « Prise en compte par Antoine Perrin le 12 octobre. » ou « Pas encore prise en compte ». */
+  protected ackText(line: Line): string {
+    return ackLabel(line.done, false);
   }
 
   protected sharedOn(line: Line): string {
