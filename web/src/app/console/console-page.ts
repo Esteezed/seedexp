@@ -193,11 +193,11 @@ const STALE_MS = 15_000;
                     <dt>Échéances justes</dt>
                     <dd>Parmi les actions trouvées dont le corrigé fixe l’échéance, celles qui ont exactement la bonne date. Quand le corrigé n’en prévoit pas, le modèle ne doit pas en inventer.</dd>
                   </div>
-                  <div>
-                    <dt>Élément trouvé</dt>
-                    <dd>Même type (action ou décision), même responsable pour une action, et au moins une ligne de preuve en commun avec le corrigé. Le titre ne compte pas.</dd>
-                  </div>
                 </dl>
+                <p class="sub">
+                  Précision et rappel comptent un élément comme trouvé quand il a le même type (action ou décision), le même responsable pour
+                  une action, et au moins une ligne de preuve en commun avec le corrigé. Le titre ne compte pas.
+                </p>
                 <p class="sub">
                   Mesuré sur les {{ corrigeCount() }} réunions corrigées à la main, qui ne servent jamais à régler le prompt. « × 4,7 » veut dire
                   4,7 fois la première ligne ; « +8 pts », 8 points de pourcentage de plus.
