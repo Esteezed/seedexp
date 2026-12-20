@@ -189,6 +189,8 @@ CREATE TABLE job (
   -- Ce qui a servi : modèle, version du prompt, et d'où vient la réponse
   -- (mistral : appel payant ; replay : réponse enregistrée ; stored : réponse déjà gardée en base)
   model text,
+  -- Le raisonnement envoyé avec l'appel (NULL : le modèle garde son réglage par défaut)
+  reasoning_effort text CHECK (reasoning_effort IN ('none', 'low', 'medium', 'high')),
   prompt_version text,
   response_source text CHECK (response_source IN ('mistral', 'replay', 'stored')),
   tokens_in int,

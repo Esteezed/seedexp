@@ -3,6 +3,7 @@
 // Les organisations avancent en parallèle. Le compteur de tentatives sert de bail : une écriture
 // faite par un worker qui a perdu son job (repris après un arrêt) ne s'applique pas.
 import type { Sql, TransactionSql } from 'postgres';
+import type { ReasoningEffort } from '../shared/models.ts';
 import type { EvalCounts } from './eval-compare.ts';
 
 export const MAX_ATTEMPTS = 3;
@@ -90,6 +91,8 @@ export async function holdLease(tx: TransactionSql, lease: Lease): Promise<void>
 
 export type JobResult = {
   model: string;
+  /** Le raisonnement envoyé avec l'appel ; null s'il ne l'est pas. */
+  reasoningEffort: ReasoningEffort | null;
   promptVersion: string;
   responseSource: 'mistral' | 'replay' | 'stored';
   tokensIn: number | null;
@@ -104,7 +107,8 @@ export async function finishJob(tx: TransactionSql, lease: Lease, result: JobRes
   const e = result.evaluation ?? null;
   await tx`
     UPDATE job SET status = 'done', stage = NULL, locked_at = NULL, finished_at = now(), error_code = NULL,
-                   model = ${result.model}, prompt_version = ${result.promptVersion},
+                   model = ${result.model}, reasoning_effort = ${result.reasoningEffort},
+                   prompt_version = ${result.promptVersion},
                    response_source = ${result.responseSource},
                    tokens_in = ${result.tokensIn}, tokens_out = ${result.tokensOut}, duration_ms = ${result.durationMs},
                    eval_found = ${e?.found ?? null}, eval_missed = ${e?.missed ?? null}, eval_extra = ${e?.extra ?? null},

@@ -19,7 +19,7 @@ import { createTestDatabase, type TestDb } from '../setup/database.ts';
 const dataDir = fileURLToPath(new URL('../../data', import.meta.url));
 const attenduDir = fileURLToPath(new URL('../../eval/attendu', import.meta.url));
 const recordingsDir = fileURLToPath(new URL('../../fixtures/mistral', import.meta.url));
-const LARGE = MODELS.find((m) => m.id !== DEFAULT_MODEL)!.id;
+const LARGE = 'mistral-large-4-0:high';
 
 let db: TestDb;
 beforeAll(async () => {
@@ -45,15 +45,25 @@ describe('le modèle choisi', () => {
     expect(readModelChoice('')).toEqual(MISTRAL_SETTINGS);
   });
 
-  test('un modèle du catalogue : ses réglages, avec le raisonnement qu’il accepte', () => {
+  test('un profil du catalogue : son modèle, avec le raisonnement qu’il accepte', () => {
     const file = join(mkdtempSync(join(tmpdir(), 'releve-choix-')), 'modele.json');
     writeFileSync(file, JSON.stringify({ model: LARGE, chosen_at: new Date().toISOString() }));
     const settings = readModelChoice(file);
     expect(settings).toEqual(settingsFor(LARGE));
-    expect(settings.model).toBe(LARGE);
-    // Large 4 n'accepte pas « none » : le réglage vient du catalogue
-    expect(settings.reasoningEffort).toBe(MODELS.find((m) => m.id === LARGE)!.reasoning_effort);
+    // Large 4 n'accepte pas « none » : le réglage vient du profil
+    expect(settings).toMatchObject({ model: 'mistral-large-4-0', reasoningEffort: 'high' });
     expect(settingsFor(DEFAULT_MODEL)).toEqual(MISTRAL_SETTINGS);
+  });
+
+  test('cinq profils, du moins cher au plus cher ; Flash garde le raisonnement par défaut', () => {
+    expect(MODELS.map((m) => m.id)).toEqual([
+      'mistral-small-2603', 'mistral-5-flash', 'mistral-large-4-0:low', 'mistral-large-4-0:medium', 'mistral-large-4-0:high',
+    ]);
+    expect(settingsFor('mistral-large-4-0:low')).toMatchObject({ model: 'mistral-large-4-0', reasoningEffort: 'low' });
+    expect(settingsFor('mistral-large-4-0:medium')).toMatchObject({ model: 'mistral-large-4-0', reasoningEffort: 'medium' });
+    expect(settingsFor('mistral-5-flash')).toMatchObject({ model: 'mistral-5-flash', reasoningEffort: null });
+    // Un réglage de raisonnement différent est une autre entrée : la réponse gardée ne sert pas
+    expect(settingsFor('mistral-large-4-0:low')).not.toEqual(settingsFor(LARGE));
   });
 });
 

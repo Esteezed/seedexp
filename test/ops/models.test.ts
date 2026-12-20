@@ -19,7 +19,8 @@ import { call, INGEST_KEY, SESSION_SECRET, signIn } from '../setup/http.ts';
 const dataDir = fileURLToPath(new URL('../../data', import.meta.url));
 const evalDir = fileURLToPath(new URL('../../eval/resultats', import.meta.url));
 const recordingsDir = fileURLToPath(new URL('../../fixtures/mistral', import.meta.url));
-const LARGE = MODELS.find((m) => m.id !== DEFAULT_MODEL)!.id;
+const LARGE = 'mistral-large-4-0:high';
+const MEDIUM = 'mistral-large-4-0:medium';
 
 let db: TestDb;
 let app: NestFastifyApplication;
@@ -100,6 +101,10 @@ describe('choisir le modèle', () => {
       expect(result.status).toBe(200);
       expect(JSON.parse(readFileSync(files().modelFile, 'utf8'))).toMatchObject({ model: LARGE });
       expect((await usage()).current_model).toBe(LARGE);
+      for (const profile of ['mistral-5-flash', MEDIUM]) {
+        expect((await call(app, 'POST', '/api/ops/model', { cookie, body: { model: profile } })).status).toBe(200);
+        expect((await usage()).current_model).toBe(profile);
+      }
       // Revenir au modèle de départ reste toujours possible
       expect((await call(app, 'POST', '/api/ops/model', { cookie, body: { model: DEFAULT_MODEL } })).status).toBe(200);
       expect((await usage()).current_model).toBe(DEFAULT_MODEL);
@@ -124,22 +129,32 @@ describe('comparer les modèles', () => {
     const su = db.superuser;
     // Small 4 : m-003 et m-010, avec leur mesure. Puis Large 4 sur les mêmes réunions.
     await su`
-      UPDATE job SET status = 'done', finished_at = now(), model = ${DEFAULT_MODEL}, prompt_version = 'v2',
-                     response_source = 'replay', tokens_in = 1000000, tokens_out = 0, duration_ms = 3000, attempts = 1,
+      UPDATE job SET status = 'done', finished_at = now(), model = ${DEFAULT_MODEL}, reasoning_effort = 'none',
+                     prompt_version = 'v2', response_source = 'replay', tokens_in = 1000000, tokens_out = 0, duration_ms = 3000, attempts = 1,
                      eval_found = 6, eval_missed = 1, eval_extra = 1, eval_dues_ok = 2, eval_dues_total = 3
       WHERE meeting_id IN ('m-003', 'm-010')`;
     for (const meeting of ['m-003', 'm-010']) {
       await su`
-        INSERT INTO job (org_id, meeting_id, status, finished_at, model, prompt_version, response_source,
+        INSERT INTO job (org_id, meeting_id, status, finished_at, model, reasoning_effort, prompt_version, response_source,
                          tokens_in, tokens_out, duration_ms, attempts,
                          eval_found, eval_missed, eval_extra, eval_dues_ok, eval_dues_total)
-        SELECT org_id, id, 'done', now(), ${LARGE}, 'v2', 'mistral', 0, 1000000, 40000, 1, 7, 0, 0, 3, 3
+        SELECT org_id, id, 'done', now(), 'mistral-large-4-0', 'high', 'v2', 'mistral', 0, 1000000, 40000, 1, 7, 0, 0, 3, 3
         FROM meeting WHERE id = ${meeting}`;
     }
+    // Le même modèle, raisonnement moyen, sur m-011 : une autre ligne
+    await su`
+      INSERT INTO job (org_id, meeting_id, status, finished_at, model, reasoning_effort, prompt_version, response_source,
+                       tokens_in, tokens_out, duration_ms, attempts)
+      SELECT org_id, id, 'done', now(), 'mistral-large-4-0', 'medium', 'v2', 'mistral', 0, 500000, 20000, 1
+      FROM meeting WHERE id = 'm-011'`;
     await writeSnapshot(db.worker, files().snapshotFile, 'replay');
     const u = await usage();
-    const small = u.runs.find((r: { model: string }) => r.model === DEFAULT_MODEL);
-    const large = u.runs.find((r: { model: string }) => r.model === LARGE);
+    const small = u.runs.find((r: { profile: string }) => r.profile === DEFAULT_MODEL);
+    const large = u.runs.find((r: { profile: string }) => r.profile === LARGE);
+    const medium = u.runs.find((r: { profile: string }) => r.profile === MEDIUM);
+    expect(u.runs.map((r: { profile: string }) => r.profile)).toEqual([DEFAULT_MODEL, LARGE, MEDIUM]);
+    expect(large.label).toBe('Mistral Large 4, raisonnement élevé');
+    expect(medium).toMatchObject({ analyses: 1, tokens_out: 500_000, eval: null });
     const price = (id: string) => MODELS.find((m) => m.id === id)!;
     expect(small).toMatchObject({ prompt_version: 'v2', analyses: 2, tokens_in: 2_000_000, tokens_out: 0 });
     expect(small.cost_eur).toBeCloseTo(2 * price(DEFAULT_MODEL).input_eur_per_million, 6);
@@ -150,23 +165,27 @@ describe('comparer les modèles', () => {
     expect(large.eval).toEqual({ precision: 100, recall: 100, dues_ok: 6, dues_total: 6, meetings: 2 });
     // La réunion montre sa dernière analyse, celle de Large 4, et sa mesure
     const m003 = u.meetings.find((m: { id: string }) => m.id === 'm-003');
-    expect(m003).toMatchObject({ model: LARGE, eval: { precision: 100, recall: 100, dues_ok: 3, dues_total: 3 } });
+    // La qualité des comptes rendus actuels : leur dernière analyse, mesurée (m-011 ne l'est pas)
+    expect(u.current_eval).toEqual({ precision: 100, recall: 100, dues_ok: 6, dues_total: 6, meetings: 2 });
+    expect(u.meetings.filter((m: { has_corrige: boolean }) => m.has_corrige).map((m: { id: string }) => m.id))
+      .toEqual(['m-003', 'm-010', 'm-011']);
+    expect(m003).toMatchObject({ model: 'mistral-large-4-0', profile: LARGE, eval: { precision: 100, recall: 100, dues_ok: 3, dues_total: 3 } });
   });
 
   test('une réponse reprise garde la durée de l\'appel qui l\'a obtenue', async () => {
     const su = db.superuser;
     // Retour à Small 4 sur m-010 : même entrée, la réponse enregistrée est reprise sans appel
     await su`
-      INSERT INTO job (org_id, meeting_id, status, finished_at, model, prompt_version, response_source,
+      INSERT INTO job (org_id, meeting_id, status, finished_at, model, reasoning_effort, prompt_version, response_source,
                        tokens_in, tokens_out, duration_ms, attempts)
-      SELECT org_id, id, 'done', now(), ${DEFAULT_MODEL}, 'v2', 'stored', 1000000, 0, 40, 1
+      SELECT org_id, id, 'done', now(), ${DEFAULT_MODEL}, 'none', 'v2', 'stored', 1000000, 0, 40, 1
       FROM meeting WHERE id = 'm-010'`;
     await writeSnapshot(db.worker, files().snapshotFile, 'replay');
     const u = await usage();
     const recorded = JSON.parse(readFileSync(join(recordingsDir, 'm-010.json'), 'utf8')).duration_ms;
     const m010 = u.meetings.find((m: { id: string }) => m.id === 'm-010');
     expect(m010).toMatchObject({ response_source: 'stored', call_ms: recorded });
-    const small = u.runs.find((r: { model: string }) => r.model === DEFAULT_MODEL);
+    const small = u.runs.find((r: { profile: string }) => r.profile === DEFAULT_MODEL);
     expect(small.avg_call_ms).not.toBeNull();
   });
 });

@@ -22,6 +22,7 @@ export const snapshotJobSchema = z.strictObject({
   attempts: z.number().int(),
   error_code: z.string().nullable(),
   model: z.string().nullable(),
+  reasoning_effort: z.enum(['none', 'low', 'medium', 'high']).nullable(),
   prompt_version: z.string().nullable(),
   response_source: z.enum(['mistral', 'replay', 'stored']).nullable(),
   tokens_in: z.number().int().nullable(),

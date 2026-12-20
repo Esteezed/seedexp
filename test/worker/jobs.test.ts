@@ -34,7 +34,7 @@ beforeEach(async () => {
 });
 
 const ORGS = ['org-tilleul', 'org-trois-rivieres'];
-const result = { model: 'm', promptVersion: 'v', responseSource: 'replay' as const, tokensIn: 1, tokensOut: 2, durationMs: 3 };
+const result = { model: 'm', reasoningEffort: 'none' as const, promptVersion: 'v', responseSource: 'replay' as const, tokensIn: 1, tokensOut: 2, durationMs: 3 };
 const finish = (lease: Lease) => db.worker.begin((tx) => finishJob(tx, lease, result));
 const job = async (id: number) => {
   const [row] = await db.superuser`SELECT status, attempts, error_code, stage, locked_at IS NOT NULL AS locked,

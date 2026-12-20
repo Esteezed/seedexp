@@ -17,7 +17,8 @@ export type ModelSettings = {
   model: string;
   temperature: number;
   maxTokens: number;
-  reasoningEffort: ReasoningEffort;
+  /** null : le paramètre n'est pas envoyé, le modèle garde son réglage par défaut. */
+  reasoningEffort: ReasoningEffort | null;
 };
 
 export type PreparedInput = {

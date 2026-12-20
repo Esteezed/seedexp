@@ -7,22 +7,22 @@ import { join } from 'node:path';
 import type { Sql } from 'postgres';
 import { z } from 'zod';
 import { errorCode, log } from '../shared/log.ts';
+import { EVAL_MEETINGS } from '../shared/eval-meetings.ts';
 import { modelProfile } from '../shared/models.ts';
 import { corrigeSchema, evalCounts, type Corrige, type EvalCounts } from './eval-compare.ts';
 import { MISTRAL_SETTINGS } from './extractor.ts';
 import type { ModelSettings } from './prepare.ts';
 import type { ValidExtraction } from './validate.ts';
 
-/** Les réunions qui servent à mesurer (cadrage, point 8), comme `npm run eval`. */
-export const EVAL_MEETINGS = ['m-003', 'm-010', 'm-011'];
+export { EVAL_MEETINGS };
 
 const choiceSchema = z.object({ model: z.string() });
 
-/** Les réglages d'un modèle du catalogue. Le modèle de départ garde exactement les siens. */
-export function settingsFor(model: string): ModelSettings {
-  const profile = modelProfile(model);
-  if (profile === undefined || model === MISTRAL_SETTINGS.model) return MISTRAL_SETTINGS;
-  return { ...MISTRAL_SETTINGS, model: profile.id, reasoningEffort: profile.reasoning_effort };
+/** Les réglages d'un profil du catalogue. Le modèle de départ garde exactement les siens. */
+export function settingsFor(profileId: string): ModelSettings {
+  const profile = modelProfile(profileId);
+  if (profile === undefined || profileId === MISTRAL_SETTINGS.model) return MISTRAL_SETTINGS;
+  return { ...MISTRAL_SETTINGS, model: profile.model, reasoningEffort: profile.reasoning_effort };
 }
 
 /** Le modèle choisi dans la console. Sans choix lisible, le modèle de départ. */

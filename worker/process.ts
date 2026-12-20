@@ -119,6 +119,7 @@ export async function runJob(deps: WorkerDeps, lease: Lease): Promise<RunOutcome
     const durationMs = Date.now() - started;
     const saved = await saveExtraction(deps.sql, lease, context, extraction, {
       model: input.settings.model,
+      reasoningEffort: input.settings.reasoningEffort,
       promptVersion: input.promptVersion,
       responseSource: obtained.source,
       tokensIn: obtained.tokensIn,

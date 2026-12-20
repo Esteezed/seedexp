@@ -1,5 +1,6 @@
 // Ce que coûtent les analyses, calculé à partir de l'instantané du worker. Fonction pure.
-import { DEFAULT_MODEL, MODELS, modelProfile, PRICES_CHECKED_ON } from '../../shared/models.ts';
+import { EVAL_MEETINGS } from '../../shared/eval-meetings.ts';
+import { DEFAULT_MODEL, MODELS, modelProfile, PRICES_CHECKED_ON, profileOf, type ReasoningEffort } from '../../shared/models.ts';
 import type { OpsSnapshot, SnapshotJob } from '../../shared/ops-snapshot.ts';
 import type { EvalScore, EvalSummary, Recording } from './sources.ts';
 
@@ -11,6 +12,8 @@ export type MeetingUsage = {
   attempts: number;
   error_code: string | null;
   model: string | null;
+  /** Le profil de la console : le modèle et son raisonnement. */
+  profile: string | null;
   prompt_version: string | null;
   response_source: SnapshotJob['response_source'];
   tokens_in: number | null;
@@ -25,13 +28,16 @@ export type MeetingUsage = {
   cost_eur: number | null;
   /** Ce qui a été payé pendant ce lancement : seulement les appels faits en direct. */
   paid_eur: number;
+  /** La réunion a un corrigé dans eval/attendu/ : sa qualité se mesure à la fin de l'analyse. */
+  has_corrige: boolean;
   eval: EvalScore | null;
 };
 
 export type OrgUsage = { id: string; name: string; meetings: number; done: number; tokens_in: number; tokens_out: number; cost_eur: number };
 
-/** Une ligne de la comparaison : un modèle et une version du prompt, la dernière analyse de chaque réunion. */
+/** Une ligne de la comparaison : un profil et une version du prompt, la dernière analyse de chaque réunion. */
 export type RunUsage = {
+  profile: string;
   model: string;
   label: string;
   prompt_version: string;
@@ -46,8 +52,10 @@ export type RunUsage = {
 
 export type ModelOption = {
   id: string;
+  model: string;
   label: string;
-  reasoning_effort: string;
+  reasoning_effort: ReasoningEffort | null;
+  preview: boolean;
   input_eur_per_million: number;
   output_eur_per_million: number;
   card: string;
@@ -81,13 +89,17 @@ export type Usage = {
   orgs: OrgUsage[];
   meetings: MeetingUsage[];
   runs: RunUsage[];
+  /** La qualité des comptes rendus actuels, mesurée par le worker sur les réunions corrigées. */
+  current_eval: (EvalScore & { meetings: number }) | null;
+  /** Le dernier rapport de `npm run eval`. */
   eval: Omit<EvalSummary, 'meetings'> | null;
 };
 
 export type OperatorState = { currentModel: string; relaunchPending: boolean };
 
+/** Le prix ne dépend que du modèle, pas du raisonnement : celui-ci se paie en tokens écrits. */
 export function costEur(model: string | null, tokensIn: number | null, tokensOut: number | null): number | null {
-  const price = modelProfile(model);
+  const price = MODELS.find((m) => m.model === model);
   if (price === undefined || tokensIn === null || tokensOut === null) return null;
   return (tokensIn * price.input_eur_per_million + tokensOut * price.output_eur_per_million) / 1_000_000;
 }
@@ -118,15 +130,16 @@ function score(counts: Counts[]): EvalScore | null {
 }
 
 /**
- * L'appel au modèle. La réponse enregistrée garde la durée du sien. Une réponse reprise
- * (même modèle, même prompt, même réunion) garde celle de l'analyse qui l'a obtenue.
+ * L'appel au modèle. La réponse enregistrée garde la durée du sien. Une réponse reprise (même
+ * modèle, même raisonnement, même prompt, même réunion) garde celle de l'analyse qui l'a obtenue.
  */
 function callMs(job: SnapshotJob, recordings: Map<string, Recording>, jobs: SnapshotJob[]): number | null {
   if (job.response_source === 'replay') return recordings.get(job.meeting_id)?.duration_ms ?? null;
   if (job.response_source === 'mistral') return job.call_ms;
   const origin = jobs.findLast((j) =>
     j.id < job.id && j.status === 'done' && j.meeting_id === job.meeting_id && j.model === job.model
-    && j.prompt_version === job.prompt_version && (j.response_source === 'replay' || j.response_source === 'mistral'));
+    && j.reasoning_effort === job.reasoning_effort && j.prompt_version === job.prompt_version
+    && (j.response_source === 'replay' || j.response_source === 'mistral'));
   return origin === undefined ? null : callMs(origin, recordings, jobs);
 }
 
@@ -145,6 +158,7 @@ export function buildUsage(
   const { meetings: reportMeetings, ...reportTotals } = evaluation ?? { meetings: {} };
   const jobs = snapshot?.jobs ?? [];
   const meetings: MeetingUsage[] = [];
+  const currentCounts: Counts[] = [];
 
   for (const meeting of snapshot?.meetings ?? []) {
     // La dernière analyse de la réunion : c'est elle qui a écrit le compte rendu, ou qui est en cours
@@ -153,6 +167,7 @@ export function buildUsage(
     const cost = done ? costEur(job.model, job.tokens_in, job.tokens_out) : null;
     // La mesure du worker ; à défaut, le rapport de npm run eval s'il porte sur le même modèle et le même prompt
     const counts = done ? jobCounts(job) : null;
+    if (counts !== null) currentCounts.push(counts);
     const report = (reportMeetings as Record<string, EvalScore>)[meeting.id];
     const sameAsReport = done && evaluation !== null && job.model === evaluation.model && job.prompt_version === evaluation.prompt_version;
     meetings.push({
@@ -163,6 +178,7 @@ export function buildUsage(
       attempts: job?.attempts ?? 0,
       error_code: job?.error_code ?? null,
       model: job?.model ?? null,
+      profile: job ? (profileOf(job.model, job.reasoning_effort)?.id ?? null) : null,
       prompt_version: job?.prompt_version ?? null,
       response_source: job?.response_source ?? null,
       tokens_in: done ? job.tokens_in : null,
@@ -173,6 +189,7 @@ export function buildUsage(
       turns: meeting.turns,
       cost_eur: cost,
       paid_eur: done && job.response_source === 'mistral' ? (cost ?? 0) : 0,
+      has_corrige: EVAL_MEETINGS.includes(meeting.id),
       eval: counts !== null ? score([counts]) : sameAsReport && report !== undefined ? report : null,
     });
   }
@@ -187,7 +204,7 @@ export function buildUsage(
     worker: snapshot === null ? null : { written_at: snapshot.written_at, source: snapshot.source },
     prices,
     models: MODELS.map((m) => ({
-      id: m.id, label: m.label, reasoning_effort: m.reasoning_effort,
+      id: m.id, model: m.model, label: m.label, reasoning_effort: m.reasoning_effort, preview: m.preview,
       input_eur_per_million: m.input_eur_per_million, output_eur_per_million: m.output_eur_per_million,
       card: m.card, available: live || m.id === DEFAULT_MODEL,
     })),
@@ -224,16 +241,22 @@ export function buildUsage(
     }),
     meetings,
     runs: buildRuns(jobs, recordings),
+    current_eval: withMeetings(currentCounts),
     eval: evaluation === null ? null : (reportTotals as Omit<EvalSummary, 'meetings'>),
   };
 }
 
-/** Une ligne par modèle et version du prompt, dans l'ordre où ils ont servi la première fois. */
+function withMeetings(counts: Counts[]): (EvalScore & { meetings: number }) | null {
+  const total = score(counts);
+  return total === null ? null : { ...total, meetings: counts.length };
+}
+
+/** Une ligne par profil et version du prompt, dans l'ordre où ils ont servi la première fois. */
 function buildRuns(jobs: SnapshotJob[], recordings: Map<string, Recording>): RunUsage[] {
   const latest = new Map<string, Map<string, SnapshotJob>>();
   for (const job of jobs) {
     if (job.status !== 'done' || job.model === null || job.prompt_version === null) continue;
-    const key = `${job.model}\u0000${job.prompt_version}`;
+    const key = `${job.model}\u0000${job.reasoning_effort}\u0000${job.prompt_version}`;
     if (!latest.has(key)) latest.set(key, new Map());
     latest.get(key)!.set(job.meeting_id, job);
   }
@@ -242,10 +265,12 @@ function buildRuns(jobs: SnapshotJob[], recordings: Map<string, Recording>): Run
     const first = runJobs[0]!;
     const total = (pick: (j: SnapshotJob) => number | null) => runJobs.reduce((n, j) => n + (pick(j) ?? 0), 0);
     const counts = runJobs.map(jobCounts).filter((c): c is Counts => c !== null);
-    const evalScore = score(counts);
+    const profile = profileOf(first.model, first.reasoning_effort);
     return {
+      // Un profil retiré du catalogue garde sa ligne, sous son nom d'API
+      profile: profile?.id ?? `${first.model}:${first.reasoning_effort ?? 'défaut'}`,
       model: first.model!,
-      label: modelProfile(first.model)?.label ?? first.model!,
+      label: profile?.label ?? first.model!,
       prompt_version: first.prompt_version!,
       analyses: runJobs.length,
       tokens_in: total((j) => j.tokens_in),
@@ -255,7 +280,7 @@ function buildRuns(jobs: SnapshotJob[], recordings: Map<string, Recording>): Run
         const ms = callMs(j, recordings, jobs);
         return ms === null ? [] : [ms];
       })),
-      eval: evalScore === null ? null : { ...evalScore, meetings: counts.length },
+      eval: withMeetings(counts),
     };
   });
 }

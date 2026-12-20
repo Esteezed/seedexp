@@ -14,6 +14,7 @@
 // Un corrigé ou une réponse qui manque est signalé, et le code de sortie vaut 1.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import { EVAL_MEETINGS } from '../shared/eval-meetings.ts';
 import { loadContextsFromData, type MeetingContext } from '../worker/context.ts';
 import {
   MISTRAL_SETTINGS, MistralExtractor, RECORDINGS_DIR, recordedResponseSchema, type RecordedResponse,
@@ -26,9 +27,6 @@ import {
   compareMeeting, corrigeSchema, dueStats, flattenItems, ownerText, summarize,
   type Corrige, type Counts, type ExpectedItem, type MeetingComparison,
 } from '../worker/eval-compare.ts';
-
-/** Les trois réunions qui servent à mesurer (cadrage, point 8). */
-const EVAL_MEETINGS = ['m-003', 'm-010', 'm-011'];
 
 const root = resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2);

@@ -70,6 +70,14 @@ describe('requête', () => {
     });
   });
 
+  test('sans réglage de raisonnement : le paramètre n’est pas envoyé, le modèle garde le sien', async () => {
+    next = { status: 200, body: completion('{"topics": []}') };
+    const settings = { ...MISTRAL_SETTINGS, model: 'mistral-5-flash', reasoningEffort: null };
+    await extractor().extract('m-test', { ...input, settings });
+    expect(requests[0]!.body).toMatchObject({ model: 'mistral-5-flash' });
+    expect(requests[0]!.body).not.toHaveProperty('reasoning_effort');
+  });
+
   test('schéma strict : tout objet ferme ses champs et les exige tous', () => {
     const visit = (node: unknown): void => {
       if (Array.isArray(node)) return node.forEach(visit);

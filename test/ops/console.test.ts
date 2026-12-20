@@ -23,8 +23,8 @@ let app: NestFastifyApplication;
 let snapshotFile: string;
 
 const MEETING_KEYS = [
-  'analysis_ms', 'attempts', 'call_ms', 'cost_eur', 'duration_minutes', 'error_code', 'eval', 'id', 'model',
-  'org_id', 'paid_eur', 'prompt_version', 'response_source', 'stage', 'status', 'tokens_in', 'tokens_out', 'turns',
+  'analysis_ms', 'attempts', 'call_ms', 'cost_eur', 'duration_minutes', 'error_code', 'eval', 'has_corrige', 'id', 'model',
+  'org_id', 'paid_eur', 'profile', 'prompt_version', 'response_source', 'stage', 'status', 'tokens_in', 'tokens_out', 'turns',
 ];
 
 beforeAll(async () => {

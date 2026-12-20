@@ -113,7 +113,7 @@ export class MistralExtractor implements Extractor {
           ],
           temperature: input.settings.temperature,
           maxTokens: input.settings.maxTokens,
-          reasoningEffort: input.settings.reasoningEffort,
+          ...(input.settings.reasoningEffort === null ? {} : { reasoningEffort: input.settings.reasoningEffort }),
           responseFormat: {
             type: 'json_schema',
             jsonSchema: { name: OUTPUT_SCHEMA_NAME, schemaDefinition: OUTPUT_JSON_SCHEMA, strict: true },
