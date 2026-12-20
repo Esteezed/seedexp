@@ -132,6 +132,20 @@ describe('Partagé avec moi', () => {
     await db.superuser`DELETE FROM item_share WHERE item_id = ${f.notShared} AND user_id = 'u-103'`;
   });
 
+  test('la citation, seulement si la case a été cochée : l’aperçu du partage dit vrai', async () => {
+    const without = await get('u-105', '/api/shared-with-me');
+    expect(without.json.items[0].evidence).toEqual([]);
+    const withQuote = await get('u-106', '/api/shared-with-me');
+    expect(withQuote.json.items[0].evidence).toEqual([{ turn_idx: 5, quote: 'Citation de test', speaker: null, start: null }]);
+  });
+
+  test('une ligne retirée du compte rendu n’y apparaît plus, et revient si on la remet', async () => {
+    await db.superuser`UPDATE item SET state = 'rejected' WHERE id = ${f.sharedWithoutQuote}`;
+    expect((await get('u-105', '/api/shared-with-me')).json.items).toEqual([]);
+    await db.superuser`UPDATE item SET state = 'proposed' WHERE id = ${f.sharedWithoutQuote}`;
+    expect((await get('u-105', '/api/shared-with-me')).json.items).toHaveLength(1);
+  });
+
   test('rien de reçu : liste vide', async () => {
     expect((await get('u-102', '/api/shared-with-me')).json).toEqual({ items: [] });
   });

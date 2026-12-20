@@ -70,7 +70,10 @@ export async function listMyActions(tx: TransactionSql, words: string[] = []) {
   };
 }
 
-/** « Partagé avec moi » : des lignes, pas des réunions. Jamais le titre de la réunion. */
+/**
+ * « Partagé avec moi » : des lignes, pas des réunions. Jamais le titre de la réunion. Une ligne
+ * retirée du compte rendu n'y figure plus : un partage est un accès à la ligne telle qu'elle est.
+ */
 export async function listSharedWithMe(tx: TransactionSql, words: string[] = []) {
   const rows = await tx<(Joined & Share)[]>`
     SELECT ${itemColumns(tx)},
@@ -79,13 +82,16 @@ export async function listSharedWithMe(tx: TransactionSql, words: string[] = [])
     FROM item_share s
     JOIN item i ON i.id = s.item_id
     LEFT JOIN topic t ON t.id = i.topic_id
-    WHERE s.user_id = authz.uid() ${itemMatches(tx, words)}
+    WHERE s.user_id = authz.uid() AND i.state <> 'rejected' ${itemMatches(tx, words)}
     ORDER BY s.shared_at DESC, i.id`;
   const people = await loadPeople(tx, [...personIds(rows), ...rows.map((r) => r.shared_by)]);
+  // La citation, seulement si la case a été cochée (la règle de item_evidence en décide)
+  const evidence = await loadEvidence(tx, rows.map((r) => r.id));
   return {
     items: rows.map((row) => ({
       ...toItemView(row, people),
       topic: topicOf(row),
+      evidence: evidence.get(row.id) ?? [],
       shared: shareView(row, people(row.shared_by)),
     })),
   };
