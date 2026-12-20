@@ -3,7 +3,7 @@
 import type { PendingQuery, Row } from 'postgres';
 import type { TransactionSql } from '../db.ts';
 import { loadPeople, type Person } from './common.ts';
-import { itemColumns, loadEvidence, loadNotes, personIds, toPageItem, type ItemRow } from './items.ts';
+import { itemColumns, loadEvidence, loadNotes, loadShares, personIds, sharePeople, toPageItem, type ItemRow } from './items.ts';
 import { meetingMatches } from './search.ts';
 
 export const PAGE_SIZE = 20;
@@ -156,7 +156,8 @@ export async function readReport(tx: TransactionSql, id: string) {
   // Une transaction tient sur une seule connexion : les requêtes se suivent
   const evidence = await loadEvidence(tx, ids);
   const notes = await loadNotes(tx, ids);
-  const people = await loadPeople(tx, [...personIds(items), ...topics.map((t) => t.updated_by)]);
+  const shares = await loadShares(tx, ids);
+  const people = await loadPeople(tx, [...personIds(items), ...topics.map((t) => t.updated_by), ...sharePeople(shares)]);
   // « Écartés » : repliés en bas de la page, cinq au plus. Ceux qu'une personne a gardés sont
   // devenus des lignes et n'y figurent plus.
   const setAside = await tx<{ id: number; title: string; reason: string; evidence: number[] }[]>`
@@ -169,7 +170,7 @@ export async function readReport(tx: TransactionSql, id: string) {
       last_changed: updated_by === null ? null : { at: updated_at, by: people(updated_by) },
       items: items
         .filter((item) => item.topic_id === topic.id)
-        .map((item) => toPageItem(item, people, evidence, notes)),
+        .map((item) => toPageItem(item, people, evidence, notes, shares)),
     })),
     set_aside: setAside,
   };

@@ -111,20 +111,42 @@ export async function loadNotes(tx: TransactionSql, itemIds: number[]): Promise<
   return new Map(rows.map(({ item_id, ...note }) => [item_id, note]));
 }
 
-/** Une ligne telle que la page Réunion l'affiche : sa vue, son sujet, sa citation et sa note. */
-export type PageItem = ItemView & { topic_id: number; evidence: Evidence[]; note: Note | null };
+export type ShareRow = { item_id: number; user_id: string; include_quote: boolean; shared_by: string; shared_at: Date };
+export type Share = { user: Person; include_quote: boolean; by: Person | null; at: Date };
+
+/**
+ * Avec qui chaque ligne est partagée. La règle ne montre les partages qu'aux personnes
+ * présentes (et à chacun le sien) : une personne qui lit seulement n'en voit aucun.
+ */
+export async function loadShares(tx: TransactionSql, itemIds: number[]): Promise<ShareRow[]> {
+  if (itemIds.length === 0) return [];
+  return tx<ShareRow[]>`
+    SELECT s.item_id, s.user_id, s.include_quote, s.shared_by, s.shared_at
+    FROM item_share s JOIN app_user u ON u.id = s.user_id
+    WHERE s.item_id IN ${tx(itemIds)} AND s.user_id <> authz.uid()
+    ORDER BY s.item_id, u.name, s.user_id`;
+}
+
+export const sharePeople = (shares: ShareRow[]) => shares.flatMap((s) => [s.user_id, s.shared_by]);
+
+/** Une ligne telle que la page Réunion l'affiche : sa vue, son sujet, sa citation, sa note, ses partages. */
+export type PageItem = ItemView & { topic_id: number; evidence: Evidence[]; note: Note | null; shares: Share[] };
 
 export function toPageItem(
   row: ItemRow,
   people: People,
   evidence: Map<number, Evidence[]>,
   notes: Map<number, Note>,
+  shares: ShareRow[],
 ): PageItem {
   return {
     ...toItemView(row, people),
     topic_id: row.topic_id,
     evidence: evidence.get(row.id) ?? [],
     note: notes.get(row.id) ?? null,
+    shares: shares
+      .filter((s) => s.item_id === row.id)
+      .map((s) => ({ user: people(s.user_id)!, include_quote: s.include_quote, by: people(s.shared_by), at: s.shared_at })),
   };
 }
 
@@ -134,5 +156,6 @@ export async function loadPageItem(tx: TransactionSql, id: number): Promise<Page
   if (row === undefined) return undefined;
   const evidence = await loadEvidence(tx, [id]);
   const notes = await loadNotes(tx, [id]);
-  return toPageItem(row, await loadPeople(tx, personIds([row])), evidence, notes);
+  const shares = await loadShares(tx, [id]);
+  return toPageItem(row, await loadPeople(tx, [...personIds([row]), ...sharePeople(shares)]), evidence, notes, shares);
 }

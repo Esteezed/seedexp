@@ -82,3 +82,19 @@ export function parseBody<T>(schema: z.ZodType<T>, body: unknown): T {
   if (!parsed.success) throw new BadRequestException({ error: 'donnees_invalides' });
   return parsed.data;
 }
+
+const recipients = z.array(userId).min(1).max(20);
+
+/**
+ * Partager des lignes avec des collègues. L'auteur du partage n'est jamais envoyé par le
+ * client : la base le signe avec la personne connectée. La case est décochée par défaut.
+ */
+export const shareLinesSchema = z.strictObject({
+  item_ids: z.array(id).min(1).max(100),
+  user_ids: recipients,
+  include_quote: z.boolean(),
+});
+export type ShareLines = z.infer<typeof shareLinesSchema>;
+
+/** Partager tout le compte rendu : toujours en lecture seule, le niveau n'est pas un choix du client. */
+export const shareMeetingSchema = z.strictObject({ user_ids: recipients });
