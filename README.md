@@ -32,6 +32,8 @@ docker compose down -v
 | Camille Roussel, Cabinet Tilleul | Administratrice. Lit en lecture seule les réunions qu'on lui a partagées, et ne voit pas l'entretien RH (m-005) : le rôle admin n'ouvre aucun contenu. Propriétaire du « Comité de direction » (m-006), d'où elle partage |
 | Fatou Diallo, Trois Rivières | m-012, un enregistrement importé où les voix sont à associer à des personnes |
 
+Le bouton en bas à gauche de la barre ouvre la [console de Seedext](#la-console-de-seedext), sans choisir de personne.
+
 Le choix de la personne est gardé dans un cookie. Pour voir deux personnes à la fois, par exemple deux corrections simultanées de la même ligne, ouvrez la seconde dans une fenêtre de navigation privée.
 
 ### Une réunion
@@ -80,7 +82,24 @@ docker compose down -v
 SIMULATE_FAILURE=m-007 docker compose up --build
 ```
 
-La première analyse de m-007 échoue, ainsi que ses deux nouvelles tentatives automatiques. La réunion passe alors en « Échec ». Connectez-vous comme Hélène Moreau : la transcription reste lisible, « Réessayer » relance l'analyse, et le compte rendu peut aussi être écrit à la main. Sous Windows, mettez plutôt `SIMULATE_FAILURE=m-007` dans `.env`.
+La première analyse de m-007 échoue, ainsi que ses deux nouvelles tentatives automatiques. La réunion passe alors en « Échec ». Connectez-vous comme Hélène Moreau : la transcription reste lisible, « Réessayer » relance l'analyse, et le compte rendu peut aussi être écrit à la main. Sous Windows, mettez plutôt `SIMULATE_FAILURE=m-007` dans `.env`. La console de Seedext montre aussi l'échec, avec son code et le nombre de tentatives.
+
+## La console de Seedext
+
+Les tokens sont à la charge de Seedext. La console lui montre ce que coûte et ce que vaut l'analyse, pour toutes les organisations clientes. Elle s'ouvre par le bouton en bas à gauche de la barre, puis « Ouvrir la console ».
+
+- Le coût des analyses en euros, et ce qu'il serait pour 1 000 heures de réunion au même prix.
+- Le modèle, la version du prompt, l'état de la file : prêtes, en cours, en attente, en échec, tentatives.
+- Les tokens lus et écrits, la durée moyenne de l'appel au modèle, la qualité mesurée par `npm run eval`.
+- Le détail par organisation et par réunion. Aucun contenu de réunion : des identifiants, des statuts, des tokens et des durées.
+
+Les prix sont ceux de la fiche du modèle chez Mistral, relevés le 20 décembre 2026 (`api/ops/usage.ts`). Avec les réponses enregistrées, le coût affiché est celui de l'appel qui les a produites : ce lancement ne paie rien.
+
+Comment c'est tenu à part :
+
+- Le worker écrit toutes les deux secondes un instantané de ces seules métadonnées dans un volume partagé avec l'API. L'API le sert sur `/api/ops/usage`. Aucune règle d'accès de la base n'a changé.
+- « Ouvrir la console » pose un cookie d'opérateur, sans vraie authentification, comme le choix de la personne. Sans lui, l'API répond 404. Une personne cliente, administratrice comprise, n'y a pas accès, et ce cookie n'ouvre aucune réunion.
+- En production, la console sortirait de l'application cliente, derrière l'authentification de Seedext.
 
 ## Vérifier
 
@@ -110,7 +129,7 @@ Quatre services Docker :
 |---|---|
 | `db` | PostgreSQL 17. C'est la base qui décide des accès, par la sécurité par ligne. L'API s'y connecte avec un rôle qui n'a aucun droit par lui-même, puis prend l'identité de la personne le temps d'une transaction |
 | `api` | NestJS sur Fastify. Charge `data/` au premier démarrage |
-| `worker` | Processus séparé. Prend les analyses dans une file de jobs PostgreSQL, appelle le modèle, valide la réponse, écrit le compte rendu |
+| `worker` | Processus séparé. Prend les analyses dans une file de jobs PostgreSQL, appelle le modèle, valide la réponse, écrit le compte rendu. Écrit aussi l'instantané de la console |
 | `web` | Interface Angular servie par nginx sur le port 8080, qui relaie `/api` vers l'API |
 
 | Dossier | Contenu |
