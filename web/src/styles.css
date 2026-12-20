@@ -183,6 +183,14 @@ button {
   border-color: var(--primary);
 }
 
+/* Case à cocher : la même partout (partage, sujet, contexte et citation) */
+input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
 /* Fenêtres (Angular CDK) */
 .cdk-overlay-dark-backdrop {
   background: rgba(8, 9, 18, 0.6);

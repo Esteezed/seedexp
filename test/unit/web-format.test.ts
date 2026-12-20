@@ -1,8 +1,8 @@
 // Mise en forme de l'interface, sans navigateur.
 import { expect, test } from 'vitest';
 import {
-  ackLabel, attempts, cardWhen, clock, countSummary, dayMonth, firstName, groupBy, initials, longDate, meetingLink, meetingWhen,
-  ofName, sharedFirstName, shortDate, shortDay, voiceName, voiceQuestion, whenChanged,
+  ackLabel, attempts, cardWhen, clock, countSummary, dayMonth, firstName, firstNames, groupBy, initials, lineCount, lineText,
+  longDate, meetingLink, meetingWhen, nameList, ofName, ofOrg, sharedFirstName, shortDate, shortDay, voiceName, voiceQuestion, whenChanged,
 } from '../../web/src/app/shared/format.ts';
 
 test('initiales du bouton « Changer d’utilisateur »', () => {
@@ -98,4 +98,32 @@ test('« Prise en compte » : ce que dit la case d’une action, à voix haute',
   expect(ackLabel({ by: { name: 'Hugo Lemaire' }, at }, true))
     .toBe('Prise en compte par Hugo Lemaire le 12 octobre. Retirer la prise en compte');
   expect(ackLabel({ by: null, at }, false)).toBe('Prise en compte le 12 octobre.');
+});
+
+test('une ligne en une phrase, telle qu’on la partage (maquette du partage)', () => {
+  const base = { owner: null, owner_label: null, state: 'proposed', due_date: null, due_text: null };
+  expect(lineText({ ...base, kind: 'decision', title: 'Ouvrir un poste', owner: { name: 'Camille Roussel' } }))
+    .toBe('Ouvrir un poste');
+  expect(lineText({ ...base, kind: 'action', title: 'Publier l’annonce', owner: { name: 'Antoine Perrin' }, due_text: 'avant le 30 oct.' }))
+    .toBe('Publier l’annonce (Antoine Perrin, avant le 30 oct.)');
+  expect(lineText({ ...base, kind: 'action', title: 'Envoyer', owner: { name: 'Karim Haddad' }, due_date: '2026-10-23' }))
+    .toBe('Envoyer (Karim Haddad, ven. 23 oct.)');
+  expect(lineText({ ...base, kind: 'action', title: 'Relancer', state: 'to_clarify' })).toBe('Relancer (à clarifier, sans date)');
+  expect(lineText({ ...base, kind: 'action', title: 'Relancer', owner_label: 'le client' })).toBe('Relancer (le client, sans date)');
+});
+
+test('les prénoms des destinataires, et le nombre de lignes', () => {
+  expect(firstNames([])).toBe('');
+  expect(firstNames(['Hugo Lemaire'])).toBe('Hugo');
+  expect(firstNames(['Hugo Lemaire', 'Sophie Garnier'])).toBe('Hugo et Sophie');
+  expect(firstNames(['Hugo Lemaire', 'Sophie Garnier', 'Antoine Perrin'])).toBe('Hugo, Sophie et Antoine');
+  expect(nameList(['Hugo Lemaire', 'Inès Benali'])).toBe('Hugo Lemaire et Inès Benali');
+  expect(lineCount(1)).toBe('1 ligne');
+  expect(lineCount(2)).toBe('2 lignes');
+});
+
+test('« Ajouter un collègue du Cabinet Tilleul » : l’article suit le nom de l’organisation', () => {
+  expect(ofOrg('Cabinet Tilleul')).toBe('du Cabinet Tilleul');
+  expect(ofOrg('Mutuelle des Trois Rivières')).toBe('de la Mutuelle des Trois Rivières');
+  expect(ofOrg('Atelier Nord')).toBe('de l’Atelier Nord');
 });

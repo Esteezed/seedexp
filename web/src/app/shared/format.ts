@@ -151,3 +151,44 @@ export function countSummary(decisions: number, actions: number): string {
   const text = `${part(decisions, 'décision')}, ${part(actions, 'action')}`;
   return capitalize(text);
 }
+
+/**
+ * Une ligne en une phrase, telle qu'on la partage : « Publier l'annonce (Antoine Perrin, avant le
+ * 30 oct.) » pour une action, le texte seul pour une décision (maquette du partage). Toujours le
+ * nom de la personne, jamais « Vous » : c'est aussi ce que lira le collègue.
+ */
+export function lineText(line: {
+  kind: 'action' | 'decision'; title: string; owner: { name: string | null } | null; owner_label: string | null;
+  state: string; due_date: string | null; due_text: string | null;
+}): string {
+  if (line.kind === 'decision') return line.title;
+  const who = line.owner?.name ?? line.owner_label ?? (line.state === 'to_clarify' ? 'à clarifier' : 'sans responsable');
+  const when = line.due_date ? shortDay(line.due_date) : line.due_text ?? 'sans date';
+  return `${line.title} (${who}, ${when})`;
+}
+
+/** « Hugo Lemaire », « Hugo Lemaire et Inès Benali », « A, B et C ». */
+export function nameList(names: readonly string[]): string {
+  if (names.length <= 1) return names[0] ?? '';
+  return `${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}`;
+}
+
+/** « Hugo », « Hugo et Sophie », « Hugo, Sophie et Antoine » : les prénoms des destinataires. */
+export function firstNames(names: readonly string[]): string {
+  return nameList(names.map(firstName));
+}
+
+/** « 1 ligne », « 2 lignes ». */
+export function lineCount(n: number): string {
+  return n === 1 ? '1 ligne' : `${n} lignes`;
+}
+
+const FEMININE = new Set(['mutuelle', 'société', 'banque', 'compagnie', 'association', 'fondation', 'agence', 'entreprise']);
+
+/** « du Cabinet Tilleul », « de la Mutuelle des Trois Rivières », pour « Ajouter un collègue du… ». */
+export function ofOrg(name: string): string {
+  const first = (name.trim().split(/\s+/)[0] ?? '').toLocaleLowerCase('fr-FR');
+  if (FEMININE.has(first)) return `de la ${name}`;
+  if (/^[aeiouyéèêàâîôûh]/i.test(first)) return `de l’${name}`;
+  return `du ${name}`;
+}
