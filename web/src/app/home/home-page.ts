@@ -53,7 +53,10 @@ const TOAST_MS = 10_000;
         @for (t of tabs; track t.id) {
           <button type="button" role="tab" [id]="'tab-' + t.id" [attr.aria-selected]="tab() === t.id"
             [attr.aria-controls]="'panel-' + t.id" [tabIndex]="tab() === t.id ? 0 : -1" (click)="tab.set(t.id)">
-            {{ t.label }}@if (searching()) { ({{ count(t.id) }})}
+            {{ t.label }}
+            @if (badge(t.id); as b) {
+              <span class="badge" aria-hidden="true">{{ b.count }}</span><span class="visually-hidden">, {{ b.spoken }}</span>
+            }
           </button>
         }
       </div>
@@ -69,6 +72,11 @@ const TOAST_MS = 10_000;
         @switch (tab()) {
           @case ('meetings') {
             @if (cards().length > 0) {
+              <p class="legend">
+                <span>Sous chaque titre, le déroulé : une barre par prise de parole, large comme sa durée.</span>
+                <span class="key"><i class="swatch cited" aria-hidden="true"></i>Repris dans le compte rendu</span>
+                <span class="key"><i class="swatch" aria-hidden="true"></i>Pas repris</span>
+              </p>
               <div class="grid">
                 @for (meeting of cards(); track meeting.id) {
                   <app-meeting-card [meeting]="meeting" />
@@ -212,6 +220,47 @@ const TOAST_MS = 10_000;
       color: var(--light);
       border-bottom-color: var(--accent-on-dark);
     }
+    .badge {
+      display: inline-block;
+      min-width: 22px;
+      margin-left: 8px;
+      padding: 0 7px;
+      box-sizing: border-box;
+      border-radius: 999px;
+      background: #2c3047;
+      color: var(--light);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 22px;
+      text-align: center;
+    }
+    [role='tab'][aria-selected='true'] .badge {
+      background: var(--accent-on-dark);
+      color: var(--dark);
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 18px;
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+    .key {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .swatch {
+      width: 14px;
+      height: 10px;
+      border-radius: 2px;
+      background: #d5d8e2;
+    }
+    .swatch.cited {
+      background: var(--primary);
+    }
     .panel {
       box-sizing: border-box;
       padding: 36px clamp(20px, 4.5vw, 72px) 72px;
@@ -307,6 +356,23 @@ export class HomePage {
   protected count(tab: Tab): number {
     if (tab === 'meetings') return this.meetings()?.total ?? 0;
     return (tab === 'actions' ? this.actions() : this.shared()).length;
+  }
+
+  /**
+   * La pastille d'un onglet. Pendant une recherche : le nombre de résultats. Sinon, ce qui attend :
+   * les actions pas encore prises en compte, les lignes reçues. Rien sur « Réunions », dont les
+   * analyses en cours sont déjà en haut de la page.
+   */
+  protected badge(tab: Tab): { count: number; spoken: string } | null {
+    if (this.searching()) {
+      const n = this.count(tab);
+      return { count: n, spoken: n === 1 ? '1 résultat' : `${n} résultats` };
+    }
+    if (tab === 'meetings') return null;
+    const n = tab === 'actions' ? this.actions().filter((line) => line.done === null).length : this.shared().length;
+    if (n === 0) return null;
+    if (tab === 'actions') return { count: n, spoken: n === 1 ? '1 action pas encore prise en compte' : `${n} actions pas encore prises en compte` };
+    return { count: n, spoken: n === 1 ? '1 ligne reçue' : `${n} lignes reçues` };
   }
 
   // --- Chargement ---------------------------------------------------------------------
