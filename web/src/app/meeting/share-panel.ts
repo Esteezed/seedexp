@@ -2,6 +2,7 @@ import { Component, computed, inject, output, signal } from '@angular/core';
 import { Session } from '../session/session';
 import { firstNames, groupBy, initials, lineCount, lineText, nameList, ofOrg } from '../shared/format';
 import { Button } from '../ui/button';
+import { Choice } from '../ui/choice';
 import type { MessageTone } from '../ui/state-card';
 import { MeetingApi, errorCode, type Colleague, type Item } from './meeting-api';
 import { MeetingStore } from './meeting-store';
@@ -22,7 +23,7 @@ const ERRORS: Record<string, string> = {
  */
 @Component({
   selector: 'app-share-panel',
-  imports: [Button],
+  imports: [Button, Choice],
   template: `
     <div class="head">
       <h2 id="share-title" tabindex="-1">{{ heading() }}</h2>
@@ -32,6 +33,15 @@ const ERRORS: Record<string, string> = {
         </svg>
       </button>
     </div>
+    @if (store.meeting()?.is_owner) {
+      <div class="scope" role="radiogroup" aria-labelledby="share-what">
+        <p class="label" id="share-what">Que partager ?</p>
+        <app-choice name="share-scope" value="lines" label="Des lignes" detail="Celles que vous cochez, sans la transcription"
+          [checked]="!all()" (picked)="chooseAll(false)" />
+        <app-choice name="share-scope" value="all" label="Tout le compte rendu" detail="Transcription comprise, en lecture seule"
+          [checked]="all()" (picked)="chooseAll(true)" />
+      </div>
+    }
     @if (!all() && count() === 0) {
       <p class="hint">Cochez les lignes à partager.</p>
     }
@@ -128,23 +138,14 @@ const ERRORS: Record<string, string> = {
       }
     </div>
 
-    @if (store.meeting()?.is_owner) {
+    @if (store.meeting()?.is_owner && readers().length > 0) {
       <div class="owner">
-        @if (all()) {
-          <p>Vous partagez tout le compte rendu. Pour ne partager que certaines lignes, revenez au choix ligne par ligne.</p>
-          <button type="button" class="text-btn" (click)="chooseAll(false)">Partager seulement des lignes</button>
-        } @else {
-          <p>Vous êtes propriétaire de cette réunion : vous pouvez aussi en partager tout le compte rendu, transcription comprise.</p>
-          <button type="button" class="text-btn" (click)="chooseAll(true)">Partager tout le compte rendu</button>
-        }
-        @if (readers().length > 0) {
-          <p class="sub">Tout le compte rendu est partagé, en lecture seule, avec :</p>
-          @for (reader of readers(); track reader.id) {
-            <div class="reader">
-              <span>{{ reader.name }}</span>
-              <button appButton="discreet" type="button" (click)="unshareMeeting(reader)">Ne plus partager</button>
-            </div>
-          }
+        <p>Tout le compte rendu est partagé, en lecture seule, avec :</p>
+        @for (reader of readers(); track reader.id) {
+          <div class="reader">
+            <span>{{ reader.name }}</span>
+            <button appButton="discreet" type="button" (click)="unshareMeeting(reader)">Ne plus partager</button>
+          </div>
         }
       </div>
     }
@@ -184,6 +185,9 @@ const ERRORS: Record<string, string> = {
     .remove:hover {
       background: var(--hover);
       color: var(--text);
+    }
+    .scope .label {
+      margin-bottom: 0;
     }
     .hint {
       margin: 8px 0 0;
@@ -411,23 +415,7 @@ const ERRORS: Record<string, string> = {
       color: #3c3c46;
     }
     .owner p {
-      margin: 0;
-    }
-    .text-btn {
-      min-height: 44px;
-      padding: 0;
-      border: 0;
-      border-radius: 6px;
-      background: none;
-      color: var(--link);
-      font-size: 15px;
-      font-weight: 500;
-    }
-    .text-btn:hover {
-      text-decoration: underline;
-    }
-    .owner .sub {
-      margin-top: 8px;
+      margin: 0 0 4px;
     }
     .reader {
       display: flex;

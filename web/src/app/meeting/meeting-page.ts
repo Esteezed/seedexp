@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NotFound } from '../not-found';
 import { meetingWhen } from '../shared/format';
@@ -217,13 +217,11 @@ const SOURCES: Record<string, string> = {
             </div>
 
             @if (store.sharing()) {
-              <aside class="share" aria-labelledby="share-title" (keydown.escape)="stopSharing()">
+              <aside class="share" #shareAside aria-labelledby="share-title" (keydown.escape)="stopSharing()">
                 <app-share-panel (closed)="stopSharing()" />
               </aside>
-              @if (store.shareAll()) {
-                <button appButton="primary" type="button" class="jump" (click)="toPanel()">Partager tout</button>
-              } @else if (store.picked().size > 0) {
-                <button appButton="primary" type="button" class="jump" (click)="toPanel()">Partager ({{ store.picked().size }})</button>
+              @if (!panelInView()) {
+                <button appButton="primary" type="button" class="jump" (click)="toPanel()">{{ jumpLabel() }}</button>
               }
             } @else {
               <aside class="transcript" aria-label="Transcription">
@@ -550,6 +548,9 @@ export class MeetingPage {
   #openedLine: number | null = null;
   /** Sur grand écran, la transcription défile à part et suit la ligne ouverte. */
   protected readonly wide = signal(typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches);
+  private readonly shareAside = viewChild<ElementRef<HTMLElement>>('shareAside');
+  /** Sur téléphone, le bouton qui mène au panneau s'efface quand le panneau est à l'écran. */
+  protected readonly panelInView = signal(false);
 
   constructor() {
     effect(() => {
@@ -567,6 +568,14 @@ export class MeetingPage {
         this.store.selectItem(line);
         setTimeout(() => document.getElementById(`item-${line}`)?.scrollIntoView({ block: 'center' }));
       });
+    });
+    effect((onCleanup) => {
+      const aside = this.shareAside()?.nativeElement;
+      this.panelInView.set(false);
+      if (aside === undefined || typeof IntersectionObserver === 'undefined') return;
+      const observer = new IntersectionObserver(([entry]) => this.panelInView.set(entry?.isIntersecting ?? false));
+      observer.observe(aside);
+      onCleanup(() => observer.disconnect());
     });
     effect(() => {
       const title = this.store.meeting()?.title;
@@ -609,6 +618,13 @@ export class MeetingPage {
   protected readonly when = computed(() => {
     const meeting = this.store.meeting();
     return meeting === null ? '' : meetingWhen(meeting.started_at, meeting.duration_minutes);
+  });
+
+  /** Le bouton flottant du téléphone : « Partager tout », « Partager (3) » ou « Partager ». */
+  protected readonly jumpLabel = computed(() => {
+    if (this.store.shareAll()) return 'Partager tout';
+    const n = this.store.picked().size;
+    return n > 0 ? `Partager (${n})` : 'Partager';
   });
 
   /** La case d'un sujet : toutes ses lignes cochées, une partie, ou aucune. */

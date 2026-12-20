@@ -54,7 +54,7 @@ Connectez-vous comme Camille Roussel et ouvrez le « Comité de direction » (m-
 - L'aperçu montre exactement ce qu'ils verront. Par défaut, les lignes seules, sans le titre de la réunion ni la transcription. « Inclure le sujet, son contexte et la citation » ajoute les passages qui les justifient.
 - « Envoyer par e-mail » partage, puis affiche le message qui partirait : aucun e-mail n'est envoyé. « Copier le lien » donne une adresse `/lignes/…`, qui n'ouvre rien à qui n'y a pas accès.
 - Chaque ligne indique ensuite avec qui elle est partagée, et « Ne plus partager avec … » retire l'accès.
-- La propriétaire peut aussi « Partager tout le compte rendu » : toute la réunion, en lecture seule. Les lecteurs sont listés et peuvent être retirés.
+- La propriétaire choisit aussi, en haut du panneau, de partager « Tout le compte rendu » : toute la réunion, en lecture seule. Les lecteurs sont listés en bas du panneau et peuvent être retirés.
 
 Connectez-vous ensuite comme Hugo Lemaire : les lignes sont sous « Partagé avec moi », avec pour chaque action où en est sa prise en compte.
 
