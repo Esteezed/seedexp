@@ -28,9 +28,35 @@ export type MeetingUsage = {
   eval: EvalScore | null;
 };
 
+export type ModelOption = {
+  id: string;
+  label: string;
+  reasoning_effort: string;
+  input_eur_per_million: number;
+  output_eur_per_million: number;
+  card: string;
+  available: boolean;
+};
+
+export type RunUsage = {
+  model: string;
+  label: string;
+  prompt_version: string;
+  analyses: number;
+  tokens_in: number;
+  tokens_out: number;
+  cost_eur: number;
+  avg_call_ms: number | null;
+  eval: (EvalScore & { meetings: number }) | null;
+};
+
 export type Usage = {
   worker: { written_at: string; source: 'mistral' | 'replay' } | null;
   prices: { model: string; input_eur_per_million: number; output_eur_per_million: number; url: string; checked_on: string };
+  models: ModelOption[];
+  current_model: string;
+  relaunch_pending: boolean;
+  runs: RunUsage[];
   totals: {
     meetings: number;
     pending: number;
@@ -66,5 +92,13 @@ export class ConsoleApi {
 
   usage() {
     return firstValueFrom(this.#http.get<Usage>('/api/ops/usage'));
+  }
+
+  chooseModel(model: string) {
+    return firstValueFrom(this.#http.post<{ model: string }>('/api/ops/model', { model }));
+  }
+
+  relaunch() {
+    return firstValueFrom(this.#http.post<{ requested: boolean }>('/api/ops/relaunch', {}));
   }
 }

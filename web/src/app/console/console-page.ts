@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal, type OnInit } from '@angular/core';
 import { Button } from '../ui/button';
-import { ConsoleApi, type MeetingUsage, type Usage } from './console-api';
+import { Choice } from '../ui/choice';
+import { ConsoleApi, type MeetingUsage, type ModelOption, type Usage } from './console-api';
 import { ago, euros, eurosColumn, hoursMinutes, percent, seconds, tokens } from './console-format';
 
 type State = 'loading' | 'closed' | 'open' | 'unreachable';
@@ -17,7 +18,7 @@ const STALE_MS = 15_000;
  */
 @Component({
   selector: 'app-console-page',
-  imports: [Button],
+  imports: [Button, Choice],
   template: `
     <header class="top dark">
       <div class="head">
@@ -94,6 +95,86 @@ const STALE_MS = 15_000;
                   <p class="sub">Aucun rapport de <code>npm run eval</code>.</p>
                 }
               </div>
+            </section>
+
+            <section class="block" aria-labelledby="model-title">
+              <h2 id="model-title">Modèle des analyses</h2>
+              <p class="lead">
+                Le modèle choisi sert aux analyses suivantes. La relance refait les {{ u.totals.meetings }} réunions : elle remplace
+                les lignes proposées par le modèle et garde celles qu’une personne a corrigées, ajoutées ou partagées.
+              </p>
+              <div class="model-grid">
+                <div class="choices" role="radiogroup" aria-labelledby="model-title">
+                  @for (m of u.models; track m.id) {
+                    <app-choice name="modele" [value]="m.id" [label]="m.label" [detail]="modelDetail(m)"
+                      [checked]="m.id === u.current_model" [disabled]="!m.available || busy()" (picked)="choose($event)" />
+                  }
+                </div>
+                <div class="relaunch">
+                  <p class="estimate">{{ estimateText() }}</p>
+                  <button appButton="primary" type="button" [disabled]="busy() || inProgress()" (click)="relaunch()">
+                    {{ inProgress() ? 'Relance en cours…' : 'Relancer les ' + u.totals.meetings + ' analyses' }}
+                  </button>
+                  <p class="sub" role="status">{{ modelMessage() }}</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="block" aria-labelledby="runs-title">
+              <h2 id="runs-title">Comparer les modèles</h2>
+              <p class="lead">
+                Une ligne par modèle et version du prompt : la dernière analyse de chaque réunion avec ce modèle. La qualité est
+                mesurée par le worker sur les trois réunions qui ont un corrigé. Les écarts se lisent par rapport à la première ligne.
+              </p>
+              <div class="table-wrap" role="region" aria-labelledby="runs-title" tabindex="0">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Modèle et prompt</th>
+                      <th scope="col" class="num">Analyses</th>
+                      <th scope="col" class="num">Tokens lus</th>
+                      <th scope="col" class="num">Tokens écrits</th>
+                      <th scope="col" class="num">Coût</th>
+                      <th scope="col" class="num">Appel moyen</th>
+                      <th scope="col" class="num">Précision</th>
+                      <th scope="col" class="num">Rappel</th>
+                      <th scope="col" class="num">Échéances justes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (run of u.runs; track run.model + run.prompt_version; let first = $first) {
+                      <tr>
+                        <th scope="row">
+                          {{ run.label }}<span class="cell-note">prompt {{ run.prompt_version }}{{ run.model === u.current_model ? ', modèle choisi' : '' }}</span>
+                        </th>
+                        <td class="num">{{ run.analyses }}</td>
+                        <td class="num">{{ tokens(run.tokens_in) }}</td>
+                        <td class="num">{{ tokens(run.tokens_out) }}<span class="cell-note">{{ first ? '' : ratio(run.tokens_out, u.runs[0]!.tokens_out) }}</span></td>
+                        <td class="num">{{ eurosColumn(run.cost_eur) }}<span class="cell-note">{{ first ? '' : ratio(run.cost_eur, u.runs[0]!.cost_eur) }}</span></td>
+                        <td class="num">
+                          @if (run.avg_call_ms !== null) {
+                            {{ seconds(run.avg_call_ms) }}<span class="cell-note">{{ first ? '' : ratio(run.avg_call_ms, u.runs[0]!.avg_call_ms) }}</span>
+                          } @else {
+                            <span class="soft">non mesuré</span>
+                          }
+                        </td>
+                        @if (run.eval; as e) {
+                          <td class="num">{{ percent(e.precision) }}<span class="cell-note">{{ first ? '' : points(e.precision, u.runs[0]!.eval?.precision) }}</span></td>
+                          <td class="num">{{ percent(e.recall) }}<span class="cell-note">{{ first ? '' : points(e.recall, u.runs[0]!.eval?.recall) }}</span></td>
+                          <td class="num">{{ e.dues_ok }} sur {{ e.dues_total }}</td>
+                        } @else {
+                          <td colspan="3" class="missing">Pas encore mesuré : aucune réunion à corrigé analysée</td>
+                        }
+                      </tr>
+                    } @empty {
+                      <tr><td colspan="9" class="missing">Aucune analyse finie pour l’instant.</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              @if (u.runs.length === 1) {
+                <p class="sub after-table">Choisissez un autre modèle et relancez : sa ligne viendra se comparer à celle-ci.</p>
+              }
             </section>
 
             <section class="block" aria-labelledby="orgs-title">
@@ -387,6 +468,9 @@ const STALE_MS = 15_000;
       line-height: 1.5;
       color: var(--text-2);
     }
+    .sub.after-table {
+      margin-top: 12px !important;
+    }
     .block {
       margin-top: 44px;
     }
@@ -513,6 +597,33 @@ const STALE_MS = 15_000;
     }
     .missing {
       color: var(--text-2);
+      white-space: normal;
+    }
+    .lead {
+      margin: -4px 0 16px;
+      max-width: 820px;
+      color: var(--text-2);
+    }
+    .model-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 16px 32px;
+      align-items: start;
+    }
+    .choices {
+      display: flex;
+      flex-direction: column;
+    }
+    .relaunch {
+      padding-top: 8px;
+    }
+    .estimate {
+      margin: 0 0 14px;
+    }
+    @media (max-width: 900px) {
+      .model-grid {
+        grid-template-columns: 1fr;
+      }
     }
     .bar-cell {
       display: flex;
@@ -593,6 +704,77 @@ export class ConsolePage implements OnInit {
     } catch {
       this.state.set('unreachable');
     }
+  }
+
+  protected readonly busy = signal(false);
+  protected readonly modelMessage = signal('');
+
+  /** Une relance demandée ou des analyses qui tournent : on n'en empile pas une autre. */
+  protected readonly inProgress = computed(() => {
+    const u = this.usage();
+    return !!u && (u.relaunch_pending || u.totals.pending + u.totals.running > 0);
+  });
+
+  protected readonly estimateText = computed(() => {
+    const u = this.usage();
+    if (!u) return '';
+    const model = u.models.find((m) => m.id === u.current_model);
+    if (!model) return '';
+    if (u.worker?.source !== 'mistral') return 'Sans clé, la relance relit les réponses enregistrées : rien n’est payé.';
+    const cost = (u.totals.tokens_in * model.input_eur_per_million + u.totals.tokens_out * model.output_eur_per_million) / 1_000_000;
+    const reasoning = model.reasoning_effort === 'none' ? '' : ' Son raisonnement ajoute des tokens écrits.';
+    return `Avec ${model.label}, environ ${euros(cost)}, d’après les tokens de la dernière analyse.${reasoning}`
+      + ' Une réunion déjà analysée par ce modèle reprend sa réponse, sans nouvel appel.';
+  });
+
+  protected modelDetail(m: ModelOption): string {
+    const price = `${this.euroPerMillion(m.input_eur_per_million)} lus, ${this.euroPerMillion(m.output_eur_per_million)} écrits par million de tokens`;
+    if (!m.available) return `${price}. Indisponible sans clé : aucune réponse enregistrée pour ce modèle.`;
+    return `${price}. Raisonnement ${EFFORT[m.reasoning_effort] ?? m.reasoning_effort}.`;
+  }
+
+  protected async choose(model: string): Promise<void> {
+    this.busy.set(true);
+    try {
+      await this.#api.chooseModel(model);
+      this.usage.set(await this.#api.usage());
+      const label = this.usage()?.models.find((m) => m.id === model)?.label ?? model;
+      this.modelMessage.set(`Les prochaines analyses utiliseront ${label}.`);
+    } catch (error) {
+      const code = error instanceof HttpErrorResponse ? (error.error as { error?: string } | null)?.error : undefined;
+      this.modelMessage.set(code === 'cle_absente'
+        ? 'Ce modèle demande une clé Mistral : mettez MISTRAL_API_KEY dans .env, puis relancez Docker.'
+        : 'Le choix n’a pas abouti. Réessayez.');
+      this.usage.set(await this.#api.usage().catch(() => this.usage()));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async relaunch(): Promise<void> {
+    this.busy.set(true);
+    try {
+      await this.#api.relaunch();
+      this.usage.set(await this.#api.usage());
+      this.modelMessage.set('Relance demandée : le worker la prend dans quelques secondes.');
+    } catch {
+      this.modelMessage.set('La relance n’a pas abouti. Réessayez.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  /** « × 4,7 » : combien de fois la première ligne. */
+  protected ratio(value: number | null, base: number | null | undefined): string {
+    if (value === null || base === null || base === undefined || base === 0) return '';
+    return `× ${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(value / base)}`;
+  }
+
+  /** « +8 pts » : l'écart avec la première ligne, en points. */
+  protected points(value: number, base: number | undefined): string {
+    if (base === undefined) return '';
+    const diff = value - base;
+    return diff === 0 ? 'égal' : `${diff > 0 ? '+' : '−'}${Math.abs(diff)} pts`;
   }
 
   protected async close(): Promise<void> {
@@ -705,3 +887,5 @@ function distinct(values: (string | null)[] | undefined): string {
   const unique = [...new Set((values ?? []).filter((v): v is string => v !== null))];
   return unique.length === 0 ? 'pas encore' : unique.join(', ');
 }
+
+const EFFORT: Record<string, string> = { none: 'aucun', low: 'bas', medium: 'moyen', high: 'élevé' };

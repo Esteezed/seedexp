@@ -9,17 +9,19 @@ import { Component, input, output } from '@angular/core';
 @Component({
   selector: 'app-choice',
   template: `
-    <label class="choice" [class.checked]="checked()">
+    <label class="choice" [class.checked]="checked()" [class.disabled]="disabled()">
       <input
         type="radio"
         class="visually-hidden"
         [name]="name()"
         [value]="value()"
         [checked]="checked()"
+        [disabled]="disabled()"
         (change)="picked.emit(value())"
       />
       <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-        <circle cx="10" cy="10" r="8.5" fill="#ffffff" [attr.stroke]="checked() ? '#0655ff' : '#767985'" stroke-width="1.5" />
+        <circle cx="10" cy="10" r="8.5" [attr.fill]="disabled() ? '#eef0f5' : '#ffffff'" [attr.stroke]="checked() ? '#0655ff' : '#767985'"
+          stroke-width="1.5" [attr.stroke-dasharray]="disabled() ? '3 3' : null" />
         @if (checked()) {
           <circle cx="10" cy="10" r="4.5" fill="#0655ff" />
         }
@@ -65,6 +67,16 @@ import { Component, input, output } from '@angular/core';
       border-color: var(--primary);
       background: var(--selected);
     }
+    /* Indisponible : rond en pointillés et texte qui dit pourquoi, pas seulement une couleur */
+    .choice.disabled {
+      cursor: not-allowed;
+      border-style: dashed;
+      background: var(--footer);
+    }
+    .choice.disabled:hover {
+      border-color: var(--control-border);
+      background: var(--footer);
+    }
     svg {
       flex: 0 0 20px;
     }
@@ -89,5 +101,6 @@ export class Choice {
   readonly label = input.required<string>();
   readonly detail = input<string | null>(null);
   readonly checked = input(false);
+  readonly disabled = input(false);
   readonly picked = output<string>();
 }
