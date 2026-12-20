@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal, type OnInit } from '@angular/core';
 import { Button } from '../ui/button';
 import { Choice } from '../ui/choice';
-import { ConsoleApi, type MeetingUsage, type ModelOption, type Usage } from './console-api';
+import { ConsoleApi, type EvalScore, type MeetingUsage, type ModelOption, type Usage } from './console-api';
 import { ago, euros, eurosColumn, hoursMinutes, percent, seconds, tokens } from './console-format';
 
 type State = 'loading' | 'closed' | 'open' | 'unreachable';
@@ -88,11 +88,11 @@ const STALE_MS = 15_000;
               <div class="tile">
                 <p class="label">Qualité mesurée</p>
                 @if (u.current_eval; as e) {
-                  <p class="value">{{ percent(e.precision) }} <span class="unit">précision</span></p>
-                  <p class="sub">Rappel {{ percent(e.recall) }}, échéances justes {{ e.dues_ok }} sur {{ e.dues_total }}. Comptes rendus actuels, {{ e.meetings }} {{ e.meetings > 1 ? 'réunions corrigées' : 'réunion corrigée' }} sur {{ corrigeCount() }}.</p>
+                  <p class="value">{{ percent(extra(e)) }} <span class="unit">en trop</span></p>
+                  <p class="sub">Oubliés {{ percent(missed(e)) }}, échéances justes {{ e.dues_ok }} sur {{ e.dues_total }}. Comptes rendus actuels, {{ e.meetings }} {{ e.meetings > 1 ? 'réunions corrigées' : 'réunion corrigée' }} sur {{ corrigeCount() }}.</p>
                 } @else if (u.eval; as e) {
-                  <p class="value">{{ percent(e.precision) }} <span class="unit">précision</span></p>
-                  <p class="sub">Rappel {{ percent(e.recall) }}, échéances justes {{ e.dues_ok }} sur {{ e.dues_total }}. Rapport de <code>npm run eval</code>, prompt {{ e.prompt_version }}, {{ measured(e.measured_at) }}.</p>
+                  <p class="value">{{ percent(extra(e)) }} <span class="unit">en trop</span></p>
+                  <p class="sub">Oubliés {{ percent(missed(e)) }}, échéances justes {{ e.dues_ok }} sur {{ e.dues_total }}. Rapport de <code>npm run eval</code>, prompt {{ e.prompt_version }}, {{ measured(e.measured_at) }}.</p>
                 } @else {
                   <p class="value">Pas mesurée</p>
                   <p class="sub">Aucun rapport de <code>npm run eval</code>.</p>
@@ -139,8 +139,8 @@ const STALE_MS = 15_000;
                       <th scope="col" class="num">Tokens écrits</th>
                       <th scope="col" class="num">Coût</th>
                       <th scope="col" class="num">Appel moyen</th>
-                      <th scope="col" class="num">Précision</th>
-                      <th scope="col" class="num">Rappel</th>
+                      <th scope="col" class="num">En trop</th>
+                      <th scope="col" class="num">Oubliés</th>
                       <th scope="col" class="num">Échéances justes</th>
                     </tr>
                   </thead>
@@ -162,8 +162,8 @@ const STALE_MS = 15_000;
                           }
                         </td>
                         @if (run.eval; as e) {
-                          <td class="num">{{ percent(e.precision) }}<span class="cell-note">{{ first ? '' : points(e.precision, u.runs[0]!.eval?.precision) }}</span></td>
-                          <td class="num">{{ percent(e.recall) }}<span class="cell-note">{{ first ? '' : points(e.recall, u.runs[0]!.eval?.recall) }}</span></td>
+                          <td class="num">{{ percent(extra(e)) }}<span class="cell-note">{{ first ? '' : points(extra(e), u.runs[0]!.eval && extra(u.runs[0]!.eval)) }}</span></td>
+                          <td class="num">{{ percent(missed(e)) }}<span class="cell-note">{{ first ? '' : points(missed(e), u.runs[0]!.eval && missed(u.runs[0]!.eval)) }}</span></td>
                           <td class="num">{{ e.dues_ok }} sur {{ e.dues_total }}</td>
                         } @else {
                           <td colspan="3" class="missing">Pas encore mesuré : aucune réunion corrigée n’est analysée avec ce réglage</td>
@@ -182,12 +182,12 @@ const STALE_MS = 15_000;
                 <h3 id="defs-title">Lire ces mesures</h3>
                 <dl aria-labelledby="defs-title">
                   <div>
-                    <dt>Précision</dt>
-                    <dd>Parmi les éléments proposés par le modèle, la part qui est dans le corrigé. Le reste est en trop : une personne doit l’écarter.</dd>
+                    <dt>En trop</dt>
+                    <dd>Parmi les éléments proposés par le modèle, la part qui n’est pas dans le corrigé. Une personne doit les écarter.</dd>
                   </div>
                   <div>
-                    <dt>Rappel</dt>
-                    <dd>Parmi les éléments du corrigé, la part que le modèle a trouvée. Le reste est oublié : une personne doit l’ajouter.</dd>
+                    <dt>Oubliés</dt>
+                    <dd>Parmi les éléments du corrigé, la part que le modèle n’a pas proposée. Une personne doit les ajouter.</dd>
                   </div>
                   <div>
                     <dt>Échéances justes</dt>
@@ -195,12 +195,12 @@ const STALE_MS = 15_000;
                   </div>
                 </dl>
                 <p class="sub">
-                  Précision et rappel comptent un élément comme trouvé quand il a le même type (action ou décision), le même responsable pour
-                  une action, et au moins une ligne de preuve en commun avec le corrigé. Le titre ne compte pas.
+                  Pour « En trop » et « Oubliés », plus c’est bas, mieux c’est. Un élément proposé est trouvé quand le corrigé en a un du même type (action ou
+                  décision), avec le même responsable pour une action, et au moins une ligne de preuve en commun. Le titre ne compte pas.
                 </p>
                 <p class="sub">
                   Mesuré sur les {{ corrigeCount() }} réunions corrigées à la main, qui ne servent jamais à régler le prompt. « × 4,7 » veut dire
-                  4,7 fois la première ligne ; « +8 pts », 8 points de pourcentage de plus.
+                  4,7 fois la première ligne ; « −8 pts, mieux », 8 points de pourcentage de moins.
                 </p>
               </div>
             </section>
@@ -239,7 +239,7 @@ const STALE_MS = 15_000;
                       <th scope="col" class="num">Appel au modèle</th>
                       <th scope="col" class="num">Analyse ici</th>
                       <th scope="col" class="num">Coût</th>
-                      <th scope="col" class="num">Précision, rappel</th>
+                      <th scope="col" class="num">En trop, oubliés</th>
                     </tr>
                   </thead>
                   @for (group of groups(); track group.id) {
@@ -292,7 +292,7 @@ const STALE_MS = 15_000;
                         }
                         <td class="num">
                           @if (m.eval; as e) {
-                            {{ percent(e.precision) }}, {{ percent(e.recall) }}
+                            {{ percent(extra(e)) }}, {{ percent(missed(e)) }}
                           } @else {
                             <span class="soft">{{ evalMissingText(m) }}</span>
                           }
@@ -320,7 +320,7 @@ const STALE_MS = 15_000;
                         }
                       </td>
                       <td class="num">{{ eurosColumn(u.totals.cost_eur) }}</td>
-                      <td class="num">{{ u.current_eval ? percent(u.current_eval.precision) + ', ' + percent(u.current_eval.recall) : '' }}</td>
+                      <td class="num">{{ u.current_eval ? percent(extra(u.current_eval)) + ', ' + percent(missed(u.current_eval)) : '' }}</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -836,11 +836,22 @@ export class ConsolePage implements OnInit {
     return `× ${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(value / base)}`;
   }
 
-  /** « +8 pts » : l'écart avec la première ligne, en points. */
-  protected points(value: number, base: number | undefined): string {
-    if (base === undefined) return '';
+  /** La part des éléments proposés qui ne sont pas dans le corrigé. */
+  protected extra(e: EvalScore): number {
+    return 100 - e.precision;
+  }
+
+  /** La part des éléments du corrigé que le modèle n'a pas proposés. */
+  protected missed(e: EvalScore): number {
+    return 100 - e.recall;
+  }
+
+  /** « −8 pts, mieux » : l'écart d'une part en trop ou oubliée avec la première ligne. Plus bas est mieux. */
+  protected points(value: number, base: number | null | undefined): string {
+    if (base === null || base === undefined) return '';
     const diff = value - base;
-    return diff === 0 ? 'égal' : `${diff > 0 ? '+' : '−'}${Math.abs(diff)} pts`;
+    if (diff === 0) return 'égal';
+    return `${diff > 0 ? '+' : '−'}${Math.abs(diff)} pts, ${diff < 0 ? 'mieux' : 'moins bien'}`;
   }
 
   protected async close(): Promise<void> {

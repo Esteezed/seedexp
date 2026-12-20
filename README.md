@@ -116,7 +116,7 @@ C'est un outil de démo : mesurer ce que rapporte un modèle plus grand, et ce q
 - La relance remplace les lignes proposées par le modèle. Elle garde celles qu'une personne a corrigées, ajoutées, partagées ou reliées (règle 8).
 - Une réunion déjà analysée avec le même réglage et le même prompt reprend sa réponse sans nouvel appel. Revenir à un réglage déjà essayé ne coûte rien.
 
-« Comparer les modèles » garde une ligne par réglage et version du prompt : analyses, tokens, coût, durée moyenne de l'appel, précision, rappel et échéances justes. Le worker mesure la qualité à la fin de chaque analyse de m-003, m-010 et m-011, contre leurs corrigés de `eval/attendu/`. Les écarts se lisent par rapport à la première ligne, par exemple « × 4,7 » pour le coût ou « +8 pts » pour le rappel. Sous le tableau, « Lire ces mesures » définit la précision, le rappel et les échéances justes.
+« Comparer les modèles » garde une ligne par réglage et version du prompt : analyses, tokens, coût, durée moyenne de l'appel, part d'éléments en trop, part d'oubliés et échéances justes. Le worker mesure la qualité à la fin de chaque analyse de m-003, m-010 et m-011, contre leurs corrigés de `eval/attendu/`. Les écarts se lisent par rapport à la première ligne, par exemple « × 4,7 » pour le coût ou « −8 pts, mieux » pour les oubliés. Sous le tableau, « Lire ces mesures » définit les éléments en trop, les oubliés et les échéances justes.
 
 ## Vérifier
 
