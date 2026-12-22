@@ -113,7 +113,7 @@ C'est un outil de démo : mesurer ce que rapporte un modèle plus grand, et ce q
   - Mistral Large 4, en raisonnement faible, moyen ou élevé. Plus il raisonne, plus il écrit de tokens : c'est plus cher et plus lent.
 - **Sans clé**, seul Small 4 est disponible : aucune réponse des autres n'est enregistrée. « Relancer les 12 analyses » relit les réponses enregistrées et ne paie rien.
 - **Avec une clé** dans `.env`, choisissez un autre réglage puis relancez. Chaque réunion part en appel réel, payant. La console affiche une estimation avant, tirée des analyses déjà faites avec ce réglage, ou à défaut des tokens de la dernière analyse.
-- La relance remplace les lignes proposées par le modèle. Elle garde celles qu'une personne a corrigées, ajoutées, partagées ou reliées (règle 8).
+- La relance remplace les lignes proposées par le modèle. Elle garde celles qu'une personne a corrigées, ajoutées, prises en compte ou partagées (règle 8).
 - Une réunion déjà analysée avec le même réglage et le même prompt reprend sa réponse sans nouvel appel. Revenir à un réglage déjà essayé ne coûte rien.
 
 « Comparer les modèles » garde une ligne par réglage et version du prompt : analyses, tokens, coût, durée moyenne de l'appel, part d'éléments en trop, part d'oubliés et échéances justes. Le worker mesure la qualité à la fin de chaque analyse de m-003, m-010 et m-011, contre leurs corrigés de `eval/attendu/`. Les écarts se lisent par rapport à la première ligne, par exemple « × 4,7 » pour le coût ou « −8 pts, mieux » pour les oubliés. Sous le tableau, « Lire ces mesures » définit les éléments en trop, les oubliés et les échéances justes.
